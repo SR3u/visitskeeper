@@ -1,0 +1,752 @@
+openapi: 3.0.3
+info:
+  title: Show Visits Keeper API
+  description: |
+    REST API приложения Show Visits Keeper.
+
+    API предназначено для получения информации о посещениях (визитах),
+    постановках, произведениях, площадках, типах произведений и людях,
+    а также для полнотекстового поиска по всем сущностям.
+
+    Все эндпоинты доступны только для чтения (HTTP GET).
+  version: 0.0.1
+servers:
+  - url: http://localhost:8080
+    description: Локальный сервер разработки
+tags:
+  - name: Item
+    description: Получение информации об отдельных сущностях и их поиск
+  - name: Search
+    description: Общий поиск по всем типам сущностей
+
+paths:
+  /item/person:
+    get:
+      tags: [Item]
+      summary: Информация о человеке
+      operationId: getPerson
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Данные человека
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Person'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /item/composition:
+    get:
+      tags: [Item]
+      summary: Информация о произведении
+      operationId: getComposition
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Данные произведения
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Composition'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /item/composition_type:
+    get:
+      tags: [Item]
+      summary: Информация о типе произведения
+      operationId: getCompositionType
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Данные типа произведения
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompositionType'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /item/production:
+    get:
+      tags: [Item]
+      summary: Информация о постановке
+      operationId: getProduction
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Данные постановки
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Production'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /item/venue:
+    get:
+      tags: [Item]
+      summary: Информация о площадке
+      operationId: getVenue
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Данные площадки
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Venue'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /item/visit:
+    get:
+      tags: [Item]
+      summary: Информация о посещении
+      operationId: getVisit
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Данные посещения
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Visit'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /item/production/search:
+    get:
+      tags: [Item]
+      summary: Поиск постановок
+      description: |
+        Возвращает постановки, отфильтрованные по переданным условиям.
+        Если ни один фильтр не задан, возвращаются все постановки.
+        Результат отсортирован по отображаемому названию.
+      operationId: searchProductions
+      parameters:
+        - $ref: '#/components/parameters/IdFilter'
+        - $ref: '#/components/parameters/VenueIdFilter'
+        - $ref: '#/components/parameters/DirectorIdFilter'
+        - $ref: '#/components/parameters/ConductorIdFilter'
+        - $ref: '#/components/parameters/ArtistIdFilter'
+        - $ref: '#/components/parameters/AttendeeIdFilter'
+        - $ref: '#/components/parameters/ComposerIdFilter'
+        - $ref: '#/components/parameters/CompositionIdFilter'
+        - $ref: '#/components/parameters/CompositionTypeIdFilter'
+        - $ref: '#/components/parameters/VisitIdFilter'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Страница с найденными постановками
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductionPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /item/visit/search:
+    get:
+      tags: [Item]
+      summary: Поиск посещений
+      description: |
+        Возвращает посещения, отфильтрованные по переданным условиям.
+        Если ни один фильтр не задан, возвращаются все посещения.
+        Результат отсортирован по дате посещения.
+      operationId: searchVisits
+      parameters:
+        - $ref: '#/components/parameters/IdFilter'
+        - $ref: '#/components/parameters/VenueIdFilter'
+        - $ref: '#/components/parameters/DirectorIdFilter'
+        - $ref: '#/components/parameters/ConductorIdFilter'
+        - $ref: '#/components/parameters/ArtistIdFilter'
+        - $ref: '#/components/parameters/AttendeeIdFilter'
+        - $ref: '#/components/parameters/ComposerIdFilter'
+        - $ref: '#/components/parameters/CompositionIdFilter'
+        - $ref: '#/components/parameters/CompositionTypeIdFilter'
+        - $ref: '#/components/parameters/ProductionIdFilter'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Страница с найденными посещениями
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VisitPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /item/composition/search:
+    get:
+      tags: [Item]
+      summary: Поиск произведений
+      description: |
+        Возвращает произведения, отфильтрованные по переданным условиям.
+        Если ни один фильтр не задан, возвращаются все произведения.
+        Результат отсортирован по названию произведения.
+      operationId: searchCompositions
+      parameters:
+        - $ref: '#/components/parameters/IdFilter'
+        - $ref: '#/components/parameters/VenueIdFilter'
+        - $ref: '#/components/parameters/DirectorIdFilter'
+        - $ref: '#/components/parameters/ConductorIdFilter'
+        - $ref: '#/components/parameters/ArtistIdFilter'
+        - $ref: '#/components/parameters/AttendeeIdFilter'
+        - $ref: '#/components/parameters/ComposerIdFilter'
+        - $ref: '#/components/parameters/CompositionIdFilter'
+        - $ref: '#/components/parameters/CompositionTypeIdFilter'
+        - $ref: '#/components/parameters/ProductionIdFilter'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Страница с найденными произведениями
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompositionPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /search/json:
+    get:
+      tags: [Search]
+      summary: Общий поиск по всем сущностям
+      description: |
+        Ищет совпадения по людям, площадкам, типам произведений, произведениям
+        и посещениям. Поддерживаются два режима пагинации:
+
+        * `page` + `pageSize` — постраничный режим;
+        * `skip` + `limit` — потоковый режим.
+
+        Если не передан ни один из режимов, применяются значения по умолчанию
+        `skip=0`, `limit=100`.
+      operationId: search
+      parameters:
+        - name: s
+          in: query
+          required: false
+          description: Поисковая строка (регистр не важен)
+          schema:
+            type: string
+            default: ''
+        - name: skip
+          in: query
+          required: false
+          description: Количество пропускаемых результатов (потоковый режим)
+          schema:
+            type: integer
+            format: int64
+            minimum: 0
+        - name: limit
+          in: query
+          required: false
+          description: Максимальное количество результатов (потоковый режим)
+          schema:
+            type: integer
+            format: int64
+            minimum: 0
+            default: 100
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Результаты поиска
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchResultPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+components:
+  parameters:
+    Id:
+      name: id
+      in: query
+      required: true
+      description: Идентификатор сущности (UUID)
+      schema:
+        type: string
+        format: uuid
+
+    IdFilter:
+      name: id
+      in: query
+      required: false
+      description: Фильтр по идентификатору сущности (UUID)
+      schema:
+        type: string
+        format: uuid
+
+    VenueIdFilter:
+      name: venueId
+      in: query
+      required: false
+      description: Фильтр по идентификатору площадки
+      schema:
+        type: string
+        format: uuid
+
+    DirectorIdFilter:
+      name: directorId
+      in: query
+      required: false
+      description: Фильтр по идентификатору режиссёра
+      schema:
+        type: string
+        format: uuid
+
+    ConductorIdFilter:
+      name: conductorId
+      in: query
+      required: false
+      description: Фильтр по идентификатору дирижёра
+      schema:
+        type: string
+        format: uuid
+
+    ArtistIdFilter:
+      name: artistId
+      in: query
+      required: false
+      description: Фильтр по идентификатору артиста
+      schema:
+        type: string
+        format: uuid
+
+    AttendeeIdFilter:
+      name: attendeeId
+      in: query
+      required: false
+      description: Фильтр по идентификатору посетителя
+      schema:
+        type: string
+        format: uuid
+
+    ComposerIdFilter:
+      name: composerId
+      in: query
+      required: false
+      description: Фильтр по идентификатору композитора
+      schema:
+        type: string
+        format: uuid
+
+    CompositionIdFilter:
+      name: compositionId
+      in: query
+      required: false
+      description: Фильтр по идентификатору произведения
+      schema:
+        type: string
+        format: uuid
+
+    CompositionTypeIdFilter:
+      name: compositionTypeId
+      in: query
+      required: false
+      description: Фильтр по идентификатору типа произведения
+      schema:
+        type: string
+        format: uuid
+
+    ProductionIdFilter:
+      name: productionId
+      in: query
+      required: false
+      description: Фильтр по идентификатору постановки
+      schema:
+        type: string
+        format: uuid
+
+    VisitIdFilter:
+      name: visitId
+      in: query
+      required: false
+      description: Фильтр по идентификатору посещения
+      schema:
+        type: string
+        format: uuid
+
+    Page:
+      name: page
+      in: query
+      required: false
+      description: Номер страницы (начиная с 0)
+      schema:
+        type: integer
+        format: int64
+        minimum: 0
+        default: 0
+
+    PageSize:
+      name: pageSize
+      in: query
+      required: false
+      description: Размер страницы
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+        default: 25
+
+  responses:
+    BadRequest:
+      description: Неверный формат параметров запроса
+    NotFound:
+      description: Сущность с указанным идентификатором не найдена
+
+  schemas:
+    PagesInfo:
+      type: object
+      description: Метаданные страницы
+      properties:
+        pages:
+          type: integer
+          format: int64
+          description: Количество страниц
+        items:
+          type: number
+          description: Общее количество элементов
+        page:
+          type: integer
+          format: int64
+          description: Номер текущей страницы
+      required: [pages, items]
+
+    Person:
+      type: object
+      properties:
+        _type:
+          type: string
+          enum: [person]
+        id:
+          type: string
+          format: uuid
+        shortName:
+          type: string
+        type:
+          $ref: '#/components/schemas/PersonType'
+        createdAt:
+          type: string
+          format: date-time
+        fullName:
+          type: string
+          nullable: true
+        avatarUrl:
+          type: string
+          nullable: true
+        displayName:
+          type: string
+      required: [_type, id]
+
+    PersonType:
+      type: string
+      nullable: true
+      enum: [FAMILY, COMPOSER, CONDUCTOR, ACTOR, DIRECTOR, OTHER]
+
+    CompositionType:
+      type: object
+      properties:
+        _type:
+          type: string
+          enum: [composition_type]
+        id:
+          type: string
+          format: uuid
+        value:
+          type: string
+        shortName:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        avatarUrl:
+          type: string
+          nullable: true
+        fullName:
+          type: string
+        displayName:
+          type: string
+      required: [_type, id]
+
+    Composition:
+      type: object
+      properties:
+        _type:
+          type: string
+          enum: [composition]
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        typeId:
+          type: string
+          format: uuid
+          nullable: true
+        composerIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          nullable: true
+        fullName:
+          type: string
+          nullable: true
+        avatarUrl:
+          type: string
+          nullable: true
+        shortName:
+          type: string
+        displayName:
+          type: string
+        composers:
+          type: array
+          description: Развёрнутые данные композиторов
+          items:
+            $ref: '#/components/schemas/Person'
+        type:
+          description: Развёрнутые данные типа произведения
+          type: object
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/CompositionType'
+      required: [_type, id]
+
+    Production:
+      type: object
+      properties:
+        _type:
+          type: string
+          enum: [production]
+        id:
+          type: string
+          format: uuid
+        compositionId:
+          type: string
+          format: uuid
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        avatarUrl:
+          type: string
+          nullable: true
+        directorIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          nullable: true
+        directors:
+          type: array
+          description: Развёрнутые данные режиссёров
+          items:
+            $ref: '#/components/schemas/Person'
+        composition:
+          description: Развёрнутые данные произведения
+          type: object
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/Composition'
+        displayName:
+          type: string
+      required: [_type, id]
+
+    Venue:
+      type: object
+      properties:
+        _type:
+          type: string
+          enum: [venue]
+        id:
+          type: string
+          format: uuid
+        shortName:
+          type: string
+        fullName:
+          type: string
+          nullable: true
+        avatarUrl:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        displayName:
+          type: string
+      required: [_type, id]
+
+    Visit:
+      type: object
+      properties:
+        _type:
+          type: string
+          enum: [visit]
+        id:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+          nullable: true
+        attendeeIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          nullable: true
+        artistIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          nullable: true
+        conductorId:
+          type: string
+          format: uuid
+          nullable: true
+        productionIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          nullable: true
+        venueId:
+          type: string
+          format: uuid
+          nullable: true
+        ticketPrice:
+          type: number
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        perceptionHash:
+          type: string
+          nullable: true
+        shortName:
+          type: string
+        fullName:
+          type: string
+          nullable: true
+        displayName:
+          type: string
+        conductor:
+          description: Развёрнутые данные дирижёра
+          type: object
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/Person'
+        productions:
+          type: array
+          description: Развёрнутые данные постановок
+          items:
+            $ref: '#/components/schemas/Production'
+        attendees:
+          type: array
+          description: Развёрнутые данные посетителей
+          items:
+            $ref: '#/components/schemas/Person'
+        artists:
+          type: array
+          description: Развёрнутые данные артистов
+          items:
+            $ref: '#/components/schemas/Person'
+        venue:
+          description: Развёрнутые данные площадки
+          type: object
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/Venue'
+      required: [_type, id]
+
+    SearchListEntity:
+      type: object
+      properties:
+        fullName:
+          type: string
+        description:
+          type: string
+        type:
+          type: string
+          description: Тип найденной сущности
+          enum: [PERSON, VENUE, COMPOSITION_TYPE, COMPOSITION, VISIT]
+        url:
+          type: string
+          nullable: true
+        id:
+          type: string
+          format: uuid
+
+    ProductionPage:
+      type: object
+      properties:
+        pages:
+          $ref: '#/components/schemas/PagesInfo'
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/Production'
+      required: [pages, content]
+
+    VisitPage:
+      type: object
+      properties:
+        pages:
+          $ref: '#/components/schemas/PagesInfo'
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/Visit'
+      required: [pages, content]
+
+    CompositionPage:
+      type: object
+      properties:
+        pages:
+          $ref: '#/components/schemas/PagesInfo'
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/Composition'
+      required: [pages, content]
+
+    SearchResultPage:
+      type: object
+      properties:
+        pages:
+          $ref: '#/components/schemas/PagesInfo'
+          nullable: true
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/SearchListEntity'
+      required: [content]

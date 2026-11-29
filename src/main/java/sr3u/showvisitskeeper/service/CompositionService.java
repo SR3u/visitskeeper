@@ -37,7 +37,7 @@ public class CompositionService {
     }
 
     public PagedCollection<Composition> find(UUID id, UUID venueId, UUID directorId, UUID conductorId, UUID composerId,
-                                             UUID visitId, UUID artistId, UUID attendeeId, UUID compositionTypeId,
+                                             UUID compositionId, UUID artistId, UUID attendeeId, UUID compositionTypeId,
                                              UUID productionId,
                                              long pageSize, long page) {
         List<Composition> res = new ArrayList<>();
@@ -51,12 +51,15 @@ public class CompositionService {
             res.addAll(compositionRepository.findByTypeId(compositionTypeId).stream().map(mapper::toComposition).toList());
         }
         List<UUID> compositionIds = new ArrayList<>();
+        if (compositionId != null) {
+            compositionIds.add(compositionId);
+        }
         if (productionId != null) {
             productionRepositoryService.findById(productionId)
                     .map(ProductionEntity::getCompositionId)
                     .ifPresent(compositionIds::add);
         }
-        List<UUID> productionIds = visitService.find(visitId, venueId, directorId, conductorId,
+        List<UUID> productionIds = visitService.find(null, venueId, directorId, conductorId,
                         null, null, artistId, attendeeId, null,
                         null,
                         -1, -1)

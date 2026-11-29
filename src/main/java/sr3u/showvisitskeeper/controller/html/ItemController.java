@@ -120,12 +120,12 @@ public class ItemController {
                                                 @RequestParam(name = "artistId", required = false) UUID artistId,
                                                 @RequestParam(name = "attendeeId", required = false) UUID attendeeId,
                                                 @RequestParam(name = "composerId", required = false) UUID composerId,
-                                                @RequestParam(name = "compositionId", required = false) UUID visitId,
+                                                @RequestParam(name = "compositionId", required = false) UUID compositionId,
                                                 @RequestParam(name = "compositionTypeId", required = false) UUID compositionTypeId,
                                                 @RequestParam(name = "productionId", required = false) UUID productionId,
                                                 @RequestParam(name = "page", required = false) Long page,
                                                 @RequestParam(name = "pageSize", required = false) Long pageSize) {
-        return compositionService.find(id, venueId, directorId, conductorId, composerId, visitId, artistId, attendeeId,
+        return compositionService.find(id, venueId, directorId, conductorId, composerId, compositionId, artistId, attendeeId,
                 compositionTypeId, productionId,
                 unbox(pageSize), unbox(page));
     }
