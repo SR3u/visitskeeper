@@ -1,0 +1,32 @@
+schema: spec-driven
+
+context: |
+  Backend of Show Visits Keeper — a personal tracker for theatre and concert visits.
+  Stack: Java 17, Spring Boot 3.5, Spring Data JPA, Maven wrapper, H2/PostgreSQL, Apache POI for XLS import.
+  Module root: backend/. Build and test from this directory:
+    ./mvnw test          (Linux/macOS)
+    .\mvnw.cmd test      (Windows PowerShell)
+  The HTTP API is read-only today: GET /item/... and GET /search/json. Identifiers are UUIDs; JSON is camelCase.
+  Domain terms: visit (посещение), production (постановка), composition (произведение), venue (площадка),
+  person (человек), composition type (тип постановки).
+  openspec.yaml in this directory is an OpenAPI 3.0 description, not OpenSpec configuration.
+  Write artifacts in Russian; keep OpenSpec structural headings and SHALL/MUST wording in English.
+
+rules:
+  proposal:
+    - Name affected HTTP endpoints and capabilities explicitly.
+    - Mark breaking API changes with **BREAKING**.
+  specs:
+    - Write one observable behavior per requirement; keep descriptions under 500 characters.
+    - Every scenario starts with WHEN (or GIVEN) and contains THEN.
+  tasks:
+    - End each task with its verification command or observable check.
+    - Use ./mvnw test (or .\mvnw.cmd test on Windows) as the default verification.
+
+operations:
+  apply:
+    guidance:
+      - Run the backend tests from backend/ before marking a task complete.
+  archive:
+    guidance:
+      - Summarize changed endpoints and spec deltas.
