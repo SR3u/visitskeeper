@@ -31,5 +31,11 @@ build/
 
 ### VS Code ###
 .vscode/
-/theaters.xls
-/node_modules/
+
+### Local data and crash logs ###
+theaters.xls
+theaters - Copy.xls
+hs_err_pid*.log
+
+### Node ###
+node_modules/
