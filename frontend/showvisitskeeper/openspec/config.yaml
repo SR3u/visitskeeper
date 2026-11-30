@@ -1,0 +1,31 @@
+schema: spec-driven
+
+context: |
+  Frontend of Show Visits Keeper — React SPA for tracking theatre and concert visits.
+  Stack: React 19, Material UI 7, Vite 8, Vitest 5, jsdom, npm.
+  Module root: frontend/showvisitskeeper. Run from this directory:
+    npm start      (dev server on http://localhost:3000)
+    npm run build
+    npm test
+  The frontend talks to the read-only backend API (backend/): GET /item/{type}?id=<uuid> and GET /search/json.
+  Backend base URL comes from VITE_BACKEND_BASE_URL. JSON is camelCase; item type discriminator is _type.
+  Domain terms: visit (посещение), production (постановка), composition (произведение), venue (площадка), person (человек), composition type (тип постановки).
+
+rules:
+  proposal:
+    - Name affected frontend capabilities and components explicitly.
+    - Mark breaking UI or API changes with **BREAKING**.
+  specs:
+    - Write one observable behavior per requirement; keep descriptions under 500 characters.
+    - Every scenario starts with WHEN (or GIVEN) and contains THEN.
+  tasks:
+    - End each task with its verification command or observable check.
+    - Use npm test (or npx vitest run) as the default verification.
+
+operations:
+  apply:
+    guidance:
+      - Run the frontend tests from frontend/showvisitskeeper before marking a task complete.
+  archive:
+    guidance:
+      - Summarize changed components and spec deltas.
