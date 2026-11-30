@@ -1,0 +1,152 @@
+import React, {useEffect, useState} from 'react';
+import {
+    Alert,
+    Box,
+    Button,
+    Dialog,
+    IconButton,
+    MenuItem,
+    Stack,
+    TextField,
+    Typography,
+} from '@mui/material';
+import {XIcon} from 'lucide-react';
+import ItemSelect from './ItemSelect';
+import {fetchItem} from './util';
+import {ROLES, createUser, updateMe, updateUser} from './auth';
+
+/**
+ * Форма редактирования пользователя.
+ *  - user == null → создание (только ADMIN)
+ *  - isSelf → редактирование себя (логин, пароль, PERSON; роль не меняется)
+ *  - иначе → админ-редактирование другого пользователя
+ */
+const UserEditDialog = ({open, user, isSelf = false, onClose, onSaved}) => {
+    const creating = !user;
+    const [username, setUsername] = useState('');
+    const [password, setPassword] = useState('');
+    const [role, setRole] = useState('READ');
+    const [personId, setPersonId] = useState(null);
+    const [selectedPerson, setSelectedPerson] = useState(null);
+    const [error, setError] = useState(null);
+    const [submitting, setSubmitting] = useState(false);
+
+    useEffect(() => {
+        if (!open) return;
+        setUsername(user?.username || '');
+        setPassword('');
+        setRole(user?.role || 'READ');
+        setPersonId(user?.personId || null);
+        setSelectedPerson(null);
+        setError(null);
+        let cancelled = false;
+        if (user?.personId) {
+            fetchItem(user.personId, 'person')
+                .then((p) => {
+                    if (!cancelled) setSelectedPerson(p);
+                })
+                .catch(() => {
+                });
+        }
+        return () => {
+            cancelled = true;
+        };
+    }, [open, user]);
+
+    const handlePersonChange = (items) => {
+        const person = items[0] || null;
+        setSelectedPerson(person);
+        setPersonId(person ? person.id : null);
+    };
+
+    const handleSubmit = async (event) => {
+        event.preventDefault();
+        setSubmitting(true);
+        setError(null);
+        try {
+            let saved;
+            if (creating) {
+                saved = await createUser({
+                    username,
+                    password,
+                    role,
+                    personId: personId || null,
+                });
+            } else if (isSelf) {
+                const changes = {username, personId: personId || null};
+                if (password) changes.password = password;
+                saved = await updateMe(changes);
+            } else {
+                const changes = {username, role, personId: personId || null};
+                if (password) changes.password = password;
+                saved = await updateUser(user.id, changes);
+            }
+            await onSaved?.(saved);
+            onClose?.();
+        } catch (e) {
+            setError(e?.message || 'Ошибка сохранения');
+        } finally {
+            setSubmitting(false);
+        }
+    };
+
+    const title = creating ? 'Создание пользователя' : (isSelf ? 'Редактирование себя' : 'Редактирование пользователя');
+
+    return (
+        <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
+            <Box sx={{p: 2}}>
+                <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{mb: 2}}>
+                    <Typography variant="h6">{title}</Typography>
+                    <IconButton onClick={onClose} aria-label="close"><XIcon/></IconButton>
+                </Stack>
+                <Box component="form" onSubmit={handleSubmit}>
+                    <Stack spacing={2}>
+                        {error && <Alert severity="error">{error}</Alert>}
+                        <TextField
+                            label="Логин"
+                            value={username}
+                            onChange={(e) => setUsername(e.target.value)}
+                            required
+                            fullWidth
+                        />
+                        <TextField
+                            label="Пароль"
+                            type="password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            required={creating}
+                            fullWidth
+                            helperText={creating ? '' : 'Оставьте пустым, чтобы не менять пароль'}
+                        />
+                        {!isSelf && (
+                            <TextField
+                                select
+                                label="Роль"
+                                value={role}
+                                onChange={(e) => setRole(e.target.value)}
+                                fullWidth
+                            >
+                                {ROLES.map((r) => (
+                                    <MenuItem key={r} value={r}>{r}</MenuItem>
+                                ))}
+                            </TextField>
+                        )}
+                        <ItemSelect
+                            label="Соответствующий человек (PERSON)"
+                            kind="person"
+                            selectedItems={selectedPerson ? [selectedPerson] : []}
+                            onChange={handlePersonChange}
+                            multiple={false}
+                        />
+                        <Box sx={{display: 'flex', gap: 2, justifyContent: 'flex-end'}}>
+                            <Button onClick={onClose}>Отмена</Button>
+                            <Button variant="contained" type="submit" disabled={submitting}>Сохранить</Button>
+                        </Box>
+                    </Stack>
+                </Box>
+            </Box>
+        </Dialog>
+    );
+};
+
+export default UserEditDialog;

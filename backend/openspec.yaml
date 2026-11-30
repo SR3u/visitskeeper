@@ -1,4 +1,6 @@
 openapi: 3.0.3
+security:
+  - bearerAuth: []
 info:
   title: Show Visits Keeper API
   description: |
@@ -20,6 +22,161 @@ tags:
     description: Общий поиск по всем типам сущностей
 
 paths:
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Вход по логину и паролю, выдача Bearer-токена
+      operationId: login
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Токен и данные пользователя
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Инвалидация текущего токена
+      operationId: logout
+      responses:
+        '200':
+          description: Выход выполнен
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Текущий пользователь
+      operationId: getMe
+      responses:
+        '200':
+          description: Данные текущего пользователя
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserInfo'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    put:
+      tags: [Auth]
+      summary: Редактирование себя (логин, пароль, выбор PERSON); роль не изменяется
+      operationId: updateMe
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserWrite'
+      responses:
+        '200':
+          description: Обновлённые данные пользователя
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserInfo'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /auth/users:
+    get:
+      tags: [Auth]
+      summary: Список пользователей (ADMIN)
+      operationId: listUsers
+      responses:
+        '200':
+          description: Массив пользователей без паролей
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserInfo'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags: [Auth]
+      summary: Создание пользователя (ADMIN)
+      operationId: createUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserWrite'
+      responses:
+        '201':
+          description: Созданный пользователь
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserInfo'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    put:
+      tags: [Auth]
+      summary: Редактирование пользователя (ADMIN)
+      operationId: updateUser
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserWrite'
+      responses:
+        '200':
+          description: Обновлённый пользователь
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserInfo'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Auth]
+      summary: Удаление пользователя (ADMIN); себя удалить нельзя
+      operationId: deleteUser
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '204':
+          description: Пользователь удалён
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
   /item/person:
     get:
       tags: [Item]
@@ -540,6 +697,12 @@ paths:
           $ref: '#/components/responses/BadRequest'
 
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Bearer-токен, выданный POST /auth/login
+
   parameters:
     Id:
       name: id
@@ -676,6 +839,10 @@ components:
       description: Неверный формат параметров запроса
     NotFound:
       description: Сущность с указанным идентификатором не найдена
+    Unauthorized:
+      description: Не аутентифицирован (нет или неверный Bearer-токен)
+    Forbidden:
+      description: Недостаточно прав (требуется роль WRITE/ADMIN или ADMIN)
 
   schemas:
     PagesInfo:
@@ -1134,3 +1301,67 @@ components:
           items:
             $ref: '#/components/schemas/SearchListEntity'
       required: [content]
+
+    Role:
+      type: string
+      enum: [READ, WRITE, ADMIN]
+      description: Роль пользователя
+
+    UserInfo:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        username:
+          type: string
+        role:
+          $ref: '#/components/schemas/Role'
+        personId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Соответствующий пользователю PERSON
+        createdAt:
+          type: string
+          format: date-time
+          nullable: true
+        _type:
+          type: string
+          enum: [user]
+      required: [id, username, role]
+
+    UserWrite:
+      type: object
+      description: Данные для создания/редактирования пользователя; пустой пароль при обновлении не меняет пароль
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+          writeOnly: true
+        role:
+          $ref: '#/components/schemas/Role'
+        personId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Соответствующий пользователю PERSON; null очищает связь
+
+    LoginRequest:
+      type: object
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+      required: [username, password]
+
+    LoginResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        user:
+          $ref: '#/components/schemas/UserInfo'
+      required: [token, user]

@@ -1,4 +1,5 @@
 import {ITEM_URL, SEARCH_URL} from "./BackendApiConfig";
+import {apiFetch} from "./auth";
 
 
 export function fetchItem(itemId, itemType) {
@@ -12,13 +13,7 @@ export function fetchItem(itemId, itemType) {
     type = type.toLowerCase()
     var fetchUrl = ITEM_URL + type + '?' + params
     //console.log(fetchUrl)
-    return fetch(fetchUrl, {
-        method: 'GET',
-        headers: {
-            'Accept': 'application/json',
-            'Content-Type': 'application/json'
-        },
-    }).then(res => res.json())
+    return apiFetch(fetchUrl, {method: 'GET'}).then(res => res.json())
 }
 
 const debounce = (func, delay) => {
@@ -50,13 +45,7 @@ export function fetchSearch(term, page, pageSize) {
     })
     let fetchUrl = SEARCH_URL + '?' + params
     //console.log(fetchUrl)
-    return fetch(fetchUrl, {
-        method: 'GET',
-        headers: {
-            'Accept': 'application/json',
-            'Content-Type': 'application/json'
-        },
-    })
+    return apiFetch(fetchUrl, {method: 'GET'})
         .then((res) => res.json())
 
 }
@@ -71,13 +60,7 @@ export function fetchItemSearch(type, p) {
     type = type.toLowerCase()
     var fetchUrl = `${ITEM_URL + type}/search?${params}`
     //console.log(fetchUrl)
-    return fetch(fetchUrl, {
-        method: 'GET',
-        headers: {
-            'Accept': 'application/json',
-            'Content-Type': 'application/json'
-        },
-    }).then(res => res.json())
+    return apiFetch(fetchUrl, {method: 'GET'}).then(res => res.json())
 }
 
 export function fetchVisits(p) {
@@ -94,12 +77,8 @@ export function fetchProductions(p) {
 
 export function saveItem(itemType, itemId, item) {
     var fetchUrl = ITEM_URL + itemType.toLowerCase() + (itemId ? '?id=' + itemId : '')
-    return fetch(fetchUrl, {
+    return apiFetch(fetchUrl, {
         method: itemId ? 'PUT' : 'POST',
-        headers: {
-            'Accept': 'application/json',
-            'Content-Type': 'application/json'
-        },
         body: JSON.stringify(item),
     }).then(res => res.json())
 }

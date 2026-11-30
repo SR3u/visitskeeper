@@ -3,4 +3,4 @@ COPY ./target/showvisitskeeper-0.0.1-SNAPSHOT.jar /visitkeeper-app/showvisitskee
 WORKDIR /visitkeeper/
 EXPOSE 8080
 #HOST PORT 16880
-ENTRYPOINT ["java", "-Dspring.config.location=/visitkeeper/config/application.properties", "-jar","/visitkeeper-app/showvisitskeeper.jar"]
+ENTRYPOINT ["java", "-Dspring.config.location=classpath:/application.yaml,optional:file:/visitkeeper/config/application.yaml", "-jar","/visitkeeper-app/showvisitskeeper.jar"]

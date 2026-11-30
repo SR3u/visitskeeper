@@ -1,5 +1,6 @@
 package sr3u.showvisitskeeper;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -20,9 +21,22 @@ class EntityWriteApiTests {
     @Autowired
     MockMvc mockMvc;
 
+    private String adminToken;
+
+    @BeforeEach
+    void login() throws Exception {
+        MvcResult result = mockMvc.perform(post("/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"admin\",\"password\":\"admin\"}"))
+                .andExpect(status().isOk())
+                .andReturn();
+        adminToken = com.jayway.jsonpath.JsonPath.read(result.getResponse().getContentAsString(), "$.token");
+    }
+
     @Test
     void createAndUpdatePerson() throws Exception {
         MvcResult result = mockMvc.perform(post("/item/person")
+                        .header("Authorization", "Bearer " + adminToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"type\":\"COMPOSER\",\"shortName\":\"testcomposer\",\"fullName\":\"Test Composer\",\"avatarUrl\":null}"))
                 .andExpect(status().isCreated())
@@ -35,6 +49,7 @@ class EntityWriteApiTests {
         String id = com.jayway.jsonpath.JsonPath.read(result.getResponse().getContentAsString(), "$.id");
 
         mockMvc.perform(put("/item/person")
+                        .header("Authorization", "Bearer " + adminToken)
                         .param("id", id)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"type\":\"CONDUCTOR\",\"shortName\":\"testcomposer2\",\"fullName\":\"Test Composer 2\",\"avatarUrl\":\"http://x\"}"))
@@ -48,6 +63,7 @@ class EntityWriteApiTests {
     @Test
     void createVisit() throws Exception {
         mockMvc.perform(post("/item/visit")
+                        .header("Authorization", "Bearer " + adminToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"date\":\"2026-11-30\",\"venueId\":null,\"conductorId\":null,\"productionIds\":[],\"attendeeIds\":[],\"artistIds\":[],\"ticketPrice\":100.5,\"notes\":\"n\"}"))
                 .andExpect(status().isCreated())
@@ -60,6 +76,7 @@ class EntityWriteApiTests {
     @Test
     void updateMissingReturns404() throws Exception {
         mockMvc.perform(put("/item/venue")
+                        .header("Authorization", "Bearer " + adminToken)
                         .param("id", java.util.UUID.randomUUID().toString())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"shortName\":\"x\",\"fullName\":null,\"avatarUrl\":null}"))

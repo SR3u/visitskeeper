@@ -111,9 +111,11 @@ const PersonView = ({item, selectItemC, setHeader, onEdit}) => {
                         image={personAvatarUrlFix(item?.avatarUrl)}
                         alt={itemName(item)}
                     />
-                    <IconButton size="small" aria-label="edit" onClick={() => onEdit?.(item)} sx={{alignSelf: 'flex-start'}}>
-                        <PencilIcon/>
-                    </IconButton>
+                    {onEdit && (
+                        <IconButton size="small" aria-label="edit" onClick={() => onEdit?.(item)} sx={{alignSelf: 'flex-start'}}>
+                            <PencilIcon/>
+                        </IconButton>
+                    )}
                 </Box>
                 {compositionsDisplay}
                 {productionsDisplay}

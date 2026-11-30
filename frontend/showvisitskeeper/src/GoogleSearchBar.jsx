@@ -17,6 +17,8 @@ import {useThemeMode} from "./ThemeContext";
 import ItemTypeMenu from "./ItemTypeMenu";
 import ItemEditorDialog from "./ItemEditorDialog";
 import {fetchItem, fetchSearch, saveItem} from "./util";
+import {useAuth} from "./AuthContext";
+import UserMenu from "./UserMenu";
 
 
 const GoogleSearchBar = () => {
@@ -25,6 +27,7 @@ const GoogleSearchBar = () => {
 
     const [open, setOpen] = React.useState(false);
     const {mode, toggleTheme} = useThemeMode();
+    const {canWrite} = useAuth();
 
     const toggleDrawer = useCallback((newOpen) => () => {
         setOpen(newOpen);
@@ -187,7 +190,8 @@ const GoogleSearchBar = () => {
                                 {mode === 'dark' ? <SunIcon/> : <MoonIcon/>}
                             </IconButton>
                         </Tooltip>
-                        <ItemTypeMenu onSelect={(type) => openEditor(type, null)}/>
+                        {canWrite && <ItemTypeMenu onSelect={(type) => openEditor(type, null)}/>}
+                        <UserMenu/>
                     </Toolbar>
                 </AppBar>
             </Box>
@@ -241,7 +245,7 @@ const GoogleSearchBar = () => {
                 <div>
 
                     <div><SelectedItemView initialItem={selectedItem} setHeader={setHeader}
-                                         onEdit={(item) => openEditor((item?._type || '').toLowerCase(), item)}/></div>
+                                         onEdit={canWrite ? (item) => openEditor((item?._type || '').toLowerCase(), item) : undefined}/></div>
 
                 </div>
             </Box>

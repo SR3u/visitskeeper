@@ -103,9 +103,11 @@ const VenueView = ({item, selectItemC, setHeader, onEdit}) => {
                                 </Typography>
                             )}
                         </Box>
-                        <IconButton size="small" aria-label="edit" onClick={() => onEdit?.(item)}>
-                            <PencilIcon/>
-                        </IconButton>
+                        {onEdit && (
+                            <IconButton size="small" aria-label="edit" onClick={() => onEdit?.(item)}>
+                                <PencilIcon/>
+                            </IconButton>
+                        )}
                     </Paper>
                 </Grid>
 

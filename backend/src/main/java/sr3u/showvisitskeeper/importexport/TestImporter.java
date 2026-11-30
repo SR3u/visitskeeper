@@ -27,7 +27,7 @@ public class TestImporter {
 
     @Value("${import.file.xls}")
     String file;
-    @Value("${app.db.drop.all.on.restart}")
+    @Value("${app.db.drop.all.on.restart:false}")
     boolean drop = false;
 
     @Autowired

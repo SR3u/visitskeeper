@@ -87,9 +87,11 @@ const VisitView = ({item, selectItemC, selectableItem, setHeader, onEdit}) => {
                             </Box>
                             {productionsView(item, selectableItem)}
                         </Box>
-                        <IconButton size="small" aria-label="edit" onClick={() => onEdit?.(item)} sx={{alignSelf: 'flex-start'}}>
-                            <PencilIcon/>
-                        </IconButton>
+                        {onEdit && (
+                            <IconButton size="small" aria-label="edit" onClick={() => onEdit?.(item)} sx={{alignSelf: 'flex-start'}}>
+                                <PencilIcon/>
+                            </IconButton>
+                        )}
                     </Paper>
                 </Grid>
 

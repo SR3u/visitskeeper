@@ -170,9 +170,11 @@ const ProductionView = ({item, selectItemC, selectableItem, setHeader, onEdit}) 
                                 </Box>
                             )}
                         </Box>
-                        <IconButton size="small" aria-label="edit" onClick={() => onEdit?.(item)} sx={{alignSelf: 'flex-start'}}>
-                            <PencilIcon/>
-                        </IconButton>
+                        {onEdit && (
+                            <IconButton size="small" aria-label="edit" onClick={() => onEdit?.(item)} sx={{alignSelf: 'flex-start'}}>
+                                <PencilIcon/>
+                            </IconButton>
+                        )}
                     </Box>
                 </CardContent>
             </Card>

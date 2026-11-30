@@ -91,9 +91,11 @@ const CompostitionTypeView = ({item, selectItemC, setHeader, onEdit}) => {
                             {itemName(item)}
                         </Typography>
                     </Box>
-                    <IconButton size="small" aria-label="edit" onClick={() => onEdit?.(item)} sx={{alignSelf: 'flex-start'}}>
-                        <PencilIcon/>
-                    </IconButton>
+                    {onEdit && (
+                        <IconButton size="small" aria-label="edit" onClick={() => onEdit?.(item)} sx={{alignSelf: 'flex-start'}}>
+                            <PencilIcon/>
+                        </IconButton>
+                    )}
                 </Box>
                 {compositionsDisplay}
                 {visitsDisplay}

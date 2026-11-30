@@ -21,7 +21,7 @@ import java.io.IOException;
 @Order(1)
 public class CorsFilter implements Filter {
 
-    @Value("${app.cors.origins}")
+    @Value("${app.cors.origins:*}")
     String origins;
 
     @PostConstruct
@@ -41,7 +41,7 @@ public class CorsFilter implements Filter {
 
         response.setHeader("Access-Control-Allow-Origin", origins);
         response.setHeader("Access-Control-Allow-Methods", "GET,HEAD,POST,PUT,PATCH,DELETE,OPTIONS,TRACE");
-        response.setHeader("Access-Control-Allow-Headers", "*");
+        response.setHeader("Access-Control-Allow-Headers", "*,Authorization");
         response.setHeader("Access-Control-Allow-Credentials", String.valueOf(true));
         response.setHeader("Access-Control-Max-Age", String.valueOf(360));
 
