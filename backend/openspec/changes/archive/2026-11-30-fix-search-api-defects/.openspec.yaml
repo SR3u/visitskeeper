@@ -1,0 +1,7 @@
+schema: spec-driven
+created: 2026-11-30
+goal: Устранить три дефекта поиска и фильтрации, найденные при описании baseline-спек
+affected_areas:
+  - search
+  - api
+skip_specs: true

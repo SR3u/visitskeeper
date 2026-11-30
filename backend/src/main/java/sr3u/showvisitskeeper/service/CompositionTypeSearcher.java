@@ -50,7 +50,7 @@ public class CompositionTypeSearcher extends SearcherImpl<CompositionTypeReposit
                 .type(getEntityType().getValue())
                 .fullName(personEntity.getDisplayName())
                 .description(String.valueOf(personEntity.getDisplayName()))
-                .url("/html/person?id=" + personEntity.getId())
+                .url("/html/composition_type?id=" + personEntity.getId())
                 .build();
     }
 }

@@ -81,7 +81,7 @@ public class ItemController {
         return productionService.find(id, venueId, directorId, conductorId, composerId, visitId, artistId, attendeeId,
                 compositionTypeId,
                 compositionId,
-                pageSize, page);
+                unbox(pageSize), unbox(page));
     }
 
     @GetMapping("/visit")

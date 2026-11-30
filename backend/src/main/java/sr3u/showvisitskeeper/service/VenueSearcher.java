@@ -20,7 +20,7 @@ public class VenueSearcher implements Searcher {
 
     @Override
     public EntityType getEntityType() {
-        return EntityType.PERSON;
+        return EntityType.VENUE;
     }
 
     @Override
