@@ -32,7 +32,13 @@ cp .env.example .env
 VITE_BACKEND_BASE_URL=http://localhost:8080
 ```
 
-При production-сборке Dockerfile подставляет плейсхолдер `MY_APP_BACKEND_BASE_URL` (его можно переопределить через `--build-arg VITE_BACKEND_BASE_URL=...`). При запуске контейнера `env.sh` заменяет `MY_APP_*` на значения из окружения, поэтому адрес бэкенда можно менять без пересборки образа:
+Для production-сборки нужен локальный `.env.production` с плейсхолдером (он не коммитится):
+
+```dotenv
+VITE_BACKEND_BASE_URL=MY_APP_BACKEND_BASE_URL
+```
+
+При запуске контейнера `env.sh` заменяет `MY_APP_*` на значения из окружения, поэтому адрес бэкенда можно менять без пересборки образа:
 
 ```bash
 docker run -e MY_APP_BACKEND_BASE_URL=https://api.example.com <image>

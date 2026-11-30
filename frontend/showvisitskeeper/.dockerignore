@@ -5,4 +5,4 @@ Dockerfile-dev
 .dockerignore
 .git
 .gitignore
-.env*
+.env

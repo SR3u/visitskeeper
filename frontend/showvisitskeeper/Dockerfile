@@ -4,11 +4,6 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm install
 COPY . .
-
-# Inline a placeholder that env.sh replaces at container start-up.
-ARG VITE_BACKEND_BASE_URL=MY_APP_BACKEND_BASE_URL
-ENV VITE_BACKEND_BASE_URL=${VITE_BACKEND_BASE_URL}
-
 RUN npm run build
 
 # Production Stage
