@@ -22,19 +22,17 @@ Dev-сервер запускается на [http://localhost:3000](http://loca
 
 Адрес бэкенда задаётся переменной `VITE_BACKEND_BASE_URL`. Vite передаёт в клиентский код только переменные с префиксом `VITE_`.
 
-`.env` — локальная конфигурация разработки:
+Файлы `.env` и `.env.production` не хранятся в репозитории. Для локального запуска скопируйте пример:
+
+```bash
+cp .env.example .env
+```
 
 ```dotenv
 VITE_BACKEND_BASE_URL=http://localhost:8080
 ```
 
-`.env.production` используется при сборке и содержит плейсхолдер:
-
-```dotenv
-VITE_BACKEND_BASE_URL=MY_APP_BACKEND_BASE_URL
-```
-
-При запуске production-контейнера `env.sh` заменяет `MY_APP_*` на значения из окружения, поэтому адрес бэкенда можно менять без пересборки образа:
+При production-сборке Dockerfile подставляет плейсхолдер `MY_APP_BACKEND_BASE_URL` (его можно переопределить через `--build-arg VITE_BACKEND_BASE_URL=...`). При запуске контейнера `env.sh` заменяет `MY_APP_*` на значения из окружения, поэтому адрес бэкенда можно менять без пересборки образа:
 
 ```bash
 docker run -e MY_APP_BACKEND_BASE_URL=https://api.example.com <image>

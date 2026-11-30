@@ -39,3 +39,8 @@ hs_err_pid*.log
 
 ### Node ###
 node_modules/
+
+### Environment ###
+.env
+.env.*
+!.env.example
