@@ -1,70 +1,72 @@
-# Getting Started with Create React App
+# Show Visits Keeper — Frontend
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Веб-интерфейс для трекера посещений театров и концертов.
 
-## Available Scripts
+Стек: React 19, Material UI 7, Vite 8, Vitest 5.
 
-In the project directory, you can run:
+## Требования
 
-### `npm start`
+- Node.js 22.12+ (рекомендуется 24.x)
+- npm
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## Установка и запуск
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+```bash
+npm install
+npm start
+```
 
-### `npm test`
+Dev-сервер запускается на [http://localhost:3000](http://localhost:3000) и слушает `0.0.0.0` (удобно для запуска в контейнере).
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Переменные окружения
 
-### `npm run build`
+Адрес бэкенда задаётся переменной `VITE_BACKEND_BASE_URL`. Vite передаёт в клиентский код только переменные с префиксом `VITE_`.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+`.env` — локальная конфигурация разработки:
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+```dotenv
+VITE_BACKEND_BASE_URL=http://localhost:8080
+```
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+`.env.production` используется при сборке и содержит плейсхолдер:
 
-### `npm run eject`
+```dotenv
+VITE_BACKEND_BASE_URL=MY_APP_BACKEND_BASE_URL
+```
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+При запуске production-контейнера `env.sh` заменяет `MY_APP_*` на значения из окружения, поэтому адрес бэкенда можно менять без пересборки образа:
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+```bash
+docker run -e MY_APP_BACKEND_BASE_URL=https://api.example.com <image>
+```
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+## Скрипты
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+| Команда | Описание |
+| --- | --- |
+| `npm start` / `npm run dev` | Dev-сервер с Hot Module Replacement на порту 3000 |
+| `npm run build` | Production-сборка в каталог `build/` |
+| `npm run preview` | Локальный просмотр production-сборки на порту 3000 |
+| `npm test` | Запуск тестов Vitest (jsdom), один прогон |
 
-## Learn More
+## Сборка Docker-образа
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+```bash
+docker build -t sr3u/visitkeeper-front:latest .
+```
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+Или через `./docker-build.sh` — скрипт собирает и пушит образ с timestamp-тегом.
 
-### Code Splitting
+Production-образ основан на nginx: содержимое `build/` копируется в `/usr/share/nginx/html`.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+## Структура
 
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+```
+index.html          # точка входа Vite
+public/             # статические файлы (иконки, manifest, robots.txt)
+src/                # исходный код приложения
+  index.jsx         # монтирование React
+  App.jsx           # корневой компонент
+  components...     # экраны и вспомогательные модули
+vite.config.js      # конфигурация Vite и Vitest
+```
