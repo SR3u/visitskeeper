@@ -1,9 +1,11 @@
 import {fetchCompositions, fetchVisits} from "./util";
 import {avatarUrlFix, createCompositionsDisplay, createVisitsDisplay, itemName} from "./ItemViewUtil";
+import {PencilIcon} from 'lucide-react';
 import {
     Avatar,
     Box,
     Grid,
+    IconButton,
     Paper,
     Skeleton,
     Typography,
@@ -12,7 +14,7 @@ import {
 } from "@mui/material";
 import React, {useEffect} from "react";
 
-const VenueView = ({item, selectItemC, setHeader}) => {
+const VenueView = ({item, selectItemC, setHeader, onEdit}) => {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const isTablet = useMediaQuery(theme.breakpoints.down('md'));
@@ -101,6 +103,9 @@ const VenueView = ({item, selectItemC, setHeader}) => {
                                 </Typography>
                             )}
                         </Box>
+                        <IconButton size="small" aria-label="edit" onClick={() => onEdit?.(item)}>
+                            <PencilIcon/>
+                        </IconButton>
                     </Paper>
                 </Grid>
 

@@ -7,7 +7,7 @@
 ## Requirements
 
 ### Requirement: Общий поиск
-API SHALL искать по всем типам сущностей через `GET /search/json?s=<text>` и возвращать совпадения в порядке типов: `PERSON`, `VENUE`, `COMPOSITION_TYPE`, `COMPOSITION`, `VISIT`.
+API SHALL искать по всем типам сущностей через `GET /search/json?s=<text>` и возвращать совпадения в порядке типов: `PERSON`, `VENUE`, `COMPOSITION_TYPE`, `COMPOSITION`, `VISIT`, `PRODUCTION`.
 
 #### Scenario: Совпадение в нескольких типах
 - **WHEN** клиент запрашивает `GET /search/json?s=большой`
@@ -20,6 +20,10 @@ API SHALL искать по всем типам сущностей через `G
 #### Scenario: Формат элемента
 - **WHEN** поиск вернул совпадения
 - **THEN** каждый элемент `content` содержит поля `id`, `fullName`, `description`, `type`, `url`
+
+#### Scenario: Постановки
+- **WHEN** поиск находит постановку
+- **THEN** элемент имеет `type = PRODUCTION`, `id` постановки, ссылку `/html/production?id=`
 
 ### Requirement: Постраничный режим общего поиска
 При передаче `page` API SHALL возвращать страницу размера `pageSize` и объект `pages`; если `pageSize` не передан или равен `0`, используется размер страницы `25`, а `page` по умолчанию равен `0`.
@@ -64,6 +68,10 @@ API SHALL фильтровать произведения через `GET /item/
 #### Scenario: Постановки режиссёра
 - **WHEN** клиент запрашивает `GET /item/production/search?directorId=<uuid>`
 - **THEN** API возвращает постановки этого режиссёра
+
+#### Scenario: Текстовый поиск постановок
+- **WHEN** клиент запрашивает `GET /item/production/search?s=<text>`
+- **THEN** API возвращает постановки, отображаемое название которых содержит `text` (регистр не важен)
 
 ### Requirement: Формат ответа с пагинацией
 Ответы поиска с пагинацией SHALL иметь вид `{ "pages": { "pages": <число>, "items": <число>, "page": <номер> }, "content": [ ... ] }`.

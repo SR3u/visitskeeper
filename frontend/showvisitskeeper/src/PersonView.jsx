@@ -6,11 +6,12 @@ import {
     createVisitsDisplay,
     itemName
 } from "./ItemViewUtil";
-import {Card, CardContent, CardMedia, Skeleton, Stack, Typography, useMediaQuery, useTheme} from "@mui/material";
+import {Card, CardContent, CardMedia, IconButton, Skeleton, Stack, Typography, useMediaQuery, useTheme} from "@mui/material";
 import Box from "@mui/material/Box";
+import {PencilIcon} from 'lucide-react';
 import React, {useEffect} from "react";
 
-const PersonView = ({item, selectItemC, setHeader}) => {
+const PersonView = ({item, selectItemC, setHeader, onEdit}) => {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const isTablet = useMediaQuery(theme.breakpoints.between('sm', 'md'));
@@ -110,6 +111,9 @@ const PersonView = ({item, selectItemC, setHeader}) => {
                         image={personAvatarUrlFix(item?.avatarUrl)}
                         alt={itemName(item)}
                     />
+                    <IconButton size="small" aria-label="edit" onClick={() => onEdit?.(item)} sx={{alignSelf: 'flex-start'}}>
+                        <PencilIcon/>
+                    </IconButton>
                 </Box>
                 {compositionsDisplay}
                 {productionsDisplay}

@@ -8,7 +8,7 @@ info:
     постановках, произведениях, площадках, типах произведений и людях,
     а также для полнотекстового поиска по всем сущностям.
 
-    Все эндпоинты доступны только для чтения (HTTP GET).
+    Все эндпоинты доступны только для чтения (HTTP GET), а также для создания и обновления (HTTP POST, PUT).
   version: 0.0.1
 servers:
   - url: http://localhost:8080
@@ -38,6 +38,48 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
+    post:
+      tags: [Item]
+      summary: Создание человека
+      operationId: createPerson
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PersonWrite'
+      responses:
+        '201':
+          description: Созданный человек
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Person'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+    put:
+      tags: [Item]
+      summary: Обновление человека
+      operationId: updatePerson
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PersonWrite'
+      responses:
+        '200':
+          description: Обновлённый человек
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Person'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
 
   /item/composition:
     get:
@@ -49,6 +91,48 @@ paths:
       responses:
         '200':
           description: Данные произведения
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Composition'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags: [Item]
+      summary: Создание произведения
+      operationId: createComposition
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompositionWrite'
+      responses:
+        '201':
+          description: Созданное произведение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Composition'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+    put:
+      tags: [Item]
+      summary: Обновление произведения
+      operationId: updateComposition
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompositionWrite'
+      responses:
+        '200':
+          description: Обновлённое произведение
           content:
             application/json:
               schema:
@@ -76,6 +160,48 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
+    post:
+      tags: [Item]
+      summary: Создание типа произведения
+      operationId: createCompositionType
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompositionTypeWrite'
+      responses:
+        '201':
+          description: Созданный тип произведения
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompositionType'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+    put:
+      tags: [Item]
+      summary: Обновление типа произведения
+      operationId: updateCompositionType
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompositionTypeWrite'
+      responses:
+        '200':
+          description: Обновлённый тип произведения
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompositionType'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
 
   /item/production:
     get:
@@ -87,6 +213,48 @@ paths:
       responses:
         '200':
           description: Данные постановки
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Production'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags: [Item]
+      summary: Создание постановки
+      operationId: createProduction
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductionWrite'
+      responses:
+        '201':
+          description: Созданная постановка
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Production'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+    put:
+      tags: [Item]
+      summary: Обновление постановки
+      operationId: updateProduction
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductionWrite'
+      responses:
+        '200':
+          description: Обновлённая постановка
           content:
             application/json:
               schema:
@@ -114,6 +282,48 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
+    post:
+      tags: [Item]
+      summary: Создание площадки
+      operationId: createVenue
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VenueWrite'
+      responses:
+        '201':
+          description: Созданная площадка
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Venue'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+    put:
+      tags: [Item]
+      summary: Обновление площадки
+      operationId: updateVenue
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VenueWrite'
+      responses:
+        '200':
+          description: Обновлённая площадка
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Venue'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
 
   /item/visit:
     get:
@@ -125,6 +335,48 @@ paths:
       responses:
         '200':
           description: Данные посещения
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Visit'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags: [Item]
+      summary: Создание посещения
+      operationId: createVisit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VisitWrite'
+      responses:
+        '201':
+          description: Созданное посещение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Visit'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+    put:
+      tags: [Item]
+      summary: Обновление посещения
+      operationId: updateVisit
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VisitWrite'
+      responses:
+        '200':
+          description: Обновлённое посещение
           content:
             application/json:
               schema:
@@ -154,6 +406,12 @@ paths:
         - $ref: '#/components/parameters/CompositionIdFilter'
         - $ref: '#/components/parameters/CompositionTypeIdFilter'
         - $ref: '#/components/parameters/VisitIdFilter'
+        - name: s
+          in: query
+          required: false
+          description: Поисковая строка по отображаемому названию постановки (регистр не важен)
+          schema:
+            type: string
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PageSize'
       responses:
@@ -437,6 +695,132 @@ components:
           description: Номер текущей страницы
       required: [pages, items]
 
+    PersonWrite:
+      type: object
+      description: Данные для создания или обновления человека
+      properties:
+        type:
+          type: string
+          enum: [FAMILY, COMPOSER, CONDUCTOR, ACTOR, DIRECTOR, OTHER]
+        shortName:
+          type: string
+        fullName:
+          type: string
+          nullable: true
+        avatarUrl:
+          type: string
+          nullable: true
+
+    VenueWrite:
+      type: object
+      description: Данные для создания или обновления площадки
+      properties:
+        shortName:
+          type: string
+        fullName:
+          type: string
+          nullable: true
+        avatarUrl:
+          type: string
+          nullable: true
+
+    CompositionTypeWrite:
+      type: object
+      description: Данные для создания или обновления типа произведения
+      properties:
+        value:
+          type: string
+        shortName:
+          type: string
+        avatarUrl:
+          type: string
+          nullable: true
+
+    CompositionWrite:
+      type: object
+      description: Данные для создания или обновления произведения
+      properties:
+        name:
+          type: string
+        fullName:
+          type: string
+          nullable: true
+        typeId:
+          type: string
+          format: uuid
+          nullable: true
+        composerIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          nullable: true
+        avatarUrl:
+          type: string
+          nullable: true
+
+    ProductionWrite:
+      type: object
+      description: Данные для создания или обновления постановки
+      properties:
+        compositionId:
+          type: string
+          format: uuid
+          nullable: true
+        directorIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        avatarUrl:
+          type: string
+          nullable: true
+
+    VisitWrite:
+      type: object
+      description: Данные для создания или обновления посещения
+      properties:
+        date:
+          type: string
+          format: date
+          nullable: true
+        venueId:
+          type: string
+          format: uuid
+          nullable: true
+        conductorId:
+          type: string
+          format: uuid
+          nullable: true
+        productionIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          nullable: true
+        attendeeIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          nullable: true
+        artistIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          nullable: true
+        ticketPrice:
+          type: number
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+
     Person:
       type: object
       properties:
@@ -698,7 +1082,7 @@ components:
         type:
           type: string
           description: Тип найденной сущности
-          enum: [PERSON, VENUE, COMPOSITION_TYPE, COMPOSITION, VISIT]
+          enum: [PERSON, VENUE, COMPOSITION_TYPE, COMPOSITION, VISIT, PRODUCTION]
         url:
           type: string
           nullable: true

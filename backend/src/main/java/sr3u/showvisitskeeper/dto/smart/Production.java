@@ -31,7 +31,7 @@ public class Production extends ProductionEntity {
             RepositoryHolder.INSTANCE.getMapper()::toComposition);
 
     public String getDisplayName() {
-        Optional<CompositionEntity> composition = Optional.ofNullable(this.composition.get());
+        Optional<CompositionEntity> composition = Optional.ofNullable(this.composition.getOptional().orElse(null));
         String compositionName = composition.map(DbEntity::getDisplayName).orElse("???");
         List<Person> directors = Optional.of(this.directors.get()).orElseGet(Collections::emptyList);
         String directorsNames = directors.stream().map(DbEntity::getDisplayName).collect(Collectors.joining(","));

@@ -1,11 +1,28 @@
 package sr3u.showvisitskeeper.controller.html;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import sr3u.showvisitskeeper.dto.PagedCollection;
+import sr3u.showvisitskeeper.dto.smart.Composition;
+import sr3u.showvisitskeeper.dto.smart.CompositionType;
+import sr3u.showvisitskeeper.dto.smart.Person;
+import sr3u.showvisitskeeper.dto.smart.Production;
+import sr3u.showvisitskeeper.dto.smart.Venue;
+import sr3u.showvisitskeeper.dto.smart.Visit;
+import sr3u.showvisitskeeper.dto.write.CompositionTypeWrite;
+import sr3u.showvisitskeeper.dto.write.CompositionWrite;
+import sr3u.showvisitskeeper.dto.write.PersonWrite;
+import sr3u.showvisitskeeper.dto.write.ProductionWrite;
+import sr3u.showvisitskeeper.dto.write.VenueWrite;
+import sr3u.showvisitskeeper.dto.write.VisitWrite;
 import sr3u.showvisitskeeper.service.CompositionService;
 import sr3u.showvisitskeeper.service.CompositionTypeService;
 import sr3u.showvisitskeeper.service.PersonService;
@@ -48,14 +65,47 @@ public class ItemController {
         return personService.personInfo(id);
     }
 
+    @PostMapping("/person")
+    @ResponseStatus(HttpStatus.CREATED)
+    public Person createPerson(@RequestBody PersonWrite person) {
+        return personService.create(person);
+    }
+
+    @PutMapping("/person")
+    public Person updatePerson(@RequestParam(name = "id") UUID id, @RequestBody PersonWrite person) {
+        return personService.update(id, person);
+    }
+
     @GetMapping("/composition")
     public Object composition(@RequestParam(name = "id") UUID id) {
         return compositionService.compositionInfo(id);
     }
 
+    @PostMapping("/composition")
+    @ResponseStatus(HttpStatus.CREATED)
+    public Composition createComposition(@RequestBody CompositionWrite composition) {
+        return compositionService.create(composition);
+    }
+
+    @PutMapping("/composition")
+    public Composition updateComposition(@RequestParam(name = "id") UUID id, @RequestBody CompositionWrite composition) {
+        return compositionService.update(id, composition);
+    }
+
     @GetMapping("/composition_type")
     public Object compositionType(@RequestParam(name = "id") UUID id) {
         return compositionTypeService.compositionTypeInfo(id);
+    }
+
+    @PostMapping("/composition_type")
+    @ResponseStatus(HttpStatus.CREATED)
+    public CompositionType createCompositionType(@RequestBody CompositionTypeWrite compositionType) {
+        return compositionTypeService.create(compositionType);
+    }
+
+    @PutMapping("/composition_type")
+    public CompositionType updateCompositionType(@RequestParam(name = "id") UUID id, @RequestBody CompositionTypeWrite compositionType) {
+        return compositionTypeService.update(id, compositionType);
     }
 
     @GetMapping("/production")
@@ -64,7 +114,7 @@ public class ItemController {
     }
 
     @GetMapping("/production/search")
-    public Object searchProduction(
+    public PagedCollection<?> searchProduction(
             @RequestParam(name = "id", required = false) UUID id,
             @RequestParam(name = "venueId", required = false) UUID venueId,
             @RequestParam(name = "directorId", required = false) UUID directorId,
@@ -76,17 +126,39 @@ public class ItemController {
             @RequestParam(name = "compositionTypeId", required = false) UUID compositionTypeId,
             @RequestParam(name = "visitId", required = false) UUID visitId,
             @RequestParam(name = "page", required = false) Long page,
-            @RequestParam(name = "pageSize", required = false) Long pageSize
+            @RequestParam(name = "pageSize", required = false) Long pageSize,
+            @RequestParam(name = "s", required = false) String s
     ) {
-        return productionService.find(id, venueId, directorId, conductorId, composerId, visitId, artistId, attendeeId,
-                compositionTypeId,
+        return productionService.find(id, venueId, directorId, conductorId, composerId, visitId, artistId, attendeeId, compositionTypeId,
                 compositionId,
-                unbox(pageSize), unbox(page));
+                unbox(pageSize), unbox(page), s);
+    }
+
+    @PostMapping("/production")
+    @ResponseStatus(HttpStatus.CREATED)
+    public Production createProduction(@RequestBody ProductionWrite production) {
+        return productionService.create(production);
+    }
+
+    @PutMapping("/production")
+    public Production updateProduction(@RequestParam(name = "id") UUID id, @RequestBody ProductionWrite production) {
+        return productionService.update(id, production);
     }
 
     @GetMapping("/visit")
     public Object visit(@RequestParam(name = "id") UUID id) {
         return visitService.visitInfo(id);
+    }
+
+    @PostMapping("/visit")
+    @ResponseStatus(HttpStatus.CREATED)
+    public Visit createVisit(@RequestBody VisitWrite visit) {
+        return visitService.create(visit);
+    }
+
+    @PutMapping("/visit")
+    public Visit updateVisit(@RequestParam(name = "id") UUID id, @RequestBody VisitWrite visit) {
+        return visitService.update(id, visit);
     }
 
     @GetMapping("/visit/search")
@@ -103,8 +175,8 @@ public class ItemController {
                                           @RequestParam(name = "page", required = false) Long page,
                                           @RequestParam(name = "pageSize", required = false) Long pageSize
     ) {
-        return visitService.find(id, venueId, directorId, conductorId, composerId, compositionId, artistId, attendeeId,
-                compositionTypeId, productionId,
+        return visitService.find(id, venueId, directorId, conductorId, composerId, compositionId, artistId, attendeeId, compositionTypeId,
+                productionId,
                 unbox(pageSize), unbox(page));
     }
 
@@ -125,14 +197,25 @@ public class ItemController {
                                                 @RequestParam(name = "productionId", required = false) UUID productionId,
                                                 @RequestParam(name = "page", required = false) Long page,
                                                 @RequestParam(name = "pageSize", required = false) Long pageSize) {
-        return compositionService.find(id, venueId, directorId, conductorId, composerId, compositionId, artistId, attendeeId,
-                compositionTypeId, productionId,
+        return compositionService.find(id, venueId, directorId, conductorId, composerId, compositionId, artistId, attendeeId, compositionTypeId,
+                productionId,
                 unbox(pageSize), unbox(page));
     }
 
     @GetMapping("/venue")
     public Object venue(@RequestParam(name = "id") UUID id) {
         return venueService.venueInfo(id);
+    }
+
+    @PostMapping("/venue")
+    @ResponseStatus(HttpStatus.CREATED)
+    public Venue createVenue(@RequestBody VenueWrite venue) {
+        return venueService.create(venue);
+    }
+
+    @PutMapping("/venue")
+    public Venue updateVenue(@RequestParam(name = "id") UUID id, @RequestBody VenueWrite venue) {
+        return venueService.update(id, venue);
     }
 
 

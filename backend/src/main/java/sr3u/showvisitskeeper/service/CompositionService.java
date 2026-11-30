@@ -2,20 +2,22 @@ package sr3u.showvisitskeeper.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import sr3u.showvisitskeeper.dto.PagedCollection;
 import sr3u.showvisitskeeper.dto.PagesInfo;
 import sr3u.showvisitskeeper.dto.smart.Composition;
 import sr3u.showvisitskeeper.dto.smart.annotations.Mapper;
 import sr3u.showvisitskeeper.dto.smart.annotations.RepositoryHolder;
+import sr3u.showvisitskeeper.dto.write.CompositionWrite;
 import sr3u.showvisitskeeper.entities.CompositionEntity;
 import sr3u.showvisitskeeper.entities.ProductionEntity;
 import sr3u.showvisitskeeper.entities.VisitEntity;
 import sr3u.showvisitskeeper.exceptions.NotFoundException;
 import sr3u.showvisitskeeper.repo.service.CompositionRepositoryService;
 import sr3u.showvisitskeeper.repo.service.ProductionRepositoryService;
-import sr3u.streamz.optionals.Optionalex;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -76,6 +78,29 @@ public class CompositionService {
             res.addAll(compositionRepository.findAllById(compositionIds).stream().map(mapper::toComposition).toList());
         }
         return paging(res.stream().sorted(Comparator.comparing(CompositionEntity::getName)).toList(), pageSize, page);
+    }
+
+    @Transactional
+    public Composition create(CompositionWrite composition) {
+        return mapper.toComposition(compositionRepository.saveAndFlush(CompositionEntity.builder()
+                .name(composition.getName())
+                .fullName(composition.getFullName())
+                .typeId(composition.getTypeId())
+                .composerIds(composition.getComposerIds())
+                .avatarUrl(composition.getAvatarUrl())
+                .createdAt(LocalDateTime.now())
+                .build()));
+    }
+
+    @Transactional
+    public Composition update(UUID id, CompositionWrite changes) {
+        CompositionEntity entity = compositionRepository.findById(id).orElseThrow(NotFoundException::new);
+        entity.setName(changes.getName());
+        entity.setFullName(changes.getFullName());
+        entity.setTypeId(changes.getTypeId());
+        entity.setComposerIds(changes.getComposerIds() == null ? new java.util.HashSet<>() : changes.getComposerIds());
+        entity.setAvatarUrl(changes.getAvatarUrl());
+        return mapper.toComposition(compositionRepository.saveAndFlush(entity));
     }
 
     public static <T> PagedCollection<T> paging(Collection<T> allItems, long pageSize, long page) {

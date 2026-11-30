@@ -1,10 +1,11 @@
 import {fetchCompositions, fetchVisits} from "./util";
 import {avatarUrlFix, createCompositionsDisplay, createVisitsDisplay, itemName} from "./ItemViewUtil";
-import {Card, CardContent, CardMedia, Skeleton, Stack, Typography, useMediaQuery, useTheme} from "@mui/material";
+import {PencilIcon} from 'lucide-react';
+import {Card, CardContent, CardMedia, IconButton, Skeleton, Stack, Typography, useMediaQuery, useTheme} from "@mui/material";
 import Box from "@mui/material/Box";
 import React, {useEffect} from "react";
 
-const CompostitionTypeView = ({item, selectItemC, setHeader}) => {
+const CompostitionTypeView = ({item, selectItemC, setHeader, onEdit}) => {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const isTablet = useMediaQuery(theme.breakpoints.between('sm', 'md'));
@@ -90,6 +91,9 @@ const CompostitionTypeView = ({item, selectItemC, setHeader}) => {
                             {itemName(item)}
                         </Typography>
                     </Box>
+                    <IconButton size="small" aria-label="edit" onClick={() => onEdit?.(item)} sx={{alignSelf: 'flex-start'}}>
+                        <PencilIcon/>
+                    </IconButton>
                 </Box>
                 {compositionsDisplay}
                 {visitsDisplay}

@@ -12,9 +12,11 @@ import {
 } from "@mui/material";
 import GridView from "./GridView";
 import SelectedItemView from "./SelectedItemView";
-import {fetchItem, fetchSearch} from "./util";
 import {itemName} from "./ItemViewUtil";
 import {useThemeMode} from "./ThemeContext";
+import ItemTypeMenu from "./ItemTypeMenu";
+import ItemEditorDialog from "./ItemEditorDialog";
+import {fetchItem, fetchSearch, saveItem} from "./util";
 
 
 const GoogleSearchBar = () => {
@@ -58,6 +60,8 @@ const GoogleSearchBar = () => {
     }, [setSearchResultsPaginationModel])
 
     const [header, setHeader] = useState("Поиск");
+
+    const [editor, setEditor] = useState(null); // {kind, item}
 
 
 
@@ -106,6 +110,26 @@ const GoogleSearchBar = () => {
         //setOpen(false);
         //toggleDrawer(false)
     }, [setSelectedItem])//[setSelectedItem, toggleDrawer, setOpen]);
+
+    const openEditor = useCallback((kind, item) => {
+        setEditor({kind, item});
+    }, []);
+
+    const closeEditor = useCallback(() => {
+        setEditor(null);
+    }, []);
+
+    const handleEditorSave = useCallback(async (payload) => {
+        const saved = await saveItem(editor.kind, editor.item?.id, payload);
+        const savedId = saved?.id;
+        if (!savedId) {
+            return null;
+        }
+        return fetchItem(savedId, saved?._type || editor.kind).then(p => {
+            displaySelected(p, p?.['_type']);
+            return p;
+        });
+    }, [editor, displaySelected]);
 
     const selectItem = useCallback((item) => {
         displaySelected(undefined, undefined)
@@ -163,6 +187,7 @@ const GoogleSearchBar = () => {
                                 {mode === 'dark' ? <SunIcon/> : <MoonIcon/>}
                             </IconButton>
                         </Tooltip>
+                        <ItemTypeMenu onSelect={(type) => openEditor(type, null)}/>
                     </Toolbar>
                 </AppBar>
             </Box>
@@ -215,10 +240,18 @@ const GoogleSearchBar = () => {
             <Box sx={{textAlign: 'center'}}>
                 <div>
 
-                    <div><SelectedItemView initialItem={selectedItem} setHeader={setHeader}/></div>
+                    <div><SelectedItemView initialItem={selectedItem} setHeader={setHeader}
+                                         onEdit={(item) => openEditor((item?._type || '').toLowerCase(), item)}/></div>
 
                 </div>
             </Box>
+            <ItemEditorDialog
+                open={editor != null}
+                kind={editor?.kind}
+                item={editor?.item}
+                onClose={closeEditor}
+                onSave={handleEditorSave}
+            />
         </div>
 
     )

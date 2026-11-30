@@ -4,11 +4,13 @@ import {
     Card,
     CardContent,
     Chip,
+    IconButton,
     Stack,
     Typography,
     useMediaQuery,
     useTheme
 } from "@mui/material";
+import {PencilIcon} from 'lucide-react';
 import {
     avatarUrlFix,
     createVisitsDisplay,
@@ -18,7 +20,7 @@ import React, {useCallback, useEffect} from "react";
 import {fetchVisits} from "./util";
 
 
-const ProductionView = ({item, selectItemC, selectableItem, setHeader}) => {
+const ProductionView = ({item, selectItemC, selectableItem, setHeader, onEdit}) => {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const isTablet = useMediaQuery(theme.breakpoints.between('sm', 'md'));
@@ -168,6 +170,9 @@ const ProductionView = ({item, selectItemC, selectableItem, setHeader}) => {
                                 </Box>
                             )}
                         </Box>
+                        <IconButton size="small" aria-label="edit" onClick={() => onEdit?.(item)} sx={{alignSelf: 'flex-start'}}>
+                            <PencilIcon/>
+                        </IconButton>
                     </Box>
                 </CardContent>
             </Card>

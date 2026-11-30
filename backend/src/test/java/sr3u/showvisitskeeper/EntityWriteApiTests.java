@@ -1,0 +1,68 @@
+package sr3u.showvisitskeeper;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+class EntityWriteApiTests {
+
+    @Autowired
+    MockMvc mockMvc;
+
+    @Test
+    void createAndUpdatePerson() throws Exception {
+        MvcResult result = mockMvc.perform(post("/item/person")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"type\":\"COMPOSER\",\"shortName\":\"testcomposer\",\"fullName\":\"Test Composer\",\"avatarUrl\":null}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$._type").value("person"))
+                .andExpect(jsonPath("$.id").exists())
+                .andExpect(jsonPath("$.shortName").value("testcomposer"))
+                .andExpect(jsonPath("$.type").value("COMPOSER"))
+                .andReturn();
+
+        String id = com.jayway.jsonpath.JsonPath.read(result.getResponse().getContentAsString(), "$.id");
+
+        mockMvc.perform(put("/item/person")
+                        .param("id", id)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"type\":\"CONDUCTOR\",\"shortName\":\"testcomposer2\",\"fullName\":\"Test Composer 2\",\"avatarUrl\":\"http://x\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(id))
+                .andExpect(jsonPath("$.type").value("CONDUCTOR"))
+                .andExpect(jsonPath("$.shortName").value("testcomposer2"))
+                .andExpect(jsonPath("$.avatarUrl").value("http://x"));
+    }
+
+    @Test
+    void createVisit() throws Exception {
+        mockMvc.perform(post("/item/visit")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"date\":\"2026-11-30\",\"venueId\":null,\"conductorId\":null,\"productionIds\":[],\"attendeeIds\":[],\"artistIds\":[],\"ticketPrice\":100.5,\"notes\":\"n\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$._type").value("visit"))
+                .andExpect(jsonPath("$.id").exists())
+                .andExpect(jsonPath("$.date").value("2026-11-30"))
+                .andExpect(jsonPath("$.ticketPrice").value(100.5));
+    }
+
+    @Test
+    void updateMissingReturns404() throws Exception {
+        mockMvc.perform(put("/item/venue")
+                        .param("id", java.util.UUID.randomUUID().toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"shortName\":\"x\",\"fullName\":null,\"avatarUrl\":null}"))
+                .andExpect(status().isNotFound());
+    }
+}

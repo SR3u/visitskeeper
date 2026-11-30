@@ -35,7 +35,7 @@ public class ProductionSearcher implements Searcher {
 
     @Override
     public EntityType getEntityType() {
-        return EntityType.COMPOSITION;
+        return EntityType.PRODUCTION;
     }
 
     @Override
@@ -56,7 +56,7 @@ public class ProductionSearcher implements Searcher {
                 .fullName(getFullName(entity, compositionsMap))
                 .type(getEntityType().getValue())
                 .description("")
-                .url("/html/composition?id=" + entity.getId())
+                .url("/html/production?id=" + entity.getId())
                 .build();
     }
 

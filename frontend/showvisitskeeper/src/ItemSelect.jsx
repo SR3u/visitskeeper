@@ -1,0 +1,120 @@
+import React, {useCallback, useEffect, useState} from 'react';
+import {Box, Dialog, IconButton, TextField, debounce} from '@mui/material';
+import {XIcon, SearchIcon} from 'lucide-react';
+import GridView from './GridView';
+import {fetchItem, fetchSearch} from './util';
+import {itemName} from './ItemViewUtil';
+
+const matchesKind = (item, kind) => {
+    const norm = (s) => (s || '').toString().toLowerCase();
+    const itemKind = norm(item?._type || item?.type);
+    return kind ? itemKind === norm(kind) : true;
+};
+
+const ItemSelect = ({label, kind, selectedItems, onChange, fetchItems, multiple}) => {
+    const [open, setOpen] = useState(false);
+    const [inputValue, setInputValue] = useState('');
+    const [term, setTerm] = useState('');
+
+    const handleSearch = useCallback(
+        debounce((value) => {
+            setTerm(value)
+        }, 300),
+        [],
+    );
+
+    useEffect(() => {
+        handleSearch(inputValue)
+    }, [inputValue, handleSearch])
+
+    const handleOpen = useCallback(() => {
+        setInputValue('');
+        setTerm('');
+        setOpen(true);
+    }, []);
+
+    const handleClose = useCallback(() => {
+        setOpen(false);
+    }, []);
+
+    const handleItemClick = useCallback((id, type) => {
+        fetchItem(id, type)
+            .then(item => {
+                const items = multiple
+                    ? [...selectedItems.filter(i => i?.id !== item?.id), item].filter(i => i)
+                    : [item];
+                onChange(items);
+            })
+    }, [multiple, selectedItems, onChange]);
+
+    const handleRemove = useCallback((id) => {
+        if (multiple) {
+            onChange(selectedItems.filter(i => i?.id !== id));
+        }
+    }, [multiple, selectedItems, onChange]);
+
+    return (
+        <Box>
+            <Box sx={{display: 'flex', alignItems: 'center', gap: 0.5, flexWrap: 'wrap'}}>
+                {selectedItems?.map((item) => (
+                    <Box key={item?.id} sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 0.5,
+                        px: 1,
+                        py: 0.5,
+                        borderRadius: 1,
+                        bgcolor: 'action.hover',
+                    }}>
+                        <span>{itemName(item)}</span>
+                        {multiple && (
+                            <IconButton size="small" onClick={() => handleRemove(item?.id)} aria-label="remove">
+                                <XIcon/>
+                            </IconButton>
+                        )}
+                    </Box>
+                ))}
+                <IconButton size="small" onClick={handleOpen} aria-label={label}>
+                    <SearchIcon/>
+                </IconButton>
+                {!multiple && (selectedItems?.length > 0) && (
+                    <IconButton size="small" aria-label="clear" onClick={() => onChange([])}>
+                        <XIcon/>
+                    </IconButton>
+                )}
+            </Box>
+            <Dialog open={open} onClose={handleClose} fullWidth maxWidth="sm">
+                <Box sx={{height: 420, display: 'flex', flexDirection: 'column'}}>
+                    <TextField
+                        autoFocus
+                        type="text"
+                        value={inputValue}
+                        onChange={(e) => {
+                            setInputValue(e.target.value);
+                            handleSearch(e.target.value);
+                        }}
+                        placeholder={`Поиск ${label}`}
+                        sx={{mb: 1}}
+                    />
+                    <Box sx={{flexGrow: 1, overflow: 'auto'}}>
+                        <GridView
+                            columns={[
+                                {field: 'searchResultName', headerName: 'Имя', width: 290},
+                                {field: 'translatedType', headerName: 'Тип', width: 100},
+                            ]}
+                            fetchItems={async (page, pageSize) => {
+                                const res = await (fetchItems ? fetchItems(term, page, pageSize) : fetchSearch(term, page, pageSize));
+                                return {...res, content: (res?.content || []).filter((item) => matchesKind(item, kind))};
+                            }}
+                            itemsType={kind}
+                            onItemClick={handleItemClick}
+                            fetchItemsState={term}
+                        />
+                    </Box>
+                </Box>
+            </Dialog>
+        </Box>
+    );
+};
+
+export default ItemSelect;

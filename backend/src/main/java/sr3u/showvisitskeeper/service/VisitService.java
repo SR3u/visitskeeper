@@ -2,16 +2,20 @@ package sr3u.showvisitskeeper.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import sr3u.showvisitskeeper.dto.PagedCollection;
+import sr3u.showvisitskeeper.dto.PagesInfo;
 import sr3u.showvisitskeeper.dto.smart.Visit;
 import sr3u.showvisitskeeper.dto.smart.annotations.Mapper;
 import sr3u.showvisitskeeper.dto.smart.annotations.RepositoryHolder;
+import sr3u.showvisitskeeper.dto.write.VisitWrite;
 import sr3u.showvisitskeeper.entities.CompositionEntity;
 import sr3u.showvisitskeeper.entities.VisitEntity;
 import sr3u.showvisitskeeper.exceptions.NotFoundException;
 import sr3u.showvisitskeeper.repo.service.CompositionRepositoryService;
 import sr3u.showvisitskeeper.repo.service.VisitRepositoryService;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -71,5 +75,33 @@ public class VisitService {
             res.addAll(visitRepository.findByCompositionIdsIn(compositionIds).stream().map(mapper::toVisit).toList());
         }
         return paging(res.stream().sorted(Comparator.comparing(VisitEntity::getDate)).toList(), pageSize, page);
+    }
+
+    @Transactional
+    public Visit create(VisitWrite visit) {
+        return mapper.toVisit(visitRepository.saveAndFlush(VisitEntity.builder()
+                .date(visit.getDate())
+                .venueId(visit.getVenueId())
+                .conductorId(visit.getConductorId())
+                .productionIds(visit.getProductionIds())
+                .attendeeIds(visit.getAttendeeIds())
+                .artistIds(visit.getArtistIds())
+                .ticketPrice(visit.getTicketPrice())
+                .notes(visit.getNotes())
+                .build()));
+    }
+
+    @Transactional
+    public Visit update(UUID id, VisitWrite changes) {
+        VisitEntity entity = visitRepository.findById(id).orElseThrow(NotFoundException::new);
+        entity.setDate(changes.getDate());
+        entity.setVenueId(changes.getVenueId());
+        entity.setConductorId(changes.getConductorId());
+        entity.setProductionIds(changes.getProductionIds() == null ? new java.util.HashSet<>() : changes.getProductionIds());
+        entity.setAttendeeIds(changes.getAttendeeIds() == null ? new java.util.HashSet<>() : changes.getAttendeeIds());
+        entity.setArtistIds(changes.getArtistIds() == null ? new java.util.HashSet<>() : changes.getArtistIds());
+        entity.setTicketPrice(changes.getTicketPrice());
+        entity.setNotes(changes.getNotes());
+        return mapper.toVisit(visitRepository.saveAndFlush(entity));
     }
 }

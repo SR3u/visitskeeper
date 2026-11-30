@@ -9,7 +9,8 @@ public enum EntityType {
     COMPOSITION,
     PERSON,
     VENUE,
-    VISIT;
+    VISIT,
+    PRODUCTION;
 
     public String getValue() {
         return this.name();

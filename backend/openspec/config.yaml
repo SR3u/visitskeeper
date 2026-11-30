@@ -6,7 +6,7 @@ context: |
   Module root: backend/. Build and test from this directory:
     ./mvnw test          (Linux/macOS)
     .\mvnw.cmd test      (Windows PowerShell)
-  The HTTP API is read-only today: GET /item/... and GET /search/json. Identifiers are UUIDs; JSON is camelCase.
+  The HTTP API supports reads (GET /item/... and GET /search/json) and writes (POST/PUT /item/...). Identifiers are UUIDs; JSON is camelCase.
   Domain terms: visit (посещение), production (постановка), composition (произведение), venue (площадка),
   person (человек), composition type (тип постановки).
   openspec.yaml in this directory is an OpenAPI 3.0 description, not OpenSpec configuration.

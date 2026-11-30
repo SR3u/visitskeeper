@@ -2,11 +2,13 @@ package sr3u.showvisitskeeper.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import sr3u.showvisitskeeper.dto.PagedCollection;
 import sr3u.showvisitskeeper.dto.PagesInfo;
 import sr3u.showvisitskeeper.dto.smart.Production;
 import sr3u.showvisitskeeper.dto.smart.annotations.Mapper;
 import sr3u.showvisitskeeper.dto.smart.annotations.RepositoryHolder;
+import sr3u.showvisitskeeper.dto.write.ProductionWrite;
 import sr3u.showvisitskeeper.entities.CompositionEntity;
 import sr3u.showvisitskeeper.entities.ProductionEntity;
 import sr3u.showvisitskeeper.entities.VisitEntity;
@@ -38,7 +40,7 @@ public class ProductionService {
 
     public PagedCollection<Production> find(UUID id, UUID venueId, UUID directorId, UUID conductorId, UUID composerId,
                                             UUID visitId, UUID artistId, UUID attendeeId, UUID compositionTypeId,
-                                            UUID compositionId, long pageSize, long page) {
+                                            UUID compositionId, long pageSize, long page, String s) {
         List<ProductionEntity> res = new ArrayList<>();
         if (id != null) {
             res.add(productionInfo(id));
@@ -69,12 +71,34 @@ public class ProductionService {
                 .distinct()
                 .toList();
         res.addAll(productionRepository.findAllById(productionIds));
+        String filter = s == null ? null : s.toLowerCase();
         return paging(res.stream()
                 .distinct()
                 .map(mapper::toProduction)
+                .filter(p -> filter == null || filter.isBlank() || p.getDisplayName().toLowerCase().contains(filter))
                 .distinct()
                 .sorted(Comparator.comparing(Production::getDisplayName))
                 .toList(), pageSize, page);
+    }
+
+    @Transactional
+    public Production create(ProductionWrite production) {
+        return mapper.toProduction(productionRepository.saveAndFlush(ProductionEntity.builder()
+                .compositionId(production.getCompositionId())
+                .directorIds(production.getDirectorIds())
+                .notes(production.getNotes())
+                .avatarUrl(production.getAvatarUrl())
+                .build()));
+    }
+
+    @Transactional
+    public Production update(UUID id, ProductionWrite changes) {
+        ProductionEntity entity = productionRepository.findById(id).orElseThrow(NotFoundException::new);
+        entity.setCompositionId(changes.getCompositionId());
+        entity.setDirectorIds(changes.getDirectorIds() == null ? new java.util.HashSet<>() : changes.getDirectorIds());
+        entity.setNotes(changes.getNotes());
+        entity.setAvatarUrl(changes.getAvatarUrl());
+        return mapper.toProduction(productionRepository.saveAndFlush(entity));
     }
 
     public static <T> PagedCollection<T> paging(Collection<T> allItems, long pageSize, long page) {

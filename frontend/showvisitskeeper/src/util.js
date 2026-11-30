@@ -92,6 +92,27 @@ export function fetchProductions(p) {
     return fetchItemSearch('production', p)
 }
 
+export function saveItem(itemType, itemId, item) {
+    var fetchUrl = ITEM_URL + itemType.toLowerCase() + (itemId ? '?id=' + itemId : '')
+    return fetch(fetchUrl, {
+        method: itemId ? 'PUT' : 'POST',
+        headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(item),
+    }).then(res => res.json())
+}
+
+export const ITEM_TYPES = [
+    {type: 'person', label: 'Человек'},
+    {type: 'venue', label: 'Площадка'},
+    {type: 'composition_type', label: 'Тип произведения'},
+    {type: 'composition', label: 'Произведение'},
+    {type: 'production', label: 'Постановка'},
+    {type: 'visit', label: 'Визит'},
+];
+
 let TYPE_DICT = {
     person: 'человек',
     composition: 'произведение',

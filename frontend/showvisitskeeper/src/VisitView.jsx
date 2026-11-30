@@ -7,6 +7,7 @@ import {
     Chip,
     Divider,
     Grid,
+    IconButton,
     Paper,
     Stack,
     TextareaAutosize,
@@ -16,9 +17,10 @@ import {
 } from "@mui/material";
 import {avatarUrlFix, itemName, productionsView} from "./ItemViewUtil";
 import React, {useEffect} from "react";
+import {PencilIcon} from 'lucide-react';
 
 
-const VisitView = ({item, selectItemC, selectableItem, setHeader}) => {
+const VisitView = ({item, selectItemC, selectableItem, setHeader, onEdit}) => {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const isTablet = useMediaQuery(theme.breakpoints.down('md'));
@@ -85,6 +87,9 @@ const VisitView = ({item, selectItemC, selectableItem, setHeader}) => {
                             </Box>
                             {productionsView(item, selectableItem)}
                         </Box>
+                        <IconButton size="small" aria-label="edit" onClick={() => onEdit?.(item)} sx={{alignSelf: 'flex-start'}}>
+                            <PencilIcon/>
+                        </IconButton>
                     </Paper>
                 </Grid>
 

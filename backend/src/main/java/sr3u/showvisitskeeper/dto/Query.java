@@ -28,7 +28,8 @@ public interface Query {
                 VENUE,
                 COMPOSITION_TYPE,
                 COMPOSITION,
-                VISIT
+                VISIT,
+                PRODUCTION
         ).map(EntityType::getValue).collect(Collectors.toList());
     }
 

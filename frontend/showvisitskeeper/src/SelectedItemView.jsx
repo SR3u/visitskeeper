@@ -15,7 +15,7 @@ import CompostitionTypeView from "./CompositionTypeView";
 import ProductionView from "./ProductionView";
 
 
-const SelectedItemView = ({initialItem, setHeader}) => {
+const SelectedItemView = ({initialItem, setHeader, onEdit}) => {
     const [item, setItem] = useState({});
 
     const [compositionPaginationModel, setCompositionPaginationModel] = React.useState({
@@ -86,17 +86,17 @@ const SelectedItemView = ({initialItem, setHeader}) => {
 
     switch (item?._type) {
         case 'venue':
-            return (<VenueView item={item} selectItemC={selectItemC} selectableItem={selectableItem} setHeader={setHeader}/>)
+            return (<VenueView item={item} selectItemC={selectItemC} setHeader={setHeader} onEdit={onEdit}/>)
         case 'visit':
-            return (<VisitView item={item} selectItemC={selectItemC} selectableItem={selectableItem} setHeader={setHeader}/>)
+            return (<VisitView item={item} selectItemC={selectItemC} selectableItem={selectableItem} setHeader={setHeader} onEdit={onEdit}/>)
         case 'production':
-            return (<ProductionView item={item} selectItemC={selectItemC} selectableItem={selectableItem} setHeader={setHeader}/>)
+            return (<ProductionView item={item} selectItemC={selectItemC} selectableItem={selectableItem} setHeader={setHeader} onEdit={onEdit}/>)
         case 'composition':
-            return (<CompositionView item={item} selectItemC={selectItemC} selectableItem={selectableItem} setHeader={setHeader}/>)
+            return (<CompositionView item={item} selectItemC={selectItemC} selectableItem={selectableItem} setHeader={setHeader} onEdit={onEdit}/>)
         case 'person':
-            return (<PersonView item={item} selectItemC={selectItemC} setHeader={setHeader}/>)
+            return (<PersonView item={item} selectItemC={selectItemC} setHeader={setHeader} onEdit={onEdit}/>)
         case 'composition_type':
-            return (<CompostitionTypeView item={item} selectItemC={selectItemC} setHeader={setHeader}/>)
+            return (<CompostitionTypeView item={item} selectItemC={selectItemC} setHeader={setHeader} onEdit={onEdit}/>)
         default:
             return (<table>
                     <tbody>
