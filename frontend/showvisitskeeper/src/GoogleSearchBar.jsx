@@ -28,7 +28,7 @@ const GoogleSearchBar = () => {
 
     const [open, setOpen] = React.useState(false);
     const {mode, toggleTheme} = useThemeMode();
-    const {canWrite} = useAuth();
+    const {canWrite, user} = useAuth();
 
     const toggleDrawer = useCallback((newOpen) => () => {
         setOpen(newOpen);
@@ -273,6 +273,7 @@ const GoogleSearchBar = () => {
                 open={editor != null}
                 kind={editor?.kind}
                 item={editor?.item}
+                currentUser={user}
                 onClose={closeEditor}
                 onSave={handleEditorSave}
             />

@@ -2,7 +2,7 @@ import React, {useEffect, useState} from 'react';
 import {Box, Button, Dialog, IconButton, Stack, TextField, Typography} from '@mui/material';
 import {XIcon} from 'lucide-react';
 import ItemSelect from './ItemSelect';
-import {fetchCompositions, fetchProductions, fetchSearch} from './util';
+import {fetchCompositions, fetchItem, fetchProductions, fetchSearch} from './util';
 
 const searchPersons = (term, page, pageSize) => fetchSearch(term, page, pageSize);
 const searchVenues = (term, page, pageSize) => fetchSearch(term, page, pageSize);
@@ -12,6 +12,14 @@ const searchCompositions = (term, page, pageSize) => fetchCompositions({page, pa
     content: (res?.content || []).filter((c) => (c?.name || c?.displayName || '').toLowerCase().includes((term || '').toLowerCase())),
 }));
 const searchProductions = (term, page, pageSize) => fetchProductions({page, pageSize, s: term});
+
+const ATTENDEE_DEFAULT_TYPES = ['FAMILY', 'OTHER'];
+
+const todayIso = () => {
+    const now = new Date();
+    const pad = (value) => String(value).padStart(2, '0');
+    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+};
 
 const initialFormFor = (kind, item) => {
     switch (kind) {
@@ -65,12 +73,51 @@ const initialFormFor = (kind, item) => {
     }
 };
 
-const ItemEditorDialog = ({open, kind, item, onClose, onSave}) => {
+const ItemEditorDialog = ({open, kind, item, currentUser, onClose, onSave}) => {
     const [form, setForm] = useState(() => initialFormFor(kind, item));
 
     useEffect(() => {
-        setForm(initialFormFor(kind, item));
-    }, [kind, item]);
+        if (!open) {
+            return;
+        }
+        const next = initialFormFor(kind, item);
+        if (kind === 'visit' && !item?.id) {
+            next.date = next.date || todayIso();
+        }
+        setForm(next);
+    }, [open, kind, item]);
+
+    useEffect(() => {
+        if (!open || kind !== 'visit' || item?.id) {
+            return;
+        }
+        const personId = currentUser?.personId;
+        if (!personId) {
+            return;
+        }
+        let cancelled = false;
+        fetchItem(personId, 'person')
+            .then((person) => {
+                if (cancelled || !person?.id) {
+                    return;
+                }
+                if (!ATTENDEE_DEFAULT_TYPES.includes(person.type)) {
+                    return;
+                }
+                setForm((prev) => {
+                    const attendees = prev.attendees || [];
+                    if (attendees.some((attendee) => attendee?.id === person.id)) {
+                        return prev;
+                    }
+                    return {...prev, attendees: [...attendees, person]};
+                });
+            })
+            .catch(() => {
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, [open, kind, item?.id, currentUser?.personId]);
 
     const setField = (field, value) => {
         setForm((prev) => ({...prev, [field]: value}));
