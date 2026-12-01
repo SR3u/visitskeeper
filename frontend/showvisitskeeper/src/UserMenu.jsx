@@ -7,7 +7,7 @@ import UsersAdminDialog from './UsersAdminDialog';
 
 /**
  * Иконка меню пользователя справа сверху.
- * Все пользователи: редактирование себя. ADMIN: дополнительно создание/редактирование других пользователей.
+ * Все пользователи: редактирование профиля. ADMIN: дополнительно создание/редактирование других пользователей.
  */
 const UserMenu = () => {
     const {user, isAdmin, logout, refresh} = useAuth();
@@ -43,7 +43,7 @@ const UserMenu = () => {
                     handleClose();
                     setEditSelfOpen(true);
                 }}>
-                    <PencilIcon/>&nbsp;Редактирование себя
+                    <PencilIcon/>&nbsp;Редактировать профиль
                 </MenuItem>
                 {isAdmin && (
                     <MenuItem onClick={() => {

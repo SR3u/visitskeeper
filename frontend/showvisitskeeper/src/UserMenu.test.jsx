@@ -26,7 +26,7 @@ test('normal user sees edit-self but not user management', () => {
         refresh: vi.fn(),
     });
     renderMenu();
-    expect(screen.getByText('Редактирование себя')).toBeInTheDocument();
+    expect(screen.getByText('Редактировать профиль')).toBeInTheDocument();
     expect(screen.queryByText('Создание и редактирование других пользователей')).not.toBeInTheDocument();
     expect(screen.getByText('Выход')).toBeInTheDocument();
 });
@@ -39,6 +39,6 @@ test('admin sees user management', () => {
         refresh: vi.fn(),
     });
     renderMenu();
-    expect(screen.getByText('Редактирование себя')).toBeInTheDocument();
+    expect(screen.getByText('Редактировать профиль')).toBeInTheDocument();
     expect(screen.getByText('Создание и редактирование других пользователей')).toBeInTheDocument();
 });

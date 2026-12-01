@@ -18,7 +18,7 @@ import {ROLES, createUser, updateMe, updateUser} from './auth';
 /**
  * Форма редактирования пользователя.
  *  - user == null → создание (только ADMIN)
- *  - isSelf → редактирование себя (логин, пароль, PERSON; роль не меняется)
+ *  - isSelf → редактирование профиля (логин, пароль, PERSON; роль не меняется)
  *  - иначе → админ-редактирование другого пользователя
  */
 const UserEditDialog = ({open, user, isSelf = false, onClose, onSaved}) => {
@@ -90,7 +90,7 @@ const UserEditDialog = ({open, user, isSelf = false, onClose, onSaved}) => {
         }
     };
 
-    const title = creating ? 'Создание пользователя' : (isSelf ? 'Редактирование себя' : 'Редактирование пользователя');
+    const title = creating ? 'Создание пользователя' : (isSelf ? 'Редактировать профиль' : 'Редактирование пользователя');
 
     return (
         <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
