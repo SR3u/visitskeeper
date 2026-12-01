@@ -59,12 +59,28 @@ public class TestImporter {
     }
 
     private void doImport() throws IOException {
+        String url = dataSourceUrl();
+        boolean inMemory = DatabaseUrls.isInMemory(url);
+
+        // XLS — стартовые данные для пустой БД, а не источник истины при каждом деплое.
+        // На постоянной БД запуск импорта после старта приложения мог бы перезаписать
+        // изменения, сохранённые через API. Очистка также разрешена только для in-memory БД.
+        if (!inMemory && hasAnyData()) {
+            if (drop) {
+                log.warn("[dropIfNeeded] cleanup skipped: {} is not an in-memory database. "
+                        + "Set app.db.drop.all.on.restart=false in the production config.", DatabaseUrls.kind(url));
+            }
+            log.info("[init] XLS import skipped on persistent database with existing data; no changes are overwritten");
+            return;
+        }
+
+        boolean forceReimport = drop && inMemory;
         String md5 = null;
         try (InputStream is = Files.newInputStream(Paths.get(file))) {
             md5 = org.apache.commons.codec.digest.DigestUtils.md5Hex(is);
             Optional<ImportEntity> lastImport = importRepository.findByFile(file);
             String finalMd = md5;
-            if (lastImport.map(li -> finalMd.equalsIgnoreCase(li.getMd5())).orElse(false) && !drop) {
+            if (lastImport.map(li -> finalMd.equalsIgnoreCase(li.getMd5())).orElse(false) && !forceReimport) {
                 log.info("[init] File has not changed, skipping import");
                 return;
             }
@@ -93,6 +109,10 @@ public class TestImporter {
             return;
         }
         repositories.forEach(CrudRepository::deleteAll);
+    }
+
+    private boolean hasAnyData() {
+        return repositories.stream().anyMatch(repository -> repository.count() > 0);
     }
 
     private String dataSourceUrl() {
