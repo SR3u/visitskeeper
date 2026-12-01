@@ -48,7 +48,7 @@ public class PersonEntity implements DbEntity {
     @Column(name = Tables.Persons.FULL_NAME)
     private String fullName;
 
-    @Column(name = Tables.Persons.AVATAR_URL)
+    @Column(name = Tables.Persons.AVATAR_URL, length = Tables.URL_LENGTH)
     private String avatarUrl; //https://bolshoi.ru/media/members/photos/5263_ru_nvewmidosupxpjp_300x300_p.jpg
 
 

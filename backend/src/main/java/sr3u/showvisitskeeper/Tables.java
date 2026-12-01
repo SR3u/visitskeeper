@@ -2,6 +2,9 @@ package sr3u.showvisitskeeper;
 
 public final class Tables {
 
+    /** Максимальная длина URL-полей (аватары, ссылки на изображения). */
+    public static final int URL_LENGTH = 8192;
+
     public static final class VisitComposition{
 
         public static final String ID = "ID";

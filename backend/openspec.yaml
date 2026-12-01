@@ -876,6 +876,7 @@ components:
           nullable: true
         avatarUrl:
           type: string
+          maxLength: 8192
           nullable: true
 
     VenueWrite:
@@ -889,6 +890,7 @@ components:
           nullable: true
         avatarUrl:
           type: string
+          maxLength: 8192
           nullable: true
 
     CompositionTypeWrite:
@@ -901,6 +903,7 @@ components:
           type: string
         avatarUrl:
           type: string
+          maxLength: 8192
           nullable: true
 
     CompositionWrite:
@@ -924,6 +927,7 @@ components:
           nullable: true
         avatarUrl:
           type: string
+          maxLength: 8192
           nullable: true
 
     ProductionWrite:
@@ -945,6 +949,7 @@ components:
           nullable: true
         avatarUrl:
           type: string
+          maxLength: 8192
           nullable: true
 
     VisitWrite:

@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useState} from 'react';
-import {Box, Dialog, IconButton, TextField, debounce} from '@mui/material';
+import {Box, Dialog, FormControl, FormLabel, IconButton, TextField, debounce} from '@mui/material';
 import {XIcon, SearchIcon} from 'lucide-react';
 import GridView from './GridView';
 import {fetchItem, fetchSearch} from './util';
@@ -54,7 +54,8 @@ const ItemSelect = ({label, kind, selectedItems, onChange, fetchItems, multiple}
     }, [multiple, selectedItems, onChange]);
 
     return (
-        <Box>
+        <FormControl fullWidth>
+            {label ? <FormLabel sx={{mb: 0.5}}>{label}</FormLabel> : null}
             <Box sx={{display: 'flex', alignItems: 'center', gap: 0.5, flexWrap: 'wrap'}}>
                 {selectedItems?.map((item) => (
                     <Box key={item?.id} sx={{
@@ -93,6 +94,7 @@ const ItemSelect = ({label, kind, selectedItems, onChange, fetchItems, multiple}
                             setInputValue(e.target.value);
                             handleSearch(e.target.value);
                         }}
+                        label={`Поиск ${label}`}
                         placeholder={`Поиск ${label}`}
                         sx={{mb: 1}}
                     />
@@ -113,7 +115,7 @@ const ItemSelect = ({label, kind, selectedItems, onChange, fetchItems, multiple}
                     </Box>
                 </Box>
             </Dialog>
-        </Box>
+        </FormControl>
     );
 };
 
