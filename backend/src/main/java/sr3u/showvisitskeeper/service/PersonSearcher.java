@@ -41,7 +41,7 @@ public class PersonSearcher extends SearcherImpl<PersonRepositoryService, Person
 
     Comparator<PersonEntity> entityComparator() {
         return Comparator.comparing(PersonEntity::getDisplayName)
-                .thenComparing(PersonEntity::getFullName);
+                .thenComparing(PersonEntity::getFullName, Comparator.nullsFirst(String::compareTo));
     }
 
     SearchListEntity itemToEntity(PersonEntity personEntity) {

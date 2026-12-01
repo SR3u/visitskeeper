@@ -111,9 +111,10 @@ public class TestImporter {
                 return;
             }
         }
-        FileInputStream inputStream = new FileInputStream(file);
-        dropIfNeeded();
-        importAll(inputStream);
+        try (FileInputStream inputStream = new FileInputStream(file)) {
+            dropIfNeeded();
+            importAll(inputStream);
+        }
         if(md5 != null) {
             importRepository.deleteByFile(file);
             importRepository.saveAndFlush(ImportEntity.builder()
