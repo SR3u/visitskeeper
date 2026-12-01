@@ -6,6 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import sr3u.showvisitskeeper.entities.PersonEntity;
+import sr3u.showvisitskeeper.util.Text;
 
 @Getter
 @Setter
@@ -20,4 +21,16 @@ public class PersonWrite {
     private String fullName;
 
     private String avatarUrl;
+
+    public String getShortName() {
+        return Text.nullIfBlank(shortName);
+    }
+
+    public String getFullName() {
+        return Text.nullIfBlank(fullName);
+    }
+
+    public String getAvatarUrl() {
+        return Text.nullIfBlank(avatarUrl);
+    }
 }

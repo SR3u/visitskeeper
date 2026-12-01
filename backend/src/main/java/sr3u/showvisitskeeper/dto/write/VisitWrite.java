@@ -10,6 +10,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Set;
 import java.util.UUID;
+import sr3u.showvisitskeeper.util.Text;
 
 @Getter
 @Setter
@@ -32,4 +33,8 @@ public class VisitWrite {
     private BigDecimal ticketPrice;
 
     private String notes;
+
+    public String getNotes() {
+        return Text.nullIfBlank(notes);
+    }
 }

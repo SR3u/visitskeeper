@@ -205,4 +205,76 @@ class EntityWriteApiTests {
                 .andExpect(jsonPath("$.typeId").value(nullValue()))
                 .andExpect(jsonPath("$.type").value(nullValue()));
     }
+
+    @Test
+    void blankStringsAreStoredAsNullForAllEntities() throws Exception {
+        mockMvc.perform(post("/item/person")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"type\":\"COMPOSER\",\"shortName\":\"\",\"fullName\":\"   \",\"avatarUrl\":\"\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.shortName").value(nullValue()))
+                .andExpect(jsonPath("$.fullName").value(nullValue()))
+                .andExpect(jsonPath("$.avatarUrl").value(nullValue()));
+
+        MvcResult person = mockMvc.perform(post("/item/person")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"type\":\"ACTOR\",\"shortName\":\"blankupdate\",\"fullName\":null,\"avatarUrl\":null}"))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String personId = com.jayway.jsonpath.JsonPath.read(person.getResponse().getContentAsString(), "$.id");
+
+        mockMvc.perform(put("/item/person")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .param("id", personId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"type\":\"ACTOR\",\"shortName\":\"\",\"fullName\":\" \",\"avatarUrl\":\"\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.shortName").value(nullValue()))
+                .andExpect(jsonPath("$.fullName").value(nullValue()))
+                .andExpect(jsonPath("$.avatarUrl").value(nullValue()));
+
+        mockMvc.perform(post("/item/venue")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"shortName\":\"\",\"fullName\":\"  \",\"avatarUrl\":\"\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.shortName").value(nullValue()))
+                .andExpect(jsonPath("$.fullName").value(nullValue()))
+                .andExpect(jsonPath("$.avatarUrl").value(nullValue()));
+
+        mockMvc.perform(post("/item/composition_type")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"value\":\"\",\"shortName\":\" \",\"avatarUrl\":\"\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.value").value(nullValue()))
+                .andExpect(jsonPath("$.shortName").value(nullValue()))
+                .andExpect(jsonPath("$.avatarUrl").value(nullValue()));
+
+        mockMvc.perform(post("/item/composition")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"\",\"fullName\":\"  \",\"typeId\":null,\"composerIds\":[],\"avatarUrl\":\"\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.name").value(nullValue()))
+                .andExpect(jsonPath("$.fullName").value(nullValue()))
+                .andExpect(jsonPath("$.avatarUrl").value(nullValue()));
+
+        mockMvc.perform(post("/item/production")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"compositionId\":null,\"directorIds\":[],\"notes\":\"\",\"avatarUrl\":\"  \"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.notes").value(nullValue()))
+                .andExpect(jsonPath("$.avatarUrl").value(nullValue()));
+
+        mockMvc.perform(post("/item/visit")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"date\":\"2026-12-04\",\"venueId\":null,\"conductorId\":null,\"productionIds\":[],\"attendeeIds\":[],\"artistIds\":[],\"ticketPrice\":null,\"notes\":\"   \"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.notes").value(nullValue()));
+    }
 }

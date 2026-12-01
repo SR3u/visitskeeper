@@ -8,6 +8,7 @@ import lombok.Setter;
 
 import java.util.Set;
 import java.util.UUID;
+import sr3u.showvisitskeeper.util.Text;
 
 @Getter
 @Setter
@@ -24,4 +25,16 @@ public class CompositionWrite {
     private Set<UUID> composerIds;
 
     private String avatarUrl;
+
+    public String getName() {
+        return Text.nullIfBlank(name);
+    }
+
+    public String getFullName() {
+        return Text.nullIfBlank(fullName);
+    }
+
+    public String getAvatarUrl() {
+        return Text.nullIfBlank(avatarUrl);
+    }
 }

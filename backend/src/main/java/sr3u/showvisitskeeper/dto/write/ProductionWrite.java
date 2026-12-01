@@ -8,6 +8,7 @@ import lombok.Setter;
 
 import java.util.Set;
 import java.util.UUID;
+import sr3u.showvisitskeeper.util.Text;
 
 @Getter
 @Setter
@@ -22,4 +23,12 @@ public class ProductionWrite {
     private String notes;
 
     private String avatarUrl;
+
+    public String getNotes() {
+        return Text.nullIfBlank(notes);
+    }
+
+    public String getAvatarUrl() {
+        return Text.nullIfBlank(avatarUrl);
+    }
 }

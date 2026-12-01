@@ -942,7 +942,7 @@ components:
 
     PersonWrite:
       type: object
-      description: Данные для создания или обновления человека
+      description: Данные для создания или обновления человека. Пустые строковые значения сохраняются как null.
       properties:
         type:
           type: string
@@ -959,7 +959,7 @@ components:
 
     VenueWrite:
       type: object
-      description: Данные для создания или обновления площадки
+      description: Данные для создания или обновления площадки. Пустые строковые значения сохраняются как null.
       properties:
         shortName:
           type: string
@@ -973,7 +973,7 @@ components:
 
     CompositionTypeWrite:
       type: object
-      description: Данные для создания или обновления типа произведения
+      description: Данные для создания или обновления типа произведения. Пустые строковые значения сохраняются как null.
       properties:
         value:
           type: string
@@ -986,7 +986,7 @@ components:
 
     CompositionWrite:
       type: object
-      description: Данные для создания или обновления произведения
+      description: Данные для создания или обновления произведения. Пустые строковые значения сохраняются как null.
       properties:
         name:
           type: string
@@ -1010,7 +1010,7 @@ components:
 
     ProductionWrite:
       type: object
-      description: Данные для создания или обновления постановки
+      description: Данные для создания или обновления постановки. Пустые строковые значения сохраняются как null.
       properties:
         compositionId:
           type: string
@@ -1032,7 +1032,7 @@ components:
 
     VisitWrite:
       type: object
-      description: Данные для создания или обновления посещения
+      description: Данные для создания или обновления посещения. Пустые строковые значения сохраняются как null.
       properties:
         date:
           type: string
