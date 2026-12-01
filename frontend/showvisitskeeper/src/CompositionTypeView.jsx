@@ -64,6 +64,13 @@ const CompostitionTypeView = ({item, selectItemC, setHeader, onEdit}) => {
                     </Typography>
                     {compositionsDisplay}
                     {visitsDisplay}
+                    {onEdit && (
+                        <Box sx={{display: 'flex', justifyContent: 'flex-end', mt: 1}}>
+                            <IconButton size="small" aria-label="edit" onClick={() => onEdit?.(item)}>
+                                <PencilIcon/>
+                            </IconButton>
+                        </Box>
+                    )}
                 </CardContent>
             </Card>
         )

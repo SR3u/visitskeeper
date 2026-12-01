@@ -74,6 +74,13 @@ const PersonView = ({item, selectItemC, setHeader, onEdit}) => {
                     />
                 </Box>
                 <CardContent>
+                    {onEdit && (
+                        <Box sx={{display: 'flex', justifyContent: 'flex-end'}}>
+                            <IconButton size="small" aria-label="edit" onClick={() => onEdit?.(item)}>
+                                <PencilIcon/>
+                            </IconButton>
+                        </Box>
+                    )}
                     <Typography variant="h6" component="div" sx={{textAlign: 'center', mb: 0.5}}>
                         {itemName(item)}
                     </Typography>
