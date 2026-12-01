@@ -45,7 +45,7 @@ public class ProductionEntity {
     @Column(name = Tables.Production.NOTES)
     String notes;
 
-    @Column(name = Tables.Production.AVATAR_URL, length = Tables.URL_LENGTH)
+    @Column(name = Tables.Production.AVATAR_URL)
     String avatarUrl;
 
     @ElementCollection

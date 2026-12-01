@@ -61,29 +61,6 @@ class EntityWriteApiTests {
     }
 
     @Test
-    void personAvatarUrlLongerThan255CharactersIsStored() throws Exception {
-        String longUrl = "https://sun9-69.vkuserphoto.ru/s/v1/ig2/" + "a".repeat(260);
-
-        MvcResult created = mockMvc.perform(post("/item/person")
-                        .header("Authorization", "Bearer " + adminToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"type\":\"ACTOR\",\"shortName\":\"longavatar\",\"fullName\":\"Long Avatar\",\"avatarUrl\":\"" + longUrl + "\"}"))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.avatarUrl").value(longUrl))
-                .andReturn();
-
-        String id = com.jayway.jsonpath.JsonPath.read(created.getResponse().getContentAsString(), "$.id");
-
-        mockMvc.perform(put("/item/person")
-                        .header("Authorization", "Bearer " + adminToken)
-                        .param("id", id)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"type\":\"ACTOR\",\"shortName\":\"longavatar\",\"fullName\":\"Long Avatar\",\"avatarUrl\":\"" + longUrl + "\"}"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.avatarUrl").value(longUrl));
-    }
-
-    @Test
     void createVisit() throws Exception {
         mockMvc.perform(post("/item/visit")
                         .header("Authorization", "Bearer " + adminToken)

@@ -41,7 +41,7 @@ public class VenueEntity implements DbEntity {
     @Column(name = Tables.Venue.FULL_NAME)
     private String fullName;
 
-    @Column(name = Tables.Venue.AVATAR_URL, length = Tables.URL_LENGTH)
+    @Column(name = Tables.Venue.AVATAR_URL)
     private String avatarUrl;
 
     @Column(name = Tables.Venue.CREATED_AT)

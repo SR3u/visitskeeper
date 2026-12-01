@@ -54,7 +54,7 @@ public class CompositionEntity implements DbEntity {
     @Column(name = Tables.Composition.FULL_NAME)
     private String fullName;
 
-    @Column(name = Tables.Composition.AVATAR_URL, length = Tables.URL_LENGTH)
+    @Column(name = Tables.Composition.AVATAR_URL)
     private String avatarUrl;
 
     @Override

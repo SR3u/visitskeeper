@@ -45,7 +45,7 @@ public class CompositionTypeEntity implements DbEntity {
     @Column(name = Tables.ComnpositionType.CREATED_AT)
     private LocalDateTime createdAt;
 
-    @Column(name = Tables.ComnpositionType.AVATAR_URL, length = Tables.URL_LENGTH)
+    @Column(name = Tables.ComnpositionType.AVATAR_URL)
     private String avatarUrl;
 
     @Override
