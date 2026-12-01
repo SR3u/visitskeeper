@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -76,6 +77,12 @@ public class ItemController {
         return personService.update(id, person);
     }
 
+    @DeleteMapping("/person")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deletePerson(@RequestParam(name = "id") UUID id) {
+        personService.delete(id);
+    }
+
     @GetMapping("/composition")
     public Object composition(@RequestParam(name = "id") UUID id) {
         return compositionService.compositionInfo(id);
@@ -92,6 +99,12 @@ public class ItemController {
         return compositionService.update(id, composition);
     }
 
+    @DeleteMapping("/composition")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteComposition(@RequestParam(name = "id") UUID id) {
+        compositionService.delete(id);
+    }
+
     @GetMapping("/composition_type")
     public Object compositionType(@RequestParam(name = "id") UUID id) {
         return compositionTypeService.compositionTypeInfo(id);
@@ -106,6 +119,12 @@ public class ItemController {
     @PutMapping("/composition_type")
     public CompositionType updateCompositionType(@RequestParam(name = "id") UUID id, @RequestBody CompositionTypeWrite compositionType) {
         return compositionTypeService.update(id, compositionType);
+    }
+
+    @DeleteMapping("/composition_type")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteCompositionType(@RequestParam(name = "id") UUID id) {
+        compositionTypeService.delete(id);
     }
 
     @GetMapping("/production")
@@ -145,6 +164,12 @@ public class ItemController {
         return productionService.update(id, production);
     }
 
+    @DeleteMapping("/production")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteProduction(@RequestParam(name = "id") UUID id) {
+        productionService.delete(id);
+    }
+
     @GetMapping("/visit")
     public Object visit(@RequestParam(name = "id") UUID id) {
         return visitService.visitInfo(id);
@@ -159,6 +184,12 @@ public class ItemController {
     @PutMapping("/visit")
     public Visit updateVisit(@RequestParam(name = "id") UUID id, @RequestBody VisitWrite visit) {
         return visitService.update(id, visit);
+    }
+
+    @DeleteMapping("/visit")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteVisit(@RequestParam(name = "id") UUID id) {
+        visitService.delete(id);
     }
 
     @GetMapping("/visit/search")
@@ -216,6 +247,12 @@ public class ItemController {
     @PutMapping("/venue")
     public Venue updateVenue(@RequestParam(name = "id") UUID id, @RequestBody VenueWrite venue) {
         return venueService.update(id, venue);
+    }
+
+    @DeleteMapping("/venue")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteVenue(@RequestParam(name = "id") UUID id) {
+        venueService.delete(id);
     }
 
 

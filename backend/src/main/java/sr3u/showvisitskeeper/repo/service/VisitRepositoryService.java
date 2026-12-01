@@ -79,4 +79,8 @@ public class VisitRepositoryService implements BaseRepositoryService<VisitEntity
     public List<VisitEntity> findByProductionIdsIn(Collection<UUID> productionIds) {
         return repository.findByProductionIdsIn(productionIds);
     }
+
+    public void deleteById(UUID id) {
+        repository.deleteById(id);
+    }
 }

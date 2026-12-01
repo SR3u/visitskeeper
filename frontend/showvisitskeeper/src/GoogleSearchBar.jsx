@@ -16,7 +16,8 @@ import {itemName} from "./ItemViewUtil";
 import {useThemeMode} from "./ThemeContext";
 import ItemTypeMenu from "./ItemTypeMenu";
 import ItemEditorDialog from "./ItemEditorDialog";
-import {fetchItem, fetchSearch, saveItem} from "./util";
+import ItemDeleteDialog from "./ItemDeleteDialog";
+import {deleteItem, fetchItem, fetchSearch, saveItem} from "./util";
 import {useAuth} from "./AuthContext";
 import UserMenu from "./UserMenu";
 
@@ -65,6 +66,7 @@ const GoogleSearchBar = () => {
     const [header, setHeader] = useState("Поиск");
 
     const [editor, setEditor] = useState(null); // {kind, item}
+    const [deleteTarget, setDeleteTarget] = useState(null); // {kind, item}
 
 
 
@@ -121,6 +123,23 @@ const GoogleSearchBar = () => {
     const closeEditor = useCallback(() => {
         setEditor(null);
     }, []);
+
+    const openDelete = useCallback((kind, item) => {
+        setDeleteTarget({kind, item});
+    }, []);
+
+    const closeDelete = useCallback(() => {
+        setDeleteTarget(null);
+    }, []);
+
+    const handleDelete = useCallback(async () => {
+        if (!deleteTarget?.item?.id) {
+            return;
+        }
+        await deleteItem(deleteTarget.kind, deleteTarget.item.id);
+        displaySelected(null, undefined);
+        setHeader("Поиск");
+    }, [deleteTarget, displaySelected]);
 
     const handleEditorSave = useCallback(async (payload) => {
         const saved = await saveItem(editor.kind, editor.item?.id, payload);
@@ -245,7 +264,8 @@ const GoogleSearchBar = () => {
                 <div>
 
                     <div><SelectedItemView initialItem={selectedItem} setHeader={setHeader}
-                                         onEdit={canWrite ? (item) => openEditor((item?._type || '').toLowerCase(), item) : undefined}/></div>
+                                         onEdit={canWrite ? (item) => openEditor((item?._type || '').toLowerCase(), item) : undefined}
+                                         onDelete={canWrite ? (item) => openDelete((item?._type || '').toLowerCase(), item) : undefined}/></div>
 
                 </div>
             </Box>
@@ -255,6 +275,13 @@ const GoogleSearchBar = () => {
                 item={editor?.item}
                 onClose={closeEditor}
                 onSave={handleEditorSave}
+            />
+            <ItemDeleteDialog
+                open={deleteTarget != null}
+                kind={deleteTarget?.kind}
+                item={deleteTarget?.item}
+                onClose={closeDelete}
+                onConfirm={handleDelete}
             />
         </div>
 

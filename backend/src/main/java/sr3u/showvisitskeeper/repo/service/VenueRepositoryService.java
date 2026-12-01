@@ -39,4 +39,8 @@ public class VenueRepositoryService implements BaseRepositoryService<VenueEntity
     public VenueEntity saveAndFlush(VenueEntity entity) {
         return repository.saveAndFlush(entity);
     }
+
+    public void deleteById(UUID id) {
+        repository.deleteById(id);
+    }
 }

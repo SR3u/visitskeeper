@@ -84,7 +84,7 @@ Without the CLI, create the same files by hand.
 - Vite config: `vite.config.js` (dev server port 3000, test environment jsdom, setupFiles `./src/setupTests.js`).
 - Tests: `src/*.test.jsx` with Vitest + Testing Library; `npm test` runs `vitest run`.
 - Backend base URL comes from `VITE_BACKEND_BASE_URL`; production placeholder `MY_APP_BACKEND_BASE_URL` is substituted via `env.sh`.
-- The API is read-only and GET-only from the backend; identifiers are UUIDs; JSON is camelCase; item type discriminator is `_type`.
+- The backend API supports `GET` plus `POST`/`PUT`/`DELETE` on `/item/{kind}`; identifiers are UUIDs; JSON is camelCase; item type discriminator is `_type`.
 - Write specs and proposals in Russian; keep structural headings and SHALL/MUST in English.
 
 ## Verification

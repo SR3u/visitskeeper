@@ -1,0 +1,1 @@
+org.springframework.boot.env.EnvironmentPostProcessor=sr3u.showvisitskeeper.config.ProductionDatabaseSafetyPostProcessor

@@ -17,10 +17,10 @@ import {
 } from "@mui/material";
 import {avatarUrlFix, itemName, productionsView} from "./ItemViewUtil";
 import React, {useEffect} from "react";
-import {PencilIcon} from 'lucide-react';
+import {PencilIcon, Trash2Icon} from 'lucide-react';
 
 
-const VisitView = ({item, selectItemC, selectableItem, setHeader, onEdit}) => {
+const VisitView = ({item, selectItemC, selectableItem, setHeader, onEdit, onDelete}) => {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const isTablet = useMediaQuery(theme.breakpoints.down('md'));
@@ -90,6 +90,11 @@ const VisitView = ({item, selectItemC, selectableItem, setHeader, onEdit}) => {
                         {onEdit && (
                             <IconButton size="small" aria-label="edit" onClick={() => onEdit?.(item)} sx={{alignSelf: 'flex-start'}}>
                                 <PencilIcon/>
+                            </IconButton>
+                        )}
+                        {onDelete && (
+                            <IconButton size="small" aria-label="delete" onClick={() => onDelete?.(item)} sx={{alignSelf: 'flex-start'}}>
+                                <Trash2Icon/>
                             </IconButton>
                         )}
                     </Paper>

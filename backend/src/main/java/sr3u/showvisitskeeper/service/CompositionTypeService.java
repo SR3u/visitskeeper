@@ -9,14 +9,17 @@ import sr3u.showvisitskeeper.dto.write.CompositionTypeWrite;
 import sr3u.showvisitskeeper.entities.CompositionTypeEntity;
 import sr3u.showvisitskeeper.exceptions.NotFoundException;
 import sr3u.showvisitskeeper.repo.repositories.CompositionTypeRepository;
+import sr3u.showvisitskeeper.repo.service.CompositionRepositoryService;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 public class CompositionTypeService {
     private final CompositionTypeRepository compositionRepository;
+    private final CompositionRepositoryService compositionServiceRepository;
 
     public CompositionType compositionTypeInfo(UUID id) {
         return RepositoryHolder.INSTANCE.getMapper().toCompositionType(compositionRepository.findById(id).orElseThrow(NotFoundException::new));
@@ -39,5 +42,15 @@ public class CompositionTypeService {
         entity.setShortName(changes.getShortName());
         entity.setAvatarUrl(changes.getAvatarUrl());
         return RepositoryHolder.INSTANCE.getMapper().toCompositionType(compositionRepository.saveAndFlush(entity));
+    }
+
+    @Transactional
+    public void delete(UUID id) {
+        compositionRepository.findById(id).orElseThrow(NotFoundException::new);
+        compositionServiceRepository.findByTypeId(id).forEach(composition -> {
+            composition.setTypeId(null);
+            compositionServiceRepository.saveAndFlush(composition);
+        });
+        compositionRepository.deleteById(id);
     }
 }

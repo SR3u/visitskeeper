@@ -9,6 +9,9 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import static org.hamcrest.Matchers.nullValue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -61,6 +64,29 @@ class EntityWriteApiTests {
     }
 
     @Test
+    void personAvatarUrlLongerThan255CharactersIsStored() throws Exception {
+        String longUrl = "https://sun9-69.vkuserphoto.ru/s/v1/ig2/" + "a".repeat(260);
+
+        MvcResult created = mockMvc.perform(post("/item/person")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"type\":\"ACTOR\",\"shortName\":\"longavatar\",\"fullName\":\"Long Avatar\",\"avatarUrl\":\"" + longUrl + "\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.avatarUrl").value(longUrl))
+                .andReturn();
+
+        String id = com.jayway.jsonpath.JsonPath.read(created.getResponse().getContentAsString(), "$.id");
+
+        mockMvc.perform(put("/item/person")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .param("id", id)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"type\":\"ACTOR\",\"shortName\":\"longavatar\",\"fullName\":\"Long Avatar\",\"avatarUrl\":\"" + longUrl + "\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.avatarUrl").value(longUrl));
+    }
+
+    @Test
     void createVisit() throws Exception {
         mockMvc.perform(post("/item/visit")
                         .header("Authorization", "Bearer " + adminToken)
@@ -81,5 +107,102 @@ class EntityWriteApiTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"shortName\":\"x\",\"fullName\":null,\"avatarUrl\":null}"))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void deleteMissingReturns404() throws Exception {
+        mockMvc.perform(delete("/item/venue")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .param("id", java.util.UUID.randomUUID().toString()))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void deleteVisitRemovesIt() throws Exception {
+        MvcResult created = mockMvc.perform(post("/item/visit")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"date\":\"2026-12-02\",\"venueId\":null,\"conductorId\":null,\"productionIds\":[],\"attendeeIds\":[],\"artistIds\":[],\"ticketPrice\":null,\"notes\":null}"))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String id = com.jayway.jsonpath.JsonPath.read(created.getResponse().getContentAsString(), "$.id");
+
+        mockMvc.perform(delete("/item/visit")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .param("id", id))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/item/visit")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .param("id", id))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void deletePersonDetachesVisitConductor() throws Exception {
+        MvcResult person = mockMvc.perform(post("/item/person")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"type\":\"CONDUCTOR\",\"shortName\":\"deletable\",\"fullName\":null,\"avatarUrl\":null}"))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String personId = com.jayway.jsonpath.JsonPath.read(person.getResponse().getContentAsString(), "$.id");
+
+        MvcResult visit = mockMvc.perform(post("/item/visit")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"date\":\"2026-12-03\",\"venueId\":null,\"conductorId\":\"" + personId + "\",\"productionIds\":[],\"attendeeIds\":[\"" + personId + "\"],\"artistIds\":[\"" + personId + "\"],\"ticketPrice\":null,\"notes\":null}"))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String visitId = com.jayway.jsonpath.JsonPath.read(visit.getResponse().getContentAsString(), "$.id");
+
+        mockMvc.perform(delete("/item/person")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .param("id", personId))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/item/person")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .param("id", personId))
+                .andExpect(status().isNotFound());
+
+        mockMvc.perform(get("/item/visit")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .param("id", visitId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.conductorId").value(nullValue()))
+                .andExpect(jsonPath("$.attendeeIds").isEmpty())
+                .andExpect(jsonPath("$.artistIds").isEmpty());
+    }
+
+    @Test
+    void deleteCompositionTypeDetachesComposition() throws Exception {
+        MvcResult type = mockMvc.perform(post("/item/composition_type")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"value\":\"deletable_type\",\"shortName\":\"dt\",\"avatarUrl\":null}"))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String typeId = com.jayway.jsonpath.JsonPath.read(type.getResponse().getContentAsString(), "$.id");
+
+        MvcResult composition = mockMvc.perform(post("/item/composition")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"deletable composition\",\"fullName\":null,\"typeId\":\"" + typeId + "\",\"composerIds\":[],\"avatarUrl\":null}"))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String compositionId = com.jayway.jsonpath.JsonPath.read(composition.getResponse().getContentAsString(), "$.id");
+
+        mockMvc.perform(delete("/item/composition_type")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .param("id", typeId))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/item/composition")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .param("id", compositionId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.typeId").value(nullValue()))
+                .andExpect(jsonPath("$.type").value(nullValue()));
     }
 }

@@ -10,14 +10,17 @@ import sr3u.showvisitskeeper.entities.VenueEntity;
 import sr3u.showvisitskeeper.exceptions.NotFoundException;
 import sr3u.showvisitskeeper.repo.repositories.VenueRepository;
 import sr3u.showvisitskeeper.repo.service.VenueRepositoryService;
+import sr3u.showvisitskeeper.repo.service.VisitRepositoryService;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 public class VenueService {
     private final VenueRepositoryService venueRepository;
+    private final VisitRepositoryService visitRepository;
 
     public Venue venueInfo(UUID id) {
         return RepositoryHolder.INSTANCE.getMapper().toVenue(venueRepository.findById(id).orElseThrow(NotFoundException::new));
@@ -40,5 +43,15 @@ public class VenueService {
         entity.setFullName(changes.getFullName());
         entity.setAvatarUrl(changes.getAvatarUrl());
         return RepositoryHolder.INSTANCE.getMapper().toVenue(venueRepository.saveAndFlush(entity));
+    }
+
+    @Transactional
+    public void delete(UUID id) {
+        venueRepository.findById(id).orElseThrow(NotFoundException::new);
+        visitRepository.findByVenueIdIn(List.of(id)).forEach(visit -> {
+            visit.setVenueId(null);
+            visitRepository.saveAndFlush(visit);
+        });
+        venueRepository.deleteById(id);
     }
 }

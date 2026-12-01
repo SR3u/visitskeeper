@@ -7,7 +7,7 @@ context: |
     npm start      (dev server on http://localhost:3000)
     npm run build
     npm test
-  The frontend talks to the backend API (backend/): GET /item/{type}?id=<uuid>, GET /search/json, POST /item/{kind}, PUT /item/{kind}?id=<uuid>.
+  The frontend talks to the backend API (backend/): GET /item/{type}?id=<uuid>, GET /search/json, POST /item/{kind}, PUT /item/{kind}?id=<uuid>, DELETE /item/{kind}?id=<uuid>.
   Backend base URL comes from VITE_BACKEND_BASE_URL. JSON is camelCase; item type discriminator is _type.
   Domain terms: visit (посещение), production (постановка), composition (произведение), venue (площадка), person (человек), composition type (тип постановки).
 

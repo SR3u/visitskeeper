@@ -10,7 +10,7 @@ import {
     useMediaQuery,
     useTheme
 } from "@mui/material";
-import {PencilIcon} from 'lucide-react';
+import {PencilIcon, Trash2Icon} from 'lucide-react';
 import {
     avatarUrlFix,
     createVisitsDisplay,
@@ -20,7 +20,7 @@ import React, {useCallback, useEffect} from "react";
 import {fetchVisits} from "./util";
 
 
-const ProductionView = ({item, selectItemC, selectableItem, setHeader, onEdit}) => {
+const ProductionView = ({item, selectItemC, selectableItem, setHeader, onEdit, onDelete}) => {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const isTablet = useMediaQuery(theme.breakpoints.between('sm', 'md'));
@@ -173,6 +173,11 @@ const ProductionView = ({item, selectItemC, selectableItem, setHeader, onEdit}) 
                         {onEdit && (
                             <IconButton size="small" aria-label="edit" onClick={() => onEdit?.(item)} sx={{alignSelf: 'flex-start'}}>
                                 <PencilIcon/>
+                            </IconButton>
+                        )}
+                        {onDelete && (
+                            <IconButton size="small" aria-label="delete" onClick={() => onDelete?.(item)} sx={{alignSelf: 'flex-start'}}>
+                                <Trash2Icon/>
                             </IconButton>
                         )}
                     </Box>

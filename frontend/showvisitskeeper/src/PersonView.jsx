@@ -8,10 +8,10 @@ import {
 } from "./ItemViewUtil";
 import {Card, CardContent, CardMedia, IconButton, Skeleton, Stack, Typography, useMediaQuery, useTheme} from "@mui/material";
 import Box from "@mui/material/Box";
-import {PencilIcon} from 'lucide-react';
+import {PencilIcon, Trash2Icon} from 'lucide-react';
 import React, {useEffect} from "react";
 
-const PersonView = ({item, selectItemC, setHeader, onEdit}) => {
+const PersonView = ({item, selectItemC, setHeader, onEdit, onDelete}) => {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const isTablet = useMediaQuery(theme.breakpoints.between('sm', 'md'));
@@ -74,11 +74,18 @@ const PersonView = ({item, selectItemC, setHeader, onEdit}) => {
                     />
                 </Box>
                 <CardContent>
-                    {onEdit && (
+                    {(onEdit || onDelete) && (
                         <Box sx={{display: 'flex', justifyContent: 'flex-end'}}>
-                            <IconButton size="small" aria-label="edit" onClick={() => onEdit?.(item)}>
-                                <PencilIcon/>
-                            </IconButton>
+                            {onEdit && (
+                                <IconButton size="small" aria-label="edit" onClick={() => onEdit?.(item)}>
+                                    <PencilIcon/>
+                                </IconButton>
+                            )}
+                            {onDelete && (
+                                <IconButton size="small" aria-label="delete" onClick={() => onDelete?.(item)}>
+                                    <Trash2Icon/>
+                                </IconButton>
+                            )}
                         </Box>
                     )}
                     <Typography variant="h6" component="div" sx={{textAlign: 'center', mb: 0.5}}>
@@ -121,6 +128,11 @@ const PersonView = ({item, selectItemC, setHeader, onEdit}) => {
                     {onEdit && (
                         <IconButton size="small" aria-label="edit" onClick={() => onEdit?.(item)} sx={{alignSelf: 'flex-start'}}>
                             <PencilIcon/>
+                        </IconButton>
+                    )}
+                    {onDelete && (
+                        <IconButton size="small" aria-label="delete" onClick={() => onDelete?.(item)} sx={{alignSelf: 'flex-start'}}>
+                            <Trash2Icon/>
                         </IconButton>
                     )}
                 </Box>

@@ -43,4 +43,8 @@ public class PersonRepositoryService implements BaseRepositoryService<PersonEnti
     public List<PersonEntity> findAllById(Iterable<UUID> ids) {
         return repository.findAllById(ids);
     }
+
+    public void deleteById(UUID id) {
+        repository.deleteById(id);
+    }
 }

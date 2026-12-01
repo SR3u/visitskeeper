@@ -237,6 +237,19 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Item]
+      summary: Удаление человека
+      operationId: deletePerson
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '204':
+          description: Человек удалён
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
 
   /item/composition:
     get:
@@ -294,6 +307,19 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Composition'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Item]
+      summary: Удаление произведения
+      operationId: deleteComposition
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '204':
+          description: Произведение удалено
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -359,6 +385,19 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Item]
+      summary: Удаление типа произведения
+      operationId: deleteCompositionType
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '204':
+          description: Тип произведения удалён
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
 
   /item/production:
     get:
@@ -416,6 +455,19 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Production'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Item]
+      summary: Удаление постановки
+      operationId: deleteProduction
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '204':
+          description: Постановка удалена
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -481,6 +533,19 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Item]
+      summary: Удаление площадки
+      operationId: deleteVenue
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '204':
+          description: Площадка удалена
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
 
   /item/visit:
     get:
@@ -538,6 +603,19 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Visit'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Item]
+      summary: Удаление посещения
+      operationId: deleteVisit
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '204':
+          description: Посещение удалено
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -876,6 +954,7 @@ components:
           nullable: true
         avatarUrl:
           type: string
+          maxLength: 8192
           nullable: true
 
     VenueWrite:
@@ -889,6 +968,7 @@ components:
           nullable: true
         avatarUrl:
           type: string
+          maxLength: 8192
           nullable: true
 
     CompositionTypeWrite:
@@ -901,6 +981,7 @@ components:
           type: string
         avatarUrl:
           type: string
+          maxLength: 8192
           nullable: true
 
     CompositionWrite:
@@ -924,6 +1005,7 @@ components:
           nullable: true
         avatarUrl:
           type: string
+          maxLength: 8192
           nullable: true
 
     ProductionWrite:
@@ -945,6 +1027,7 @@ components:
           nullable: true
         avatarUrl:
           type: string
+          maxLength: 8192
           nullable: true
 
     VisitWrite:

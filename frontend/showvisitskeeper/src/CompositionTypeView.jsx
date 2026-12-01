@@ -1,11 +1,11 @@
 import {fetchCompositions, fetchVisits} from "./util";
 import {avatarUrlFix, createCompositionsDisplay, createVisitsDisplay, itemName} from "./ItemViewUtil";
-import {PencilIcon} from 'lucide-react';
+import {PencilIcon, Trash2Icon} from 'lucide-react';
 import {Card, CardContent, CardMedia, IconButton, Skeleton, Stack, Typography, useMediaQuery, useTheme} from "@mui/material";
 import Box from "@mui/material/Box";
 import React, {useEffect} from "react";
 
-const CompostitionTypeView = ({item, selectItemC, setHeader, onEdit}) => {
+const CompostitionTypeView = ({item, selectItemC, setHeader, onEdit, onDelete}) => {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const isTablet = useMediaQuery(theme.breakpoints.between('sm', 'md'));
@@ -64,11 +64,18 @@ const CompostitionTypeView = ({item, selectItemC, setHeader, onEdit}) => {
                     </Typography>
                     {compositionsDisplay}
                     {visitsDisplay}
-                    {onEdit && (
+                    {(onEdit || onDelete) && (
                         <Box sx={{display: 'flex', justifyContent: 'flex-end', mt: 1}}>
-                            <IconButton size="small" aria-label="edit" onClick={() => onEdit?.(item)}>
-                                <PencilIcon/>
-                            </IconButton>
+                            {onEdit && (
+                                <IconButton size="small" aria-label="edit" onClick={() => onEdit?.(item)}>
+                                    <PencilIcon/>
+                                </IconButton>
+                            )}
+                            {onDelete && (
+                                <IconButton size="small" aria-label="delete" onClick={() => onDelete?.(item)}>
+                                    <Trash2Icon/>
+                                </IconButton>
+                            )}
                         </Box>
                     )}
                 </CardContent>
@@ -101,6 +108,11 @@ const CompostitionTypeView = ({item, selectItemC, setHeader, onEdit}) => {
                     {onEdit && (
                         <IconButton size="small" aria-label="edit" onClick={() => onEdit?.(item)} sx={{alignSelf: 'flex-start'}}>
                             <PencilIcon/>
+                        </IconButton>
+                    )}
+                    {onDelete && (
+                        <IconButton size="small" aria-label="delete" onClick={() => onDelete?.(item)} sx={{alignSelf: 'flex-start'}}>
+                            <Trash2Icon/>
                         </IconButton>
                     )}
                 </Box>

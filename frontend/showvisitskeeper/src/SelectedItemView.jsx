@@ -15,7 +15,7 @@ import CompostitionTypeView from "./CompositionTypeView";
 import ProductionView from "./ProductionView";
 
 
-const SelectedItemView = ({initialItem, setHeader, onEdit}) => {
+const SelectedItemView = ({initialItem, setHeader, onEdit, onDelete}) => {
     const [item, setItem] = useState({});
 
     const [compositionPaginationModel, setCompositionPaginationModel] = React.useState({
@@ -86,17 +86,17 @@ const SelectedItemView = ({initialItem, setHeader, onEdit}) => {
 
     switch (item?._type) {
         case 'venue':
-            return (<VenueView item={item} selectItemC={selectItemC} setHeader={setHeader} onEdit={onEdit}/>)
+            return (<VenueView item={item} selectItemC={selectItemC} setHeader={setHeader} onEdit={onEdit} onDelete={onDelete}/>)
         case 'visit':
-            return (<VisitView item={item} selectItemC={selectItemC} selectableItem={selectableItem} setHeader={setHeader} onEdit={onEdit}/>)
+            return (<VisitView item={item} selectItemC={selectItemC} selectableItem={selectableItem} setHeader={setHeader} onEdit={onEdit} onDelete={onDelete}/>)
         case 'production':
-            return (<ProductionView item={item} selectItemC={selectItemC} selectableItem={selectableItem} setHeader={setHeader} onEdit={onEdit}/>)
+            return (<ProductionView item={item} selectItemC={selectItemC} selectableItem={selectableItem} setHeader={setHeader} onEdit={onEdit} onDelete={onDelete}/>)
         case 'composition':
-            return (<CompositionView item={item} selectItemC={selectItemC} selectableItem={selectableItem} setHeader={setHeader} onEdit={onEdit}/>)
+            return (<CompositionView item={item} selectItemC={selectItemC} selectableItem={selectableItem} setHeader={setHeader} onEdit={onEdit} onDelete={onDelete}/>)
         case 'person':
-            return (<PersonView item={item} selectItemC={selectItemC} setHeader={setHeader} onEdit={onEdit}/>)
+            return (<PersonView item={item} selectItemC={selectItemC} setHeader={setHeader} onEdit={onEdit} onDelete={onDelete}/>)
         case 'composition_type':
-            return (<CompostitionTypeView item={item} selectItemC={selectItemC} setHeader={setHeader} onEdit={onEdit}/>)
+            return (<CompostitionTypeView item={item} selectItemC={selectItemC} setHeader={setHeader} onEdit={onEdit} onDelete={onDelete}/>)
         default:
             return (<table>
                     <tbody>

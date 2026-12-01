@@ -8,7 +8,7 @@
 
 ## Key facts about the system (learned 2026-11-30)
 
-- Backend: Spring Boot 3.5, Java 17, Maven. Read-only GET-only REST API, UUID ids, camelCase JSON, `_type` discriminator.
+- Backend: Spring Boot 3.5, Java 17, Maven. REST API: read (`GET`) plus write (`POST`/`PUT`/`DELETE` on `/item/{kind}`), UUID ids, camelCase JSON, `_type` discriminator.
 - Backend OpenSpec (backend/): schema `spec-driven`, specs `item-api`, `search-api`, `xls-import`, `visit-data-model`; archived change `2026-11-30-fix-search-api-defects` (VenueSearcher → VENUE, CompositionTypeSearcher → /html/composition_type?id=, ItemController.searchProduction → unbox(pageSize), unbox(page)).
 - Frontend OpenSpec (frontend/showvisitskeeper/): schema `spec-driven`, specs `frontend-api-client`, `frontend-search`, `frontend-item-view`, `frontend-theme`; committed f8b4d14.
 - Docker: backend `sr3u/visitkeeper-back:<ts>` (e.g. 20261130181820), frontend `sr3u/visitkeeper-front:<ts>` (e.g. 20261130181954). Scripts: backend/docker-build.sh, frontend/showvisitskeeper/docker-build.sh. Backend script also runs `mvn clean install -Dmaven.test.skip=true`.

@@ -44,4 +44,8 @@ public class ProductionRepositoryService implements BaseRepositoryService<Produc
     public List<ProductionEntity> findByCompositionIdIn(Collection<UUID> compositionIds) {
         return repository.findByCompositionIdIn(compositionIds);
     }
+
+    public void deleteById(UUID id) {
+        repository.deleteById(id);
+    }
 }

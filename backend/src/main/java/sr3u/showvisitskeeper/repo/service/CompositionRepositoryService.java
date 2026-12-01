@@ -57,4 +57,8 @@ public class CompositionRepositoryService implements BaseRepositoryService<Compo
     public List<CompositionEntity> findAllById(Collection<UUID> compositionIds) {
         return repository.findAllById(compositionIds);
     }
+
+    public void deleteById(UUID id) {
+        repository.deleteById(id);
+    }
 }

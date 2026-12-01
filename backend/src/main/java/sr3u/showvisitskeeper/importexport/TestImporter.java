@@ -11,13 +11,17 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import sr3u.showvisitskeeper.entities.ImportEntity;
 import sr3u.showvisitskeeper.repo.repositories.ImportRepository;
+import sr3u.showvisitskeeper.util.DatabaseUrls;
 
+import javax.sql.DataSource;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 
@@ -39,6 +43,9 @@ public class TestImporter {
 
     @Autowired
     ImportRepository importRepository;
+
+    @Autowired
+    DataSource dataSource;
 
 
     @PostConstruct
@@ -76,8 +83,24 @@ public class TestImporter {
 
     @Transactional
     public void dropIfNeeded() {
-        if (drop) {
-            repositories.forEach(CrudRepository::deleteAll);
+        if (!drop) {
+            return;
+        }
+        String url = dataSourceUrl();
+        if (!DatabaseUrls.isInMemory(url)) {
+            log.warn("[dropIfNeeded] cleanup skipped: {} is not an in-memory database. "
+                    + "Set app.db.drop.all.on.restart=false in the production config.", DatabaseUrls.kind(url));
+            return;
+        }
+        repositories.forEach(CrudRepository::deleteAll);
+    }
+
+    private String dataSourceUrl() {
+        try (Connection connection = dataSource.getConnection()) {
+            return connection.getMetaData().getURL();
+        } catch (SQLException e) {
+            log.warn("[dropIfNeeded] cannot determine database URL: {}", e.getMessage());
+            return null;
         }
     }
 

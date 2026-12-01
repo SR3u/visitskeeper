@@ -103,6 +103,16 @@ public class CompositionService {
         return mapper.toComposition(compositionRepository.saveAndFlush(entity));
     }
 
+    @Transactional
+    public void delete(UUID id) {
+        compositionRepository.findById(id).orElseThrow(NotFoundException::new);
+        productionRepositoryService.findByCompositionIdIn(List.of(id)).forEach(production -> {
+            production.setCompositionId(null);
+            productionRepositoryService.saveAndFlush(production);
+        });
+        compositionRepository.deleteById(id);
+    }
+
     public static <T> PagedCollection<T> paging(Collection<T> allItems, long pageSize, long page) {
         if (page < 0 && pageSize <= 0) {
             return new PagedCollection<>(PagesInfo.builder()

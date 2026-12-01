@@ -47,4 +47,8 @@ public class CompositionTypeRepositoryService implements BaseRepositoryService<C
     public List<CompositionTypeEntity> findAllById(Iterable<UUID> ids) {
         return repository.findAllById(ids);
     }
+
+    public void deleteById(UUID id) {
+        repository.deleteById(id);
+    }
 }

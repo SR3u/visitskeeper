@@ -84,7 +84,7 @@ Without the CLI, create the same files by hand.
 - Java 17, Spring Boot 3.5, Spring Data JPA, Maven wrapper.
 - REST controllers live in `src/main/java/sr3u/showvisitskeeper/controller`.
 - Entities in `entities`, DTOs in `dto`, repositories in `repo`, business logic in `service`.
-- API is read-only and GET-only today; identifiers are UUIDs; JSON is camelCase.
+- API supports `GET` plus write operations (`POST`/`PUT`/`DELETE`) on `/item/{kind}`; identifiers are UUIDs; JSON is camelCase.
 - Write specs and proposals in Russian; keep structural headings and SHALL/MUST in English.
 
 ## Verification

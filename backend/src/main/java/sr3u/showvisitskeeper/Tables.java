@@ -2,6 +2,9 @@ package sr3u.showvisitskeeper;
 
 public final class Tables {
 
+    /** ╨Ь╨░╨║╤Б╨╕╨╝╨░╨╗╤М╨╜╨░╤П ╨┤╨╗╨╕╨╜╨░ URL-╨┐╨╛╨╗╨╡╨╣ (╨░╨▓╨░╤В╨░╤А╤Л, ╤Б╤Б╤Л╨╗╨║╨╕ ╨╜╨░ ╨╕╨╖╨╛╨▒╤А╨░╨╢╨╡╨╜╨╕╤П). */
+    public static final int URL_LENGTH = 8192;
+
     public static final class VisitComposition{
 
         public static final String ID = "ID";

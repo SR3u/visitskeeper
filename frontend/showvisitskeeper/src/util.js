@@ -83,6 +83,28 @@ export function saveItem(itemType, itemId, item) {
     }).then(res => res.json())
 }
 
+export function deleteItem(itemType, itemId) {
+    var fetchUrl = ITEM_URL + itemType.toLowerCase() + '?id=' + encodeURIComponent(itemId)
+    return apiFetch(fetchUrl, {method: 'DELETE'}).then(async (res) => {
+        if (!res.ok) {
+            let message = 'Не удалось удалить'
+            try {
+                const body = await res.json()
+                message = body?.message || body?.error || message
+            } catch (e) {
+            }
+            throw new Error(message)
+        }
+    })
+}
+
+/**
+ * Код подтверждения удаления: последние 6 символов UUID без дефисов.
+ */
+export function deleteCode(itemId) {
+    return String(itemId || '').replace(/-/g, '').slice(-6).toLowerCase()
+}
+
 export const ITEM_TYPES = [
     {type: 'person', label: 'Человек'},
     {type: 'venue', label: 'Площадка'},

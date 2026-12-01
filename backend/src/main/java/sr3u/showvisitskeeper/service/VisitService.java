@@ -104,4 +104,10 @@ public class VisitService {
         entity.setNotes(changes.getNotes());
         return mapper.toVisit(visitRepository.saveAndFlush(entity));
     }
+
+    @Transactional
+    public void delete(UUID id) {
+        visitRepository.findById(id).orElseThrow(NotFoundException::new);
+        visitRepository.deleteById(id);
+    }
 }

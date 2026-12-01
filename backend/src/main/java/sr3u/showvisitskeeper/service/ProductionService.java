@@ -15,6 +15,8 @@ import sr3u.showvisitskeeper.entities.VisitEntity;
 import sr3u.showvisitskeeper.exceptions.NotFoundException;
 import sr3u.showvisitskeeper.repo.service.CompositionRepositoryService;
 import sr3u.showvisitskeeper.repo.service.ProductionRepositoryService;
+import sr3u.showvisitskeeper.repo.service.VisitRepositoryService;
+import sr3u.showvisitskeeper.util.References;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -32,6 +34,7 @@ public class ProductionService {
     private final ProductionRepositoryService productionRepository;
     private final CompositionRepositoryService compositionRepository;
     private final VisitService visitService;
+    private final VisitRepositoryService visitRepository;
     private final Mapper mapper;
 
     public Production productionInfo(UUID id) {
@@ -99,6 +102,16 @@ public class ProductionService {
         entity.setNotes(changes.getNotes());
         entity.setAvatarUrl(changes.getAvatarUrl());
         return mapper.toProduction(productionRepository.saveAndFlush(entity));
+    }
+
+    @Transactional
+    public void delete(UUID id) {
+        productionRepository.findById(id).orElseThrow(NotFoundException::new);
+        visitRepository.findByProductionIdsIn(List.of(id)).forEach(visit -> {
+            References.remove(visit.getProductionIds(), id);
+            visitRepository.saveAndFlush(visit);
+        });
+        productionRepository.deleteById(id);
     }
 
     public static <T> PagedCollection<T> paging(Collection<T> allItems, long pageSize, long page) {
