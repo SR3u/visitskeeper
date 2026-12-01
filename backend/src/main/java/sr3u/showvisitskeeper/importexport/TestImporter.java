@@ -25,7 +25,7 @@ import java.util.Optional;
 @Component
 public class TestImporter {
 
-    @Value("${import.file.xls}")
+    @Value("${import.file.xls:theaters.xls}")
     String file;
     @Value("${app.db.drop.all.on.restart:false}")
     boolean drop = false;
@@ -42,7 +42,16 @@ public class TestImporter {
 
 
     @PostConstruct
-    public void init() throws IOException {
+    public void init() {
+        try {
+            doImport();
+        } catch (IOException e) {
+            // XLS-импорт необязателен для старта: файл может отсутствовать
+            log.warn("[init] XLS import skipped, cannot read file '{}': {}", file, e.getMessage());
+        }
+    }
+
+    private void doImport() throws IOException {
         String md5 = null;
         try (InputStream is = Files.newInputStream(Paths.get(file))) {
             md5 = org.apache.commons.codec.digest.DigestUtils.md5Hex(is);
