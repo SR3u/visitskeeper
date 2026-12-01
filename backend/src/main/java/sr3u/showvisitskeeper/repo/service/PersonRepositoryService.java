@@ -22,6 +22,10 @@ public class PersonRepositoryService implements BaseRepositoryService<PersonEnti
         return repository.findByShortName(shortName);
     }
 
+    public Collection<PersonEntity> findByTypeAndShortName(PersonEntity.Type type, String shortName) {
+        return repository.findByTypeAndShortName(type, shortName);
+    }
+
     public Collection<PersonEntity> findByShortNameContaining(String shortName) {
         return repository.findByShortNameContaining(shortName);
     }

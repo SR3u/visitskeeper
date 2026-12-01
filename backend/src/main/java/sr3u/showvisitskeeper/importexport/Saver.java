@@ -245,7 +245,7 @@ public class Saver {
         if (shortName == null) {
             return null;
         }
-        Collection<PersonEntity> found = personRepository.findByShortName(shortName);
+        Collection<PersonEntity> found = personRepository.findByTypeAndShortName(type, shortName);
         if (found.isEmpty()) {
             PersonEntity person = PersonEntity.builder()
                     //.id(UUID.randomUUID())

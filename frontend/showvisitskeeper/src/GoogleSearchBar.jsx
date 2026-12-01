@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useReducer, useState} from 'react'
+import React, {useCallback, useEffect, useReducer, useRef, useState} from 'react'
 import {ChevronLeftIcon, ChevronsLeftIcon, SearchIcon, SunIcon, MoonIcon} from 'lucide-react'
 import {
     AppBar,
@@ -17,7 +17,8 @@ import {useThemeMode} from "./ThemeContext";
 import ItemTypeMenu from "./ItemTypeMenu";
 import ItemEditorDialog from "./ItemEditorDialog";
 import ItemDeleteDialog from "./ItemDeleteDialog";
-import {deleteItem, fetchItem, fetchSearch, saveItem} from "./util";
+import {deleteItem, fetchEntityOrNull, fetchItem, fetchSearch, saveItem} from "./util";
+import {emptyHistory, entryFromItem, normalizeEntry, openEntry, removeMatching} from "./entityHistory";
 import {useAuth} from "./AuthContext";
 import UserMenu from "./UserMenu";
 
@@ -68,6 +69,18 @@ const GoogleSearchBar = () => {
     const [editor, setEditor] = useState(null); // {kind, item}
     const [deleteTarget, setDeleteTarget] = useState(null); // {kind, item}
 
+    // ---- история навигации между открытыми сущностями ----
+    // Список {id, type}; максимум HISTORY_LIMIT=256 не уникальных записей;
+    // сущность перезапрашивается с бэкенда при переходе. Кнопки «назад»/«вперёд»
+    // (браузер + Android) обрабатываются через popstate поверх history.pushState.
+    const historyRef = useRef(null);
+    if (historyRef.current === null) {
+        // восстановленная открытая сущность (state.selectedItem) — первая запись истории
+        const seed = entryFromItem(initialSelectedItem);
+        historyRef.current = seed ? openEntry(emptyHistory(), seed) : emptyHistory();
+    }
+    const browserPosRef = useRef(0);
+
 
 
 
@@ -110,11 +123,86 @@ const GoogleSearchBar = () => {
     }
 
     const displaySelected = useCallback((item, type) => {
-        window.localStorage.setItem("state.selectedItem", JSON.stringify(item))
+        window.localStorage.setItem("state.selectedItem", JSON.stringify(item ?? null))
         setSelectedItem(item)
         //setOpen(false);
         //toggleDrawer(false)
     }, [setSelectedItem])//[setSelectedItem, toggleDrawer, setOpen]);
+
+    // Показать сущность без изменения истории и без pushState.
+    const applyItem = useCallback((item) => {
+        displaySelected(item, item ? item['_type'] : undefined)
+    }, [displaySelected]);
+
+    function pushBrowserMarker() {
+        browserPosRef.current += 1
+        try {
+            window.history.pushState({__svkPos: browserPosRef.current}, '', window.location.href)
+        } catch (e) {}
+    }
+
+    // Открытие сущности: показать + записать в историю + pushState.
+    const navigate = useCallback((item) => {
+        const entry = entryFromItem(item)
+        if (!entry) {
+            applyItem(item)
+            return
+        }
+        applyItem(item)
+        historyRef.current = openEntry(historyRef.current, entry)
+        pushBrowserMarker()
+    }, [applyItem]);
+
+    // Переход «назад»/«вперёд» по своему списку; сущность перезапрашивается с бэкенда.
+    // Если цель отсутствует на бэкенде — удаляем её из истории и переключаемся на предыдущую.
+    const goTo = useCallback(async (targetIndex) => {
+        let h = historyRef.current
+        if (targetIndex < 0 || targetIndex >= h.entries.length) return
+        const entry = h.entries[targetIndex]
+        const item = await fetchEntityOrNull(entry)
+        if (!item) {
+            const afterRemoval = removeMatching(h, entry)
+            historyRef.current = afterRemoval
+            if (afterRemoval.entries.length === 0) { applyItem(null); return } // пустая история — как сейчас пусто
+            await goTo(targetIndex - 1) // переключиться на предыдущую
+            return
+        }
+        historyRef.current = {...historyRef.current, index: targetIndex}
+        applyItem(item)
+    }, [applyItem]);
+
+    const goBack = useCallback(() => {
+        const h = historyRef.current
+        if (h.entries.length <= 1) return // если сущность пока только одна — не реагируем
+        if (h.index >= h.entries.length) { goTo(h.entries.length - 1); return } // «хвост» (пустое состояние) → последняя
+        goTo(h.index - 1)
+    }, [goTo]);
+
+    const goForward = useCallback(() => {
+        const h = historyRef.current
+        if (h.entries.length <= 1) return
+        goTo(h.index + 1)
+    }, [goTo]);
+
+    // Кнопка «назад»/«вперёд» браузера + Android (popstate поверх History API).
+    useEffect(() => {
+        try {
+            window.history.replaceState({__svkPos: 0}, '', window.location.href)
+        } catch (e) {}
+        const onPopState = (e) => {
+            const h = historyRef.current
+            const targetPos = (e && e.state && typeof e.state.__svkPos === 'number') ? e.state.__svkPos : 0
+            const prevPos = browserPosRef.current
+            browserPosRef.current = targetPos
+            const direction = targetPos < prevPos ? 'back' : (targetPos > prevPos ? 'forward' : null)
+            if (!direction) return
+            if (h.entries.length <= 1) return // если сущность пока только одна — не реагируем
+            if (direction === 'back') goBack()
+            else goForward()
+        }
+        window.addEventListener('popstate', onPopState)
+        return () => window.removeEventListener('popstate', onPopState)
+    }, [goBack, goForward]);
 
     const openEditor = useCallback((kind, item) => {
         setEditor({kind, item});
@@ -137,6 +225,11 @@ const GoogleSearchBar = () => {
             return;
         }
         await deleteItem(deleteTarget.kind, deleteTarget.item.id);
+        // При удалении удаляем сущность и из истории (все вхождения).
+        const removed = normalizeEntry(deleteTarget.item.id, deleteTarget.kind);
+        const cleaned = removeMatching(historyRef.current, removed);
+        // текущее пустое состояние — «хвост», чтобы «назад» вернул к предыдущей
+        historyRef.current = {entries: cleaned.entries, index: cleaned.entries.length};
         displaySelected(null, undefined);
         setHeader("Поиск");
     }, [deleteTarget, displaySelected]);
@@ -147,18 +240,24 @@ const GoogleSearchBar = () => {
         if (!savedId) {
             return null;
         }
+        const isNew = !editor.item?.id;
         return fetchItem(savedId, saved?._type || editor.kind).then(p => {
-            displaySelected(p, p?.['_type']);
+            if (isNew) {
+                navigate(p); // создана новая сущность — открываем и записываем в историю
+            } else {
+                applyItem(p); // правка текущей — история не меняется
+            }
             return p;
         });
-    }, [editor, displaySelected]);
+    }, [editor, navigate, applyItem]);
 
     const selectItem = useCallback((item) => {
         displaySelected(undefined, undefined)
         setOpen(false);
         fetchItem(item.id, item.type)
-            .then(p => displaySelected(p, p['_type']))
-    }, [displaySelected])
+            .then(p => navigate(p))
+            .catch(() => {})
+    }, [displaySelected, navigate])
 
     function itemPreProcess(item) {
         //console.log(item)
@@ -265,7 +364,8 @@ const GoogleSearchBar = () => {
 
                     <div><SelectedItemView initialItem={selectedItem} setHeader={setHeader}
                                          onEdit={canWrite ? (item) => openEditor((item?._type || '').toLowerCase(), item) : undefined}
-                                         onDelete={canWrite ? (item) => openDelete((item?._type || '').toLowerCase(), item) : undefined}/></div>
+                                         onDelete={canWrite ? (item) => openDelete((item?._type || '').toLowerCase(), item) : undefined}
+                                         onNavigate={navigate}/></div>
 
                 </div>
             </Box>

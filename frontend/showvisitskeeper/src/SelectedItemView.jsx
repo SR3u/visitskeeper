@@ -15,7 +15,7 @@ import CompostitionTypeView from "./CompositionTypeView";
 import ProductionView from "./ProductionView";
 
 
-const SelectedItemView = ({initialItem, setHeader, onEdit, onDelete}) => {
+const SelectedItemView = ({initialItem, setHeader, onEdit, onDelete, onNavigate}) => {
     const [item, setItem] = useState({});
 
     const [compositionPaginationModel, setCompositionPaginationModel] = React.useState({
@@ -46,8 +46,13 @@ const SelectedItemView = ({initialItem, setHeader, onEdit, onDelete}) => {
     const selectItem = useCallback((id, type) => {
         //console.log(id, type);
         fetchItem(id, type)
-            .then(p => displaySelected(p, p['_type']))
-    }, [displaySelected]);
+            .then(p => {
+                if (!p || !p['_type']) return; // отсутствующая сущность — не переходим
+                displaySelected(p, p['_type']);
+                onNavigate?.(p); // уведомить владельца истории
+            })
+            .catch(() => {}) // ошибка запроса — не переходим
+    }, [displaySelected, onNavigate]);
 
     const selectItemC = useCallback((id, type) => selectItem(id, type), [selectItem]);
 

@@ -16,6 +16,27 @@ export function fetchItem(itemId, itemType) {
     return apiFetch(fetchUrl, {method: 'GET'}).then(res => res.json())
 }
 
+/**
+ * Безопасный запрос сущности для истории навигации.
+ * Возвращает сущность или null, если её нет на бэкенде / запрос не удался /
+ * ответ не похож на сущность (нет `_type`).
+ * entry = {id, type}; запрос: GET /item/{type}?id=<uuid>
+ */
+export function fetchEntityOrNull(entry) {
+    if (!entry || entry.id === undefined || entry.id === null || !entry.type) {
+        return Promise.resolve(null)
+    }
+    var type = String(entry.type).toLowerCase()
+    var fetchUrl = ITEM_URL + type + '?' + new URLSearchParams({'id': entry.id})
+    return apiFetch(fetchUrl, {method: 'GET'})
+        .then(res => {
+            if (!res || res.ok === false) return null
+            return res.json()
+        })
+        .then(p => (p && p._type) ? p : null)
+        .catch(() => null)
+}
+
 const debounce = (func, delay) => {
     let timeoutId
     return (...args) => {

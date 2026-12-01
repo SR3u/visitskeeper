@@ -1,5 +1,6 @@
 import.file.xls: theaters.xls
 app.db.drop.all.on.restart: false
+app.db.import.on.startup: auto
 app.cors.origins: "*"
 
 # Начальный администратор (создаётся первым при пустой таблице пользователей)
