@@ -18,7 +18,7 @@ import ItemTypeMenu from "./ItemTypeMenu";
 import ItemEditorDialog from "./ItemEditorDialog";
 import ItemDeleteDialog from "./ItemDeleteDialog";
 import {deleteItem, fetchEntityOrNull, fetchItem, fetchSearch, saveItem} from "./util";
-import {emptyHistory, entryFromItem, normalizeEntry, openEntry, removeMatching} from "./entityHistory";
+import {emptyHistory, entryFromItem, normalizeEntry, openEntry, removeAt, removeMatching} from "./entityHistory";
 import {useAuth} from "./AuthContext";
 import UserMenu from "./UserMenu";
 
@@ -161,7 +161,7 @@ const GoogleSearchBar = () => {
         const entry = h.entries[targetIndex]
         const item = await fetchEntityOrNull(entry)
         if (!item) {
-            const afterRemoval = removeMatching(h, entry)
+            const afterRemoval = removeAt(h, targetIndex)
             historyRef.current = afterRemoval
             if (afterRemoval.entries.length === 0) { applyItem(null); return } // пустая история — как сейчас пусто
             await goTo(targetIndex - 1) // переключиться на предыдущую
