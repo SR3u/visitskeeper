@@ -230,7 +230,7 @@ const VisitView = ({item, selectItemC, selectableItem, setHeader, onEdit, onDele
                                             transition: 'background-color 0.2s',
                                         }}
                                     >
-                                        {selectableItem(person.id, 'person', person.displayName)}
+                                        {selectableItem(person.id, 'person', person.displayName, person.avatarUrl, true)}
                                     </Paper>
                                 ))}
                             </Stack>
