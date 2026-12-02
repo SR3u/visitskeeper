@@ -15,6 +15,15 @@ const searchProductions = (term, page, pageSize) => fetchProductions({page, page
 
 const ATTENDEE_DEFAULT_TYPES = ['FAMILY', 'OTHER'];
 
+// Многострочное поле «Заметка»: минимум 5 строк, расширяется, без ручного изменения размера.
+// Не переопределяем `overflow` с `!important`, чтобы не сломать пересчёт высоты MUI `TextareaAutosize`.
+const MULTILINE_SCROLL_SX = {
+    '& textarea': {
+        overflowX: 'hidden',
+        resize: 'none',
+    },
+};
+
 const todayIso = () => {
     const now = new Date();
     const pad = (value) => String(value).padStart(2, '0');
@@ -356,6 +365,11 @@ const ItemEditorDialog = ({open, kind, item, currentUser, onClose, onSave}) => {
                                     value={form.notes}
                                     onChange={(e) => setField('notes', e.target.value)}
                                     fullWidth
+                                    multiline
+                                    minRows={5}
+                                    maxRows={Infinity}
+                                    inputProps={{multiline: 'true'}}
+                                    sx={MULTILINE_SCROLL_SX}
                                 />
                                 <TextField
                                     label="Ссылка на аватар"
@@ -428,6 +442,11 @@ const ItemEditorDialog = ({open, kind, item, currentUser, onClose, onSave}) => {
                                     value={form.notes}
                                     onChange={(e) => setField('notes', e.target.value)}
                                     fullWidth
+                                    multiline
+                                    minRows={5}
+                                    maxRows={Infinity}
+                                    inputProps={{multiline: 'true'}}
+                                    sx={MULTILINE_SCROLL_SX}
                                 />
                             </>
                         )}

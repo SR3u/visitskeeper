@@ -11,6 +11,7 @@ import {
     TextField,
     Tooltip,
     debounce,
+    InputAdornment,
 } from '@mui/material';
 import {CheckIcon, SearchIcon, Trash2Icon, XIcon} from 'lucide-react';
 import GridView from './GridView';
@@ -48,6 +49,10 @@ const ItemSelect = ({label, kind, selectedItems, onChange, fetchItems, multiple}
 
     const showToast = useCallback((action) => {
         setToast({key: Date.now(), action});
+    }, []);
+
+    const clearSearch = useCallback(() => {
+        setInputValue('');
     }, []);
 
     const handleOpen = useCallback(() => {
@@ -190,6 +195,21 @@ const ItemSelect = ({label, kind, selectedItems, onChange, fetchItems, multiple}
                         label={`Поиск ${label}`}
                         placeholder={`Поиск ${label}`}
                         sx={{mb: 1}}
+                        InputProps={{
+                            endAdornment: inputValue ? (
+                                <InputAdornment position="end">
+                                    <IconButton
+                                        size="small"
+                                        type="button"
+                                        aria-label="Очистить поиск"
+                                        onClick={clearSearch}
+                                        onMouseDown={(e) => e.preventDefault()}
+                                    >
+                                        <XIcon size={18}/>
+                                    </IconButton>
+                                </InputAdornment>
+                            ) : null,
+                        }}
                     />
                     <Box sx={{flexGrow: 1, overflow: 'auto'}}>
                         <GridView

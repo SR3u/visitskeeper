@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useReducer, useRef, useState} from 'react'
-import {ChevronLeftIcon, ChevronsLeftIcon, SearchIcon, SunIcon, MoonIcon} from 'lucide-react'
+import {ChevronLeftIcon, ChevronsLeftIcon, SearchIcon, SunIcon, MoonIcon, XIcon} from 'lucide-react'
 import {
     AppBar,
     IconButton,
@@ -8,7 +8,7 @@ import {
     Toolbar,
     Typography,
     Drawer,
-    Grid, debounce, Tooltip
+    Grid, debounce, Tooltip, InputAdornment
 } from "@mui/material";
 import GridView from "./GridView";
 import SelectedItemView from "./SelectedItemView";
@@ -120,6 +120,10 @@ const GoogleSearchBar = () => {
 
     const handleInputChange = (e) => {
         setSearchTerm(e.target.value)
+    }
+
+    const clearSearchTerm = () => {
+        setSearchTerm('')
     }
 
     const displaySelected = useCallback((item, type) => {
@@ -319,7 +323,7 @@ const GoogleSearchBar = () => {
                         <Grid container spacing={2}>
                             <TextField
                                 type="text"
-                                value={searchTerm}
+                                value={searchTerm ?? ''}
                                 onChange={handleInputChange}
                                 sx={{
                                     width: '100%',
@@ -329,6 +333,21 @@ const GoogleSearchBar = () => {
                                     },
                                 }}
                                 placeholder="Поиск"
+                                InputProps={{
+                                    endAdornment: searchTerm ? (
+                                        <InputAdornment position="end">
+                                            <IconButton
+                                                size="small"
+                                                type="button"
+                                                aria-label="Очистить поиск"
+                                                onClick={clearSearchTerm}
+                                                onMouseDown={(e) => e.preventDefault()}
+                                            >
+                                                <XIcon size={18}/>
+                                            </IconButton>
+                                        </InputAdornment>
+                                    ) : null,
+                                }}
                             />
 
                             <IconButton size="large" type="submit"
