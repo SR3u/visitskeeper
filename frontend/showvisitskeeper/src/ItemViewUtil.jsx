@@ -14,6 +14,7 @@ import {useTheme} from "@mui/material/styles";
 import GridView from "./GridView";
 import React from "react";
 import {styled} from '@mui/material/styles';
+import FullscreenImage from "./FullscreenImage";
 
 let subfieldDisplayName = (f) => f?.displayName;
 
@@ -206,12 +207,14 @@ export function CompositionView(composition, selectableItem) {
                 </CardContent>
             </Box>
             {composition?.avatarUrl ? (
-                <CardMedia
-                    component="img"
-                    sx={{width: avatarWidth}}
-                    image={avatarUrlFix(composition?.avatarUrl)}
-                    alt=""
-                />
+                <FullscreenImage src={composition?.avatarUrl} alt="">
+                    <CardMedia
+                        component="img"
+                        sx={{width: avatarWidth}}
+                        image={avatarUrlFix(composition?.avatarUrl)}
+                        alt=""
+                    />
+                </FullscreenImage>
             ) : (<div/>)
             }
         </Card>
@@ -244,12 +247,14 @@ export function productionView(selectableItem, production) {
     let avatarHeight = avatarSize
     return (<Card sx={{display: 'flex'}}>
         {production?.avatarUrl ? (
-            <CardMedia
-                component="img"
-                height={avatarHeight}
-                image={avatarUrlFix(production?.avatarUrl)}
-                alt=""
-            />
+            <FullscreenImage src={production?.avatarUrl} alt="">
+                <CardMedia
+                    component="img"
+                    height={avatarHeight}
+                    image={avatarUrlFix(production?.avatarUrl)}
+                    alt=""
+                />
+            </FullscreenImage>
         ) : (<div/>)
         }
         <Box sx={{display: 'flex', flexDirection: 'column'}}>

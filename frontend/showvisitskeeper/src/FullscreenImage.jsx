@@ -1,6 +1,7 @@
-import React, {useState} from "react";
+import React, {useRef, useState} from "react";
 import {Box, Dialog, IconButton} from "@mui/material";
 import {XIcon} from "lucide-react";
+import {TransformComponent, TransformWrapper} from "react-zoom-pan-pinch";
 
 function mergeSx(base, extra) {
     const list = Array.isArray(base) ? base.flat(Infinity) : [base];
@@ -10,15 +11,42 @@ function mergeSx(base, extra) {
 /**
  * Оборачивает аватар/картинку: по клику (или Enter/Space) открывает её в окне на весь экран.
  * `src` — реальный URL изображения; если он пуст, дочерний элемент рендерится без изменений и не кликабелен.
+ *
+ * В окне на весь экран:
+ *  - зум колёсиком мыши (десктоп) и жестом pinch двумя пальцами (телефон);
+ *  - панорамирование перетаскиванием: мышью (десктоп) / пальцем (телефон);
+ *  - кнопка закрытия всегда видна; закрытие кнопкой, клавишей Esc;
+ *  - клик/тап вне изображения работает как кнопка закрытия.
  */
 export default function FullscreenImage({src, alt, children}) {
     const [open, setOpen] = useState(false);
+    const draggingRef = useRef(false);
 
     if (!src) {
         return children;
     }
 
     const close = () => setOpen(false);
+
+    const endDrag = () => {
+        // не закрывать по клику, если это было перетаскивание
+        setTimeout(() => {
+            draggingRef.current = false;
+        }, 0);
+    };
+
+    const onBackgroundClick = (event) => {
+        if (draggingRef.current) {
+            draggingRef.current = false;
+            return;
+        }
+        // клик вне изображения (и вне кнопки закрытия) работает как закрытие
+        const target = event.target;
+        const onImage = target instanceof Element && target.closest("img");
+        if (!onImage) {
+            close();
+        }
+    };
 
     const child = React.Children.only(children);
     const originalOnClick = child.props?.onClick;
@@ -64,43 +92,75 @@ export default function FullscreenImage({src, alt, children}) {
                     },
                 }}
             >
+                {/* кликабельная область; клик вне изображения закрывает окно */}
                 <Box
+                    sx={{position: "absolute", inset: 0, overflow: "hidden"}}
+                    onClick={onBackgroundClick}
+                >
+                    <TransformWrapper
+                        initialScale={1}
+                        minScale={1}
+                        maxScale={8}
+                        centerOnInit
+                        wheel={{step: 0.2}}
+                        pinch={{step: 5}}
+                        panning={{velocityDisabled: true}}
+                        doubleClick={{disabled: true}}
+                        onPanningStart={() => {
+                            draggingRef.current = true;
+                        }}
+                        onPanningStop={endDrag}
+                        onPinchingStart={() => {
+                            draggingRef.current = true;
+                        }}
+                        onPinchingStop={endDrag}
+                    >
+                        <TransformComponent
+                            wrapperStyle={{width: "100%", height: "100%"}}
+                            contentStyle={{
+                                width: "100%",
+                                height: "100%",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                            }}
+                        >
+                            <Box
+                                component="img"
+                                src={src}
+                                alt={alt || ""}
+                                draggable={false}
+                                sx={{
+                                    maxWidth: "calc(100vw - 32px)",
+                                    maxHeight: "calc(100vh - 32px)",
+                                    objectFit: "contain",
+                                    display: "block",
+                                    userSelect: "none",
+                                }}
+                            />
+                        </TransformComponent>
+                    </TransformWrapper>
+                </Box>
+
+                {/* кнопка закрытия всегда видна, вне трансформируемой области */}
+                <IconButton
+                    aria-label="Закрыть"
+                    onClick={(event) => {
+                        event.stopPropagation();
+                        close();
+                    }}
                     sx={{
-                        position: "relative",
-                        width: "100vw",
-                        height: "100vh",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        p: {xs: 2, sm: 4},
+                        position: "absolute",
+                        top: 8,
+                        right: 8,
+                        zIndex: 10,
+                        color: "common.white",
+                        bgcolor: "rgba(0, 0, 0, 0.5)",
+                        "&:hover": {bgcolor: "rgba(0, 0, 0, 0.7)"},
                     }}
                 >
-                    <Box
-                        component="img"
-                        src={src}
-                        alt={alt || ""}
-                        sx={{
-                            maxWidth: "100%",
-                            maxHeight: "100%",
-                            objectFit: "contain",
-                            display: "block",
-                        }}
-                    />
-                    <IconButton
-                        aria-label="Закрыть"
-                        onClick={close}
-                        sx={{
-                            position: "absolute",
-                            top: 8,
-                            right: 8,
-                            color: "common.white",
-                            bgcolor: "rgba(0, 0, 0, 0.5)",
-                            "&:hover": {bgcolor: "rgba(0, 0, 0, 0.7)"},
-                        }}
-                    >
-                        <XIcon/>
-                    </IconButton>
-                </Box>
+                    <XIcon/>
+                </IconButton>
             </Dialog>
         </>
     );
