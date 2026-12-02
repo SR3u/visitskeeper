@@ -66,10 +66,9 @@ const VenueView = ({item, selectItemC, setHeader, onEdit, onDelete}) => {
                                     sx={{
                                         width: {xs: 100, sm: 120, md: 140},
                                         height: {xs: 100, sm: 120, md: 140},
-                                        borderRadius: 2,
                                         boxShadow: 3,
                                         border: '3px solid',
-                                        borderColor: 'divider',
+                                        borderColor: (theme) => theme.palette.mode === 'dark' ? 'grey.700' : 'common.white',
                                         flexShrink: 0,
                                     }}
                                 />

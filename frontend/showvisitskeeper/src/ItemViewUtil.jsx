@@ -185,7 +185,7 @@ export function CompositionView(composition, selectableItem, showAvatar = true) 
                         component="div"
                         sx={{color: 'text.secondary'}}
                     >
-                        {selectableItem(composition?.typeId, 'composition_type', composition?.type?.displayName, composition?.type?.avatarUrl)}
+                        {selectableItem(composition?.typeId, 'composition_type', composition?.type?.displayName)}
                     </Typography>
                     <Typography>
                         {composition?.composerIds?.length <= 1 ?
@@ -256,15 +256,22 @@ export function productionView(selectableItem, production) {
                 {productionDirectorsView(production, selectableItem)}
             </CardContent>
         </Box>
-        {/* Общий аватар постановки/произведения справа, где раньше был аватар произведения; тот же размер/настройки */}
+        {/* Общий аватар постановки/произведения справа, где раньше был аватар произведения; тот же размер/настройки.
+            Стиль аватара как в ProductionView: скруглённые углы (variant="rounded"), тень, рамка 3px. */}
         {avatarUrl ? (
             <FullscreenImage src={avatarUrl} alt="">
-                <CardMedia
-                    component="img"
-                    height={avatarHeight}
-                    sx={{width: avatarWidth, height: avatarHeight, flexShrink: 0}}
-                    image={avatarUrlFix(avatarUrl)}
+                <Avatar
+                    src={avatarUrlFix(avatarUrl)}
                     alt=""
+                    variant="rounded"
+                    sx={{
+                        width: avatarWidth,
+                        height: avatarHeight,
+                        flexShrink: 0,
+                        boxShadow: 3,
+                        border: '3px solid',
+                        borderColor: (theme) => theme.palette.mode === 'dark' ? 'grey.700' : 'common.white',
+                    }}
                 />
             </FullscreenImage>
         ) : (<div/>)

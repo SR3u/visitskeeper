@@ -2,7 +2,6 @@ import {
     Accordion,
     AccordionDetails,
     AccordionSummary,
-    Avatar,
     Box,
     Chip,
     Divider,
@@ -15,10 +14,9 @@ import {
     useMediaQuery,
     useTheme,
 } from "@mui/material";
-import {avatarUrlFix, itemName, productionsView} from "./ItemViewUtil";
+import {productionsView} from "./ItemViewUtil";
 import React, {useEffect} from "react";
 import {PencilIcon, Trash2Icon} from 'lucide-react';
-import FullscreenImage from "./FullscreenImage";
 
 
 const VisitView = ({item, selectItemC, selectableItem, setHeader, onEdit, onDelete}) => {
@@ -30,8 +28,6 @@ const VisitView = ({item, selectItemC, selectableItem, setHeader, onEdit, onDele
         setHeader(item?.date + ' ' + item?.venue?.shortName?.toUpperCase());
     }, [item, setHeader]);
 
-    let avatarUrl = item?.composition?.avatarUrl;
-
     return (
         <Paper
             elevation={0}
@@ -42,7 +38,7 @@ const VisitView = ({item, selectItemC, selectableItem, setHeader, onEdit, onDele
             }}
         >
             <Grid container spacing={{xs: 2, sm: 3}}>
-                {/* Header section with avatar and main info */}
+                {/* Header section with main info; avatar lives inside each productionView */}
                 <Grid item xs={12}>
                     <Paper
                         elevation={2}
@@ -55,24 +51,6 @@ const VisitView = ({item, selectItemC, selectableItem, setHeader, onEdit, onDele
                             alignItems: {xs: 'center', sm: 'flex-start'},
                         }}
                     >
-                        {avatarUrl && (
-                            <FullscreenImage src={avatarUrl} alt={itemName(item)}>
-                                <Avatar
-                                    src={avatarUrlFix(avatarUrl)}
-                                    alt={itemName(item)}
-                                    variant="rounded"
-                                        sx={{
-                                        width: {xs: 100, sm: 120, md: 140},
-                                        height: {xs: 100, sm: 120, md: 140},
-                                        borderRadius: 2,
-                                        boxShadow: 3,
-                                        border: '3px solid',
-                                        borderColor: 'divider',
-                                        flexShrink: 0,
-                                    }}
-                                />
-                            </FullscreenImage>
-                        )}
                         <Box sx={{
                             flex: 1,
                             width: {xs: '100%', sm: 'auto'},
@@ -86,7 +64,7 @@ const VisitView = ({item, selectItemC, selectableItem, setHeader, onEdit, onDele
                                 {item?.date}
                             </Typography>
                             <Box sx={{mb: 1}}>
-                                {selectableItem(item?.venueId, 'venue', item?.venue?.displayName, item?.composition?.type?.avatarUrl)}
+                                {selectableItem(item?.venueId, 'venue', item?.venue?.displayName)}
                             </Box>
                             {productionsView(item, selectableItem)}
                         </Box>
