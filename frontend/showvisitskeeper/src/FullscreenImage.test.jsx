@@ -153,7 +153,7 @@ describe('production inside a visit opens fullscreen', () => {
         vi.restoreAllMocks();
     });
 
-    test('production avatar and composition avatar inside a visit open fullscreen', async () => {
+    test('production avatar inside a visit opens fullscreen and replaces composition avatar', async () => {
         const item = {
             id: 'v1', _type: 'visit', date: '2026-12-01',
             venue: {shortName: 'Зал', displayName: 'Зал'}, venueId: 'ven1',
@@ -167,15 +167,33 @@ describe('production inside a visit opens fullscreen', () => {
 
         render(<VisitView item={item} selectableItem={() => <span/>} setHeader={() => {}}/>);
 
-        // аватар постановки (production.avatarUrl)
+        // аватар постановки (production.avatarUrl) показывается вместо аватара произведения
         const prodImg = document.querySelector('img[src="https://example.com/prod.png"]');
         expect(prodImg).toBeInTheDocument();
+        // аватар произведения (composition.avatarUrl) не дублируется, когда есть аватар постановки
+        expect(document.querySelector('img[src="https://example.com/comp.png"]')).not.toBeInTheDocument();
+
         fireEvent.click(prodImg);
         expect(screen.getByRole('dialog').querySelector('img')).toHaveAttribute('src', 'https://example.com/prod.png');
         fireEvent.click(screen.getByRole('button', {name: 'Закрыть'}));
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    });
 
-        // аватар произведения (composition.avatarUrl)
+    test('composition avatar inside a visit opens fullscreen when production has no avatar', () => {
+        const item = {
+            id: 'v1', _type: 'visit', date: '2026-12-01',
+            venue: {shortName: 'Зал', displayName: 'Зал'}, venueId: 'ven1',
+            productionIds: ['pr1'], artists: [], attendees: [],
+            productions: [{
+                id: 'pr1', displayName: 'Постановка', avatarUrl: undefined,
+                composition: {id: 'c1', displayName: 'Произведение', avatarUrl: 'https://example.com/comp.png', composers: []},
+                directors: [],
+            }],
+        };
+
+        render(<VisitView item={item} selectableItem={() => <span/>} setHeader={() => {}}/>);
+
+        // аватар произведения (composition.avatarUrl), когда у постановки нет аватара
         const compImg = document.querySelector('img[src="https://example.com/comp.png"]');
         expect(compImg).toBeInTheDocument();
         fireEvent.click(compImg);

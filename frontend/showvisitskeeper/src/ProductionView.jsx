@@ -43,6 +43,12 @@ const ProductionView = ({item, selectItemC, selectableItem, setHeader, onEdit, o
         selectItemC(item?.composition?.type?.id, 'composition_type')
     }, [selectItemC])
 
+    let compositionTitleClicked = useCallback (() => {
+        if (item?.composition?.id) {
+            selectItemC?.(item?.composition?.id, 'composition')
+        }
+    }, [selectItemC, item?.composition?.id])
+
     return (
         <Box sx={{px: {xs: 1, sm: 2, md: 3}, py: {xs: 1, sm: 2}}}>
             {/* Header Card */}
@@ -94,9 +100,34 @@ const ProductionView = ({item, selectItemC, selectableItem, setHeader, onEdit, o
                                     fontWeight: 700,
                                     mb: 0.5,
                                     lineHeight: 1.3,
+                                    textAlign: 'inherit',
                                 }}
                             >
-                                {item?.composition?.displayName}
+                                {/* Название произведения кликабельно: переход к произведению */}
+                                <Box
+                                    component="button"
+                                    type="button"
+                                    onClick={compositionTitleClicked}
+                                    sx={{
+                                        background: 'none',
+                                        border: 'none',
+                                        padding: 0,
+                                        margin: 0,
+                                        font: 'inherit',
+                                        color: 'inherit',
+                                        cursor: 'pointer',
+                                        textAlign: 'inherit',
+                                        '&:hover': {textDecoration: 'underline'},
+                                        '&:focus-visible': {
+                                            outline: '2px solid',
+                                            outlineColor: 'primary.main',
+                                            outlineOffset: 2,
+                                            borderRadius: 1,
+                                        },
+                                    }}
+                                >
+                                    {item?.composition?.displayName}
+                                </Box>
                             </Typography>
 
                             {/* Composition Type */}

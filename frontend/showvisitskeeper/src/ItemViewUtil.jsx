@@ -168,7 +168,7 @@ export function itemName(item) {
 }
 
 
-export function CompositionView(composition, selectableItem) {
+export function CompositionView(composition, selectableItem, showAvatar = true) {
     const theme = useTheme();
     let avatarSize = 128
     let avatarWidth = avatarSize
@@ -206,7 +206,7 @@ export function CompositionView(composition, selectableItem) {
                     </Typography>
                 </CardContent>
             </Box>
-            {composition?.avatarUrl ? (
+            {showAvatar && composition?.avatarUrl ? (
                 <FullscreenImage src={composition?.avatarUrl} alt="">
                     <CardMedia
                         component="img"
@@ -245,13 +245,17 @@ export function productionView(selectableItem, production) {
     let avatarSize = 128
     let avatarWidth = avatarSize
     let avatarHeight = avatarSize
+    let composition = production?.composition
+    // Аватар постановки имеет приоритет над аватаром произведения; если нет ни того, ни другого — аватар не показывать.
+    let avatarUrl = production?.avatarUrl ? production?.avatarUrl : composition?.avatarUrl;
     return (<Card sx={{display: 'flex'}}>
-        {production?.avatarUrl ? (
-            <FullscreenImage src={production?.avatarUrl} alt="">
+        {avatarUrl ? (
+            <FullscreenImage src={avatarUrl} alt="">
                 <CardMedia
                     component="img"
                     height={avatarHeight}
-                    image={avatarUrlFix(production?.avatarUrl)}
+                    sx={{width: avatarWidth, flexShrink: 0}}
+                    image={avatarUrlFix(avatarUrl)}
                     alt=""
                 />
             </FullscreenImage>
@@ -260,7 +264,7 @@ export function productionView(selectableItem, production) {
         <Box sx={{display: 'flex', flexDirection: 'column'}}>
             <CardContent sx={{flex: '1 0 auto'}}>
                 {selectableItem(production?.id, 'production', 'Постановка')}
-                {CompositionView(production?.composition, selectableItem)}
+                {CompositionView(composition, selectableItem, false)}
                 {productionDirectorsView(production, selectableItem)}
             </CardContent>
         </Box>
