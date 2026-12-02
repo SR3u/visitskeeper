@@ -1,6 +1,7 @@
 openapi: 3.0.3
 security:
   - bearerAuth: []
+  - basicAuth: []
 info:
   title: Show Visits Keeper API
   description: |
@@ -10,12 +11,25 @@ info:
     постановках, произведениях, площадках, типах произведений и людях,
     а также для полнотекстового поиска по всем сущностям.
 
-    Все эндпоинты доступны только для чтения (HTTP GET), а также для создания и обновления (HTTP POST, PUT).
+    API поддерживает чтение (HTTP GET), а также изменение данных на `/item/{kind}`:
+    создание (HTTP POST, `201`), обновление (HTTP PUT, `200`) и удаление (HTTP DELETE, `204`).
+    Идентификаторы — UUID; JSON — camelCase; дискриминатор типа — `_type`.
+
+    Все эндпоинты `/item/**`, `/search/**` и защищённые `/auth/**` требуют аутентификации
+    (Bearer-токен из `POST /auth/login`; также принимается HTTP Basic); исключения —
+    `POST /auth/login` и CORS-`OPTIONS`. Запись на `/item/{kind}` (POST/PUT/DELETE)
+    требует роль `WRITE` или `ADMIN`; управление пользователями `/auth/users` — роль `ADMIN`.
+
+    При обновлении (PUT) `/item/{kind}` переданные поля заменяют соответствующие изменяемые поля;
+    отсутствующие/`null` поля очищаются (для списков — пустой массив `[]`),
+    пустая строка и строка из пробелов сохраняется как `null`. `id` не меняется.
   version: 0.0.1
 servers:
   - url: http://localhost:8080
     description: Локальный сервер разработки
 tags:
+  - name: Auth
+    description: Аутентификация и управление пользователями
   - name: Item
     description: Получение информации об отдельных сущностях и их поиск
   - name: Search
@@ -626,9 +640,10 @@ paths:
       tags: [Item]
       summary: Поиск постановок
       description: |
-        Возвращает постановки, отфильтрованные по переданным условиям.
-        Если ни один фильтр не задан, возвращаются все постановки.
-        Результат отсортирован по отображаемому названию.
+        Возвращает постановки, соответствующие хотя бы одному из переданных условий (объединение фильтров).
+        Если не передан ни один фильтр по связанным идентификаторам (допустим `s`), возвращаются все постановки
+        (затем применяется `s`, сортировка и пагинация). Результат отсортирован по отображаемому названию.
+        Пагинация как для остальных `/item/*/search`: без `page`/`pageSize` — все результаты одной страницей.
       operationId: searchProductions
       parameters:
         - $ref: '#/components/parameters/IdFilter'
@@ -664,9 +679,11 @@ paths:
       tags: [Item]
       summary: Поиск посещений
       description: |
-        Возвращает посещения, отфильтрованные по переданным условиям.
-        Если ни один фильтр не задан, возвращаются все посещения.
+        Возвращает посещения, соответствующие хотя бы одному из переданных условий (объединение фильтров).
+        Если не передан ни один фильтр по связанным идентификаторам, возвращается пустой результат
+        (`content: []`, `pages.pages=1`, `pages.items=0`); в отличие от `/item/production/search` и `/item/composition/search`.
         Результат отсортирован по дате посещения.
+        Пагинация как для остальных `/item/*/search`: без `page`/`pageSize` — все результаты одной страницей.
       operationId: searchVisits
       parameters:
         - $ref: '#/components/parameters/IdFilter'
@@ -696,9 +713,10 @@ paths:
       tags: [Item]
       summary: Поиск произведений
       description: |
-        Возвращает произведения, отфильтрованные по переданным условиям.
-        Если ни один фильтр не задан, возвращаются все произведения.
+        Возвращает произведения, соответствующие хотя бы одному из переданных условий (объединение фильтров).
+        Если не передан ни один фильтр по связанным идентификаторам, возвращаются все произведения.
         Результат отсортирован по названию произведения.
+        Пагинация как для остальных `/item/*/search`: без `page`/`pageSize` — все результаты одной страницей.
       operationId: searchCompositions
       parameters:
         - $ref: '#/components/parameters/IdFilter'
@@ -731,11 +749,15 @@ paths:
         Ищет совпадения по людям, площадкам, типам произведений, произведениям
         и посещениям. Поддерживаются два режима пагинации:
 
-        * `page` + `pageSize` — постраничный режим;
-        * `skip` + `limit` — потоковый режим.
+        * `page` + `pageSize` — постраничный режим (включается передачей `page`;
+          `pageSize` не обязателен, по умолчанию `25`, `0` → `25`, `page` по умолчанию `0`;
+          `pages.page` в ответе равен `0`); ответ содержит объект `pages`;
+        * `skip` + `limit` — потоковый режим (включается передачей обоих `skip` и `limit`);
+          `pages` равен `null`.
 
+        Постраничный режим имеет приоритет над потоковым. `pageSize` без `page` не включает постраничный режим.
         Если не передан ни один из режимов, применяются значения по умолчанию
-        `skip=0`, `limit=100`.
+        `skip=0`, `limit=100`, `pages` равен `null`.
       operationId: search
       parameters:
         - name: s
@@ -791,6 +813,10 @@ components:
       type: http
       scheme: bearer
       description: Bearer-токен, выданный POST /auth/login
+    basicAuth:
+      type: http
+      scheme: basic
+      description: HTTP Basic base64(username:password); альтернатива Bearer-токену
 
   parameters:
     Id:
@@ -905,23 +931,28 @@ components:
       name: page
       in: query
       required: false
-      description: Номер страницы (начиная с 0)
+      description: |
+        Номер страницы (начиная с 0).
+        `/item/*`: включает постраничный режим (требует `pageSize` ≥ 1); если `page` и `pageSize`
+        не переданы, возвращаются все результаты одной страницей (`pages.pages=1`, `pages.page=0`).
+        `/search/json`: передача `page` включает постраничный режим; по умолчанию `0`.
       schema:
         type: integer
         format: int64
         minimum: 0
-        default: 0
 
     PageSize:
       name: pageSize
       in: query
       required: false
-      description: Размер страницы
+      description: |
+        Размер страницы.
+        `/item/*`: постраничный режим требует `page` ≥ 0 и `pageSize` ≥ 1 одновременно; передача только одного из них приводит к ошибке; без `page` и `pageSize` — все результаты.
+        `/search/json`: в постраничном режиме по умолчанию `25`; `0` → `25`.
       schema:
         type: integer
         format: int64
         minimum: 1
-        default: 25
 
   responses:
     BadRequest:
@@ -936,7 +967,7 @@ components:
   schemas:
     PagesInfo:
       type: object
-      description: Метаданные страницы
+      description: Метаданные страницы; поля `pages`, `items`, `page` всегда присутствуют
       properties:
         pages:
           type: integer
@@ -948,8 +979,9 @@ components:
         page:
           type: integer
           format: int64
-          description: Номер текущей страницы
-      required: [pages, items]
+          description: Номер текущей страницы; `0`, если не задана. `/item/*` — запрошенная страница; `/search/json` в постраничном режиме — `0`. Если `/item/*` выдаётся одной страницей (без пагинации), `pages=1`, `page=0`.
+          default: 0
+      required: [pages, items, page]
 
     PersonWrite:
       type: object
@@ -1435,7 +1467,9 @@ components:
           type: string
           writeOnly: true
         role:
-          $ref: '#/components/schemas/Role'
+          allOf:
+            - $ref: '#/components/schemas/Role'
+          description: Роль; при создании по умолчанию `READ`; при `PUT /auth/me` игнорируется; при `PUT /auth/users` меняется только если передана
         personId:
           type: string
           format: uuid
