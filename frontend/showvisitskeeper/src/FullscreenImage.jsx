@@ -103,7 +103,7 @@ export default function FullscreenImage({src, alt, children}) {
                         maxScale={8}
                         centerOnInit
                         wheel={{step: 0.15}}
-                        pinch={{step: 1.5}}
+                        pinch={{step: 1.5, allowPanning: false}}
                         panning={{velocityDisabled: true}}
                         doubleClick={{disabled: true}}
                         smooth={false}
