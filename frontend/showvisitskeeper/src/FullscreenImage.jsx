@@ -102,18 +102,20 @@ export default function FullscreenImage({src, alt, children}) {
                         minScale={1}
                         maxScale={8}
                         centerOnInit
-                        wheel={{step: 0.2}}
-                        pinch={{step: 5}}
+                        wheel={{step: 0.1}}
+                        pinch={{step: 1}}
                         panning={{velocityDisabled: true}}
                         doubleClick={{disabled: true}}
+                        smooth
+                        zoomAnimation={{animationTime: 200}}
                         onPanningStart={() => {
                             draggingRef.current = true;
                         }}
                         onPanningStop={endDrag}
-                        onPinchingStart={() => {
+                        onPinchStart={() => {
                             draggingRef.current = true;
                         }}
-                        onPinchingStop={endDrag}
+                        onPinchStop={endDrag}
                     >
                         <TransformComponent
                             wrapperStyle={{width: "100%", height: "100%"}}
