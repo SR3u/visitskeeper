@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import {Box, Button, Dialog, IconButton, Stack, TextField, Typography} from '@mui/material';
+import {Box, Button, Dialog, IconButton, MenuItem, Stack, TextField, Typography} from '@mui/material';
 import {XIcon} from 'lucide-react';
 import ItemSelect from './ItemSelect';
 import {fetchCompositions, fetchItem, fetchProductions, fetchSearch} from './util';
@@ -221,12 +221,12 @@ const ItemEditorDialog = ({open, kind, item, currentUser, onClose, onSave}) => {
                                     onChange={(e) => setField('type', e.target.value)}
                                     fullWidth
                                 >
-                                    <option value="COMPOSER">Композитор</option>
-                                    <option value="CONDUCTOR">Дирижёр</option>
-                                    <option value="ACTOR">Артист</option>
-                                    <option value="DIRECTOR">Режиссёр</option>
-                                    <option value="FAMILY">Семья</option>
-                                    <option value="OTHER">Компания</option>
+                                    <MenuItem value="COMPOSER">Композитор</MenuItem>
+                                    <MenuItem value="CONDUCTOR">Дирижёр</MenuItem>
+                                    <MenuItem value="ACTOR">Артист</MenuItem>
+                                    <MenuItem value="DIRECTOR">Режиссёр</MenuItem>
+                                    <MenuItem value="FAMILY">Семья</MenuItem>
+                                    <MenuItem value="OTHER">Компания</MenuItem>
                                 </TextField>
                                 <TextField
                                     label="Короткое имя"

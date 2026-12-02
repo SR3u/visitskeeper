@@ -9,6 +9,7 @@ import {itemName} from './ItemViewUtil';
 const kindToEntityType = (kind) => (kind ? String(kind).toUpperCase() : undefined);
 
 const ItemSelect = ({label, kind, selectedItems, onChange, fetchItems, multiple}) => {
+    const selected = Array.isArray(selectedItems) ? selectedItems : [];
     const [open, setOpen] = useState(false);
     const [inputValue, setInputValue] = useState('');
     const [term, setTerm] = useState('');
@@ -38,23 +39,23 @@ const ItemSelect = ({label, kind, selectedItems, onChange, fetchItems, multiple}
         fetchItem(id, type)
             .then(item => {
                 const items = multiple
-                    ? [...selectedItems.filter(i => i?.id !== item?.id), item].filter(i => i)
+                    ? [...selected.filter(i => i?.id !== item?.id), item].filter(i => i)
                     : [item];
                 onChange(items);
             })
-    }, [multiple, selectedItems, onChange]);
+    }, [multiple, selected, onChange]);
 
     const handleRemove = useCallback((id) => {
         if (multiple) {
-            onChange(selectedItems.filter(i => i?.id !== id));
+            onChange(selected.filter(i => i?.id !== id));
         }
-    }, [multiple, selectedItems, onChange]);
+    }, [multiple, selected, onChange]);
 
     return (
         <FormControl fullWidth>
             {label ? <FormLabel sx={{mb: 0.5}}>{label}</FormLabel> : null}
             <Box sx={{display: 'flex', alignItems: 'center', gap: 0.5, flexWrap: 'wrap'}}>
-                {selectedItems?.map((item) => (
+                {selected.map((item) => (
                     <Box key={item?.id} sx={{
                         display: 'flex',
                         alignItems: 'center',
@@ -75,7 +76,7 @@ const ItemSelect = ({label, kind, selectedItems, onChange, fetchItems, multiple}
                 <IconButton size="small" onClick={handleOpen} aria-label={label}>
                     <SearchIcon/>
                 </IconButton>
-                {!multiple && (selectedItems?.length > 0) && (
+                {!multiple && (selected.length > 0) && (
                     <IconButton size="small" aria-label="clear" onClick={() => onChange([])}>
                         <XIcon/>
                     </IconButton>
