@@ -18,6 +18,7 @@ import {
 import {avatarUrlFix, itemName, productionsView} from "./ItemViewUtil";
 import React, {useEffect} from "react";
 import {PencilIcon, Trash2Icon} from 'lucide-react';
+import FullscreenImage from "./FullscreenImage";
 
 
 const VisitView = ({item, selectItemC, selectableItem, setHeader, onEdit, onDelete}) => {
@@ -55,20 +56,22 @@ const VisitView = ({item, selectItemC, selectableItem, setHeader, onEdit, onDele
                         }}
                     >
                         {avatarUrl && (
-                            <Avatar
-                                src={avatarUrlFix(avatarUrl)}
-                                alt={itemName(item)}
-                                variant="rounded"
-                                    sx={{
-                                    width: {xs: 100, sm: 120, md: 140},
-                                    height: {xs: 100, sm: 120, md: 140},
-                                    borderRadius: 2,
-                                    boxShadow: 3,
-                                    border: '3px solid',
-                                    borderColor: 'divider',
-                                    flexShrink: 0,
-                                }}
-                            />
+                            <FullscreenImage src={avatarUrl} alt={itemName(item)}>
+                                <Avatar
+                                    src={avatarUrlFix(avatarUrl)}
+                                    alt={itemName(item)}
+                                    variant="rounded"
+                                        sx={{
+                                        width: {xs: 100, sm: 120, md: 140},
+                                        height: {xs: 100, sm: 120, md: 140},
+                                        borderRadius: 2,
+                                        boxShadow: 3,
+                                        border: '3px solid',
+                                        borderColor: 'divider',
+                                        flexShrink: 0,
+                                    }}
+                                />
+                            </FullscreenImage>
                         )}
                         <Box sx={{
                             flex: 1,

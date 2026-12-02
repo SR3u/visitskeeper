@@ -13,6 +13,7 @@ import {
     useTheme,
 } from "@mui/material";
 import React, {useEffect} from "react";
+import FullscreenImage from "./FullscreenImage";
 
 const VenueView = ({item, selectItemC, setHeader, onEdit, onDelete}) => {
     const theme = useTheme();
@@ -57,20 +58,22 @@ const VenueView = ({item, selectItemC, setHeader, onEdit, onDelete}) => {
                         }}
                     >
                         {item ? (
-                            <Avatar
-                                src={avatarUrlFix(item.avatarUrl)}
-                                alt={itemName(item)}
-                                variant="rounded"
-                                sx={{
-                                    width: {xs: 100, sm: 120, md: 140},
-                                    height: {xs: 100, sm: 120, md: 140},
-                                    borderRadius: 2,
-                                    boxShadow: 3,
-                                    border: '3px solid',
-                                    borderColor: 'divider',
-                                    flexShrink: 0,
-                                }}
-                            />
+                            <FullscreenImage src={item.avatarUrl} alt={itemName(item)}>
+                                <Avatar
+                                    src={avatarUrlFix(item.avatarUrl)}
+                                    alt={itemName(item)}
+                                    variant="rounded"
+                                    sx={{
+                                        width: {xs: 100, sm: 120, md: 140},
+                                        height: {xs: 100, sm: 120, md: 140},
+                                        borderRadius: 2,
+                                        boxShadow: 3,
+                                        border: '3px solid',
+                                        borderColor: 'divider',
+                                        flexShrink: 0,
+                                    }}
+                                />
+                            </FullscreenImage>
                         ) : (
                             <Skeleton
                                 variant="rounded"

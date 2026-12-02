@@ -10,6 +10,7 @@ import {Card, CardContent, CardMedia, IconButton, Skeleton, Stack, Typography, u
 import Box from "@mui/material/Box";
 import {PencilIcon, Trash2Icon} from 'lucide-react';
 import React, {useEffect} from "react";
+import FullscreenImage from "./FullscreenImage";
 
 const PersonView = ({item, selectItemC, setHeader, onEdit, onDelete}) => {
     const theme = useTheme();
@@ -62,16 +63,18 @@ const PersonView = ({item, selectItemC, setHeader, onEdit, onDelete}) => {
         return (
             <Card sx={{m: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden'}}>
                 <Box sx={{display: 'flex', justifyContent: 'center', pt: 2}}>
-                    <CardMedia
-                        component="img"
-                        sx={{
-                            width: avatarSize,
-                            height: avatarSize,
-                            borderRadius: 2,
-                        }}
-                        image={personAvatarUrlFix(item?.avatarUrl)}
-                        alt={itemName(item)}
-                    />
+                    <FullscreenImage src={item?.avatarUrl} alt={itemName(item)}>
+                        <CardMedia
+                            component="img"
+                            sx={{
+                                width: avatarSize,
+                                height: avatarSize,
+                                borderRadius: 2,
+                            }}
+                            image={personAvatarUrlFix(item?.avatarUrl)}
+                            alt={itemName(item)}
+                        />
+                    </FullscreenImage>
                 </Box>
                 <CardContent>
                     {(onEdit || onDelete) && (
@@ -114,17 +117,19 @@ const PersonView = ({item, selectItemC, setHeader, onEdit, onDelete}) => {
                             {translatedPersonType(item?.type)}
                         </Typography>
                     </Box>
-                    <CardMedia
-                        component="img"
-                        sx={{
-                            width: avatarSize,
-                            height: avatarSize,
-                            borderRadius: 2,
-                            flexShrink: 0
-                        }}
-                        image={personAvatarUrlFix(item?.avatarUrl)}
-                        alt={itemName(item)}
-                    />
+                    <FullscreenImage src={item?.avatarUrl} alt={itemName(item)}>
+                        <CardMedia
+                            component="img"
+                            sx={{
+                                width: avatarSize,
+                                height: avatarSize,
+                                borderRadius: 2,
+                                flexShrink: 0
+                            }}
+                            image={personAvatarUrlFix(item?.avatarUrl)}
+                            alt={itemName(item)}
+                        />
+                    </FullscreenImage>
                     {onEdit && (
                         <IconButton size="small" aria-label="edit" onClick={() => onEdit?.(item)} sx={{alignSelf: 'flex-start'}}>
                             <PencilIcon/>

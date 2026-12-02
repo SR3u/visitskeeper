@@ -18,6 +18,7 @@ import {
 } from "./ItemViewUtil";
 import React, {useCallback, useEffect} from "react";
 import {fetchVisits} from "./util";
+import FullscreenImage from "./FullscreenImage";
 
 
 const ProductionView = ({item, selectItemC, selectableItem, setHeader, onEdit, onDelete}) => {
@@ -67,18 +68,20 @@ const ProductionView = ({item, selectItemC, selectableItem, setHeader, onEdit, o
                     >
                         {/* Avatar */}
                         {avatarUrl && (
-                            <Avatar
-                                src={avatarUrlFix(avatarUrl)}
-                                alt={itemName(item)}
-                                variant="rounded"
-                                sx={{
-                                    width: avatarSize,
-                                    height: avatarSize,
-                                    boxShadow: 3,
-                                    border: '3px solid',
-                                    borderColor: theme.palette.mode === 'dark' ? 'grey.700' : 'common.white',
-                                }}
-                            />
+                            <FullscreenImage src={avatarUrl} alt={itemName(item)}>
+                                <Avatar
+                                    src={avatarUrlFix(avatarUrl)}
+                                    alt={itemName(item)}
+                                    variant="rounded"
+                                    sx={{
+                                        width: avatarSize,
+                                        height: avatarSize,
+                                        boxShadow: 3,
+                                        border: '3px solid',
+                                        borderColor: theme.palette.mode === 'dark' ? 'grey.700' : 'common.white',
+                                    }}
+                                />
+                            </FullscreenImage>
                         )}
 
                         {/* Info Section */}

@@ -4,6 +4,7 @@ import {PencilIcon, Trash2Icon} from 'lucide-react';
 import {Card, CardContent, CardMedia, Chip, IconButton, Skeleton, Stack, Typography, useMediaQuery, useTheme} from "@mui/material";
 import Box from "@mui/material/Box";
 import React, {useCallback, useEffect} from "react";
+import FullscreenImage from "./FullscreenImage";
 
 const CompositionView = ({item, selectItemC, selectableItem, setHeader, onEdit, onDelete}) => {
     const theme = useTheme();
@@ -54,16 +55,18 @@ const CompositionView = ({item, selectItemC, selectableItem, setHeader, onEdit, 
             <Card sx={{m: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden'}}>
                 {item?.avatarUrl && (
                     <Box sx={{display: 'flex', justifyContent: 'center', pt: 2}}>
-                        <CardMedia
-                            component="img"
-                            sx={{
-                                width: avatarSize,
-                                height: avatarSize,
-                                borderRadius: 2,
-                            }}
-                            image={avatarUrlFix(item?.avatarUrl)}
-                            alt={itemName(item)}
-                        />
+                        <FullscreenImage src={item?.avatarUrl} alt={itemName(item)}>
+                            <CardMedia
+                                component="img"
+                                sx={{
+                                    width: avatarSize,
+                                    height: avatarSize,
+                                    borderRadius: 2,
+                                }}
+                                image={avatarUrlFix(item?.avatarUrl)}
+                                alt={itemName(item)}
+                            />
+                        </FullscreenImage>
                     </Box>
                 )}
                 <CardContent>
@@ -116,17 +119,19 @@ const CompositionView = ({item, selectItemC, selectableItem, setHeader, onEdit, 
             <CardContent>
                 <Box sx={{display: 'flex', alignItems: 'flex-start', gap: 2, mb: 2}}>
                     {item?.avatarUrl && (
-                        <CardMedia
-                            component="img"
-                            sx={{
-                                width: avatarSize,
-                                height: avatarSize,
-                                borderRadius: 2,
-                                flexShrink: 0,
-                            }}
-                            image={avatarUrlFix(item?.avatarUrl)}
-                            alt={itemName(item)}
-                        />
+                        <FullscreenImage src={item?.avatarUrl} alt={itemName(item)}>
+                            <CardMedia
+                                component="img"
+                                sx={{
+                                    width: avatarSize,
+                                    height: avatarSize,
+                                    borderRadius: 2,
+                                    flexShrink: 0,
+                                }}
+                                image={avatarUrlFix(item?.avatarUrl)}
+                                alt={itemName(item)}
+                            />
+                        </FullscreenImage>
                     )}
                     <Box sx={{flex: 1}}>
                         <Typography variant={isTablet ? 'h6' : 'h5'} component="div" sx={{mb: 0.5}}>
