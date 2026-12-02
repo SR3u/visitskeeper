@@ -1,7 +1,7 @@
 package sr3u.showvisitskeeper.dto;
 
-import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -23,6 +23,13 @@ public interface Query {
     }
 
     default List<String> getEntityOrder() {
+        return defaultEntityOrder();
+    }
+
+    /**
+     * Порядок типов по умолчанию: какие сущности искать и в каком порядке выдавать.
+     */
+    static List<String> defaultEntityOrder() {
         return Stream.of(
                 PERSON,
                 VENUE,
@@ -33,5 +40,16 @@ public interface Query {
         ).map(EntityType::getValue).collect(Collectors.toList());
     }
 
-    ;
+    /**
+     * @param itemTypesOrder заданный список типов; null/пустой -> {@link #defaultEntityOrder()}
+     */
+    static List<String> entityOrder(List<EntityType> itemTypesOrder) {
+        if (itemTypesOrder == null || itemTypesOrder.isEmpty()) {
+            return defaultEntityOrder();
+        }
+        return itemTypesOrder.stream()
+                .filter(Objects::nonNull)
+                .map(EntityType::getValue)
+                .collect(Collectors.toList());
+    }
 }

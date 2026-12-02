@@ -5,11 +5,8 @@ import GridView from './GridView';
 import {fetchItem, fetchSearch} from './util';
 import {itemName} from './ItemViewUtil';
 
-const matchesKind = (item, kind) => {
-    const norm = (s) => (s || '').toString().toLowerCase();
-    const itemKind = norm(item?._type || item?.type);
-    return kind ? itemKind === norm(kind) : true;
-};
+// `kind` -> EntityType для серверной фильтрации `item_types_order` на `/search/json`
+const kindToEntityType = (kind) => (kind ? String(kind).toUpperCase() : undefined);
 
 const ItemSelect = ({label, kind, selectedItems, onChange, fetchItems, multiple}) => {
     const [open, setOpen] = useState(false);
@@ -105,8 +102,11 @@ const ItemSelect = ({label, kind, selectedItems, onChange, fetchItems, multiple}
                                 {field: 'translatedType', headerName: 'Тип', width: 100},
                             ]}
                             fetchItems={async (page, pageSize) => {
-                                const res = await (fetchItems ? fetchItems(term, page, pageSize) : fetchSearch(term, page, pageSize));
-                                return {...res, content: (res?.content || []).filter((item) => matchesKind(item, kind))};
+                                const kindItems = kind ? [kindToEntityType(kind)] : undefined;
+                                const res = await (fetchItems
+                                    ? fetchItems(term, page, pageSize, kindItems)
+                                    : fetchSearch(term, page, pageSize, kindItems));
+                                return {...res, content: res?.content || []};
                             }}
                             itemsType={kind}
                             onItemClick={handleItemClick}

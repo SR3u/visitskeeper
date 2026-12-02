@@ -4,9 +4,9 @@ import {XIcon} from 'lucide-react';
 import ItemSelect from './ItemSelect';
 import {fetchCompositions, fetchItem, fetchProductions, fetchSearch} from './util';
 
-const searchPersons = (term, page, pageSize) => fetchSearch(term, page, pageSize);
-const searchVenues = (term, page, pageSize) => fetchSearch(term, page, pageSize);
-const searchCompositionsType = (term, page, pageSize) => fetchSearch(term, page, pageSize);
+const searchPersons = (term, page, pageSize, kindItems) => fetchSearch(term, page, pageSize, kindItems);
+const searchVenues = (term, page, pageSize, kindItems) => fetchSearch(term, page, pageSize, kindItems);
+const searchCompositionsType = (term, page, pageSize, kindItems) => fetchSearch(term, page, pageSize, kindItems);
 const searchCompositions = (term, page, pageSize) => fetchCompositions({page, pageSize}).then((res) => ({
     ...res,
     content: (res?.content || []).filter((c) => (c?.name || c?.displayName || '').toLowerCase().includes((term || '').toLowerCase())),

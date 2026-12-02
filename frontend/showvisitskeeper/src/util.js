@@ -45,7 +45,7 @@ const debounce = (func, delay) => {
     }
 }
 
-export function fetchSearch(term, page, pageSize) {
+export function fetchSearch(term, page, pageSize, itemTypesOrder) {
     // if (!term || term.trim().length === 0) {
     //     return new Promise(()=> {
     //         return {
@@ -64,6 +64,9 @@ export function fetchSearch(term, page, pageSize) {
         'page': page,
         'pageSize': pageSize,
     })
+    if (itemTypesOrder && itemTypesOrder.length) {
+        params.set('item_types_order', itemTypesOrder.join(','))
+    }
     let fetchUrl = SEARCH_URL + '?' + params
     //console.log(fetchUrl)
     return apiFetch(fetchUrl, {method: 'GET'})

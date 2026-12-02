@@ -745,6 +745,17 @@ paths:
           schema:
             type: string
             default: ''
+        - name: item_types_order
+          in: query
+          required: false
+          description: |
+            Список EntityType, которые искать, и порядок их выдачи; повторные параметры и comma-separated.
+            Если не передан или пустой — `PERSON`, `VENUE`, `COMPOSITION_TYPE`, `COMPOSITION`, `VISIT`, `PRODUCTION`.
+          schema:
+            type: array
+            items:
+              type: string
+              enum: [PERSON, VENUE, COMPOSITION_TYPE, COMPOSITION, VISIT, PRODUCTION]
         - name: skip
           in: query
           required: false

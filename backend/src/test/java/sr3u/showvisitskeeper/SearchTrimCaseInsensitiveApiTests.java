@@ -116,4 +116,40 @@ class SearchTrimCaseInsensitiveApiTests {
                 .andExpect(jsonPath("$.content").isNotEmpty())
                 .andExpect(jsonPath("$.content[0]._type").value("production"));
     }
+
+
+    @Test
+    void itemTypesOrderFiltersTypesAndOrder() throws Exception {
+        // только PERSON
+        mockMvc.perform(get("/search/json")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .param("s", "").param("skip", "0").param("limit", "500")
+                        .param("item_types_order", "PERSON"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[?(@.type!='PERSON')]").doesNotExist())
+                .andExpect(jsonPath("$.content[?(@.type=='PERSON')]").exists());
+
+        // только COMPOSITION_TYPE
+        mockMvc.perform(get("/search/json")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .param("s", "").param("skip", "0").param("limit", "500")
+                        .param("item_types_order", "COMPOSITION_TYPE"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[?(@.type!='COMPOSITION_TYPE')]").doesNotExist())
+                .andExpect(jsonPath("$.content[?(@.type=='COMPOSITION_TYPE')]").exists());
+
+        // порядок: заданный порядок типов
+        MvcResult ordered = mockMvc.perform(get("/search/json")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .param("s", "").param("skip", "0").param("limit", "500")
+                        .param("item_types_order", "COMPOSITION_TYPE", "PERSON"))
+                .andExpect(status().isOk())
+                .andReturn();
+        String body = ordered.getResponse().getContentAsString();
+        int firstType = body.indexOf("COMPOSITION_TYPE");
+        int firstPerson = body.indexOf("\"type\":\"PERSON\"");
+        org.junit.jupiter.api.Assertions.assertTrue(firstType >= 0 && firstPerson >= 0 && firstType < firstPerson,
+                "COMPOSITION_TYPE должен идти раньше PERSON: " + body);
+    }
+
 }

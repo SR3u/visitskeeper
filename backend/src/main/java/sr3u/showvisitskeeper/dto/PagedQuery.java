@@ -5,6 +5,8 @@ import lombok.Builder;
 import lombok.Value;
 import sr3u.showvisitskeeper.service.Searcher;
 
+import java.util.List;
+
 @Value
 @Builder
 public class PagedQuery implements Query {
@@ -13,7 +15,12 @@ public class PagedQuery implements Query {
     long page;
     Long pageSize;
 
-    public PagedQuery(String searchString, Long page, Long pageSize) {
+    /**
+     * Какие типы сущностей искать и в каком порядке выдавать; null/пустой -> дефолт {@link Query#defaultEntityOrder()}.
+     */
+    List<EntityType> itemTypesOrder;
+
+    public PagedQuery(String searchString, Long page, Long pageSize, List<EntityType> itemTypesOrder) {
         this.searchString = searchString;
         if (page == null) {
             page = 0L;
@@ -23,6 +30,7 @@ public class PagedQuery implements Query {
             pageSize = Searcher.DEFAULT_PAGE_SIZE;
         }
         this.pageSize = pageSize;
+        this.itemTypesOrder = itemTypesOrder;
     }
 
     @Override
@@ -33,5 +41,10 @@ public class PagedQuery implements Query {
     @Override
     public Long getLimit() {
         return pageSize;
+    }
+
+    @Override
+    public List<String> getEntityOrder() {
+        return Query.entityOrder(itemTypesOrder);
     }
 }

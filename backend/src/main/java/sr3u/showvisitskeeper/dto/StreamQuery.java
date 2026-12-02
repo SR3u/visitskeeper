@@ -4,6 +4,8 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Value;
 
+import java.util.List;
+
 @Value
 @AllArgsConstructor
 @Builder
@@ -14,4 +16,14 @@ public class StreamQuery implements Query {
     Long skip = 0L;
     @Builder.Default
     Long limit = 100L;
+
+    /**
+     * Какие типы сущностей искать и в каком порядке выдавать; null/пустой -> дефолт {@link Query#defaultEntityOrder()}.
+     */
+    List<EntityType> itemTypesOrder;
+
+    @Override
+    public List<String> getEntityOrder() {
+        return Query.entityOrder(itemTypesOrder);
+    }
 }

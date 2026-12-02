@@ -7,7 +7,7 @@
 ## Requirements
 
 ### Requirement: Глобальный поиск
-UI SHALL выполнять глобальный поиск через `GET /search/json?s=<text>&page=<page>&pageSize=<size>` и отображать совпадения в DataGrid.
+UI SHALL выполнять глобальный поиск через `GET /search/json?s=<text>&page=<page>&pageSize=<size>` и отображать совпадения в DataGrid. `ItemSelect` SHALL передавать `item_types_order` (`kind`) для фильтрации по типу на сервере.
 
 #### Scenario: Поиск по введённому тексту
 - **WHEN** пользователь вводит текст в поле поиска и запрос выполняется

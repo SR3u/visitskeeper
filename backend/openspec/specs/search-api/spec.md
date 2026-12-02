@@ -7,7 +7,7 @@
 ## Requirements
 
 ### Requirement: Общий поиск
-API SHALL искать по всем типам сущностей через `GET /search/json?s=<text>` и возвращать совпадения в порядке типов: `PERSON`, `VENUE`, `COMPOSITION_TYPE`, `COMPOSITION`, `VISIT`, `PRODUCTION`. Поисковая строка `s` SHALL обрезаться по краям (trim) и сравниваться без учёта регистра; пустая строка после обрезки равна пустой строке.
+API SHALL искать по всем типам сущностей через `GET /search/json?s=<text>` и возвращать совпадения в порядке типов: `PERSON`, `VENUE`, `COMPOSITION_TYPE`, `COMPOSITION`, `VISIT`, `PRODUCTION`. Поисковая строка `s` SHALL обрезаться по краям (trim) и сравниваться без учёта регистра; пустая строка после обрезки равна пустой строке. API SHALL принимать опциональный `item_types_order` (список `EntityType`), задающий, какие типы искать и их порядок выдачи.
 
 #### Scenario: Совпадение в нескольких типах
 - **WHEN** клиент запрашивает `GET /search/json?s=большой`
@@ -32,6 +32,14 @@ API SHALL искать по всем типам сущностей через `G
 #### Scenario: Нечувствительность к регистру данных
 - **WHEN** совпадающее поле в БД хранится с произвольным регистром
 - **THEN** API находит совпадение независимо от регистра хранимого значения и регистра `s`
+
+#### Scenario: item_types_order — набор и порядок типов
+- **WHEN** клиент запрашивает `GET /search/json?s=x&item_types_order=PRODUCTION&item_types_order=PERSON`
+- **THEN** API ищет только `PRODUCTION` и `PERSON` и выдаёт сначала `PRODUCTION`, затем `PERSON`; `pages.items` считается только по этим типам
+
+#### Scenario: item_types_order null или пустой
+- **WHEN** клиент не передаёт `item_types_order` или передаёт пустой список
+- **THEN** API использует дефолт `PERSON`, `VENUE`, `COMPOSITION_TYPE`, `COMPOSITION`, `VISIT`, `PRODUCTION` из `Query`
 
 ### Requirement: Постраничный режим общего поиска
 При передаче `page` API SHALL возвращать страницу размера `pageSize` и объект `pages`; если `pageSize` не передан или равен `0`, используется размер страницы `25`, а `page` по умолчанию равен `0`.
