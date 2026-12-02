@@ -106,7 +106,6 @@ export default function FullscreenImage({src, alt, children}) {
                         pinch={{step: 1}}
                         panning={{velocityDisabled: true}}
                         doubleClick={{disabled: true}}
-                        smooth
                         zoomAnimation={{animationTime: 200}}
                         onPanningStart={() => {
                             draggingRef.current = true;
