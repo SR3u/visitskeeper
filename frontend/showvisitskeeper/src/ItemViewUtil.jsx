@@ -249,18 +249,6 @@ export function productionView(selectableItem, production) {
     // Аватар постановки имеет приоритет над аватаром произведения; если нет ни того, ни другого — аватар не показывать.
     let avatarUrl = production?.avatarUrl ? production?.avatarUrl : composition?.avatarUrl;
     return (<Card sx={{display: 'flex'}}>
-        {avatarUrl ? (
-            <FullscreenImage src={avatarUrl} alt="">
-                <CardMedia
-                    component="img"
-                    height={avatarHeight}
-                    sx={{width: avatarWidth, flexShrink: 0}}
-                    image={avatarUrlFix(avatarUrl)}
-                    alt=""
-                />
-            </FullscreenImage>
-        ) : (<div/>)
-        }
         <Box sx={{display: 'flex', flexDirection: 'column'}}>
             <CardContent sx={{flex: '1 0 auto'}}>
                 {selectableItem(production?.id, 'production', 'Постановка')}
@@ -268,6 +256,19 @@ export function productionView(selectableItem, production) {
                 {productionDirectorsView(production, selectableItem)}
             </CardContent>
         </Box>
+        {/* Общий аватар постановки/произведения справа, где раньше был аватар произведения; тот же размер/настройки */}
+        {avatarUrl ? (
+            <FullscreenImage src={avatarUrl} alt="">
+                <CardMedia
+                    component="img"
+                    height={avatarHeight}
+                    sx={{width: avatarWidth, height: avatarHeight, flexShrink: 0}}
+                    image={avatarUrlFix(avatarUrl)}
+                    alt=""
+                />
+            </FullscreenImage>
+        ) : (<div/>)
+        }
 
     </Card>);
 }
