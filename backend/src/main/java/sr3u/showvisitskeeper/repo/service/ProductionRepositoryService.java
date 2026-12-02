@@ -18,6 +18,10 @@ public class ProductionRepositoryService implements BaseRepositoryService<Produc
     @Autowired
     ProductionRepository repository;
 
+    public List<ProductionEntity> findAll() {
+        return repository.findAll();
+    }
+
     public Collection<ProductionEntity> findByCompositionIdAndDirectorIdsIn(UUID compositionId, Collection<UUID> directorIds) {
         return repository.findByCompositionIdAndDirectorIdsIn(compositionId, directorIds);
     }

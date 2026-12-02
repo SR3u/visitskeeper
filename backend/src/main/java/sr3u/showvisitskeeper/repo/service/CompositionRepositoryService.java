@@ -16,6 +16,10 @@ public class CompositionRepositoryService implements BaseRepositoryService<Compo
     @Autowired
     CompositionRepository repository;
 
+    public List<CompositionEntity> findAll() {
+        return repository.findAll();
+    }
+
     public Collection<CompositionEntity> findByNameAndComposerIdsIn(String name, Collection<UUID> composerId) {
         return repository.findByNameAndComposerIdsIn(name, composerId);
     }

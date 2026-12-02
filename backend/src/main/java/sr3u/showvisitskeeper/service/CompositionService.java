@@ -77,7 +77,15 @@ public class CompositionService {
         if (!compositionIds.isEmpty()) {
             res.addAll(compositionRepository.findAllById(compositionIds).stream().map(mapper::toComposition).toList());
         }
-        return paging(res.stream().sorted(Comparator.comparing(CompositionEntity::getName)).toList(), pageSize, page);
+        boolean noIdFilters = id == null && venueId == null && directorId == null && conductorId == null
+                && composerId == null && compositionId == null && artistId == null && attendeeId == null
+                && compositionTypeId == null && productionId == null;
+        if (noIdFilters) {
+            res.addAll(compositionRepository.findAll().stream().map(mapper::toComposition).toList());
+        }
+        return paging(res.stream()
+                .sorted(Comparator.comparing(CompositionEntity::getName, Comparator.nullsFirst(String::compareTo)))
+                .toList(), pageSize, page);
     }
 
     @Transactional

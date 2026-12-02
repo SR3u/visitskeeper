@@ -74,6 +74,12 @@ public class ProductionService {
                 .distinct()
                 .toList();
         res.addAll(productionRepository.findAllById(productionIds));
+        boolean noIdFilters = id == null && venueId == null && directorId == null && conductorId == null
+                && composerId == null && visitId == null && artistId == null && attendeeId == null
+                && compositionTypeId == null && compositionId == null;
+        if (noIdFilters) {
+            res.addAll(productionRepository.findAll());
+        }
         String filter = s == null ? null : s.toLowerCase();
         return paging(res.stream()
                 .distinct()
