@@ -4,7 +4,7 @@ import {itemName} from "./ItemViewUtil";
 import {translateItemType} from "./util";
 
 
-function GridView({columns, fetchItems, fetchItemsState, itemsType, onItemClick, initialPaginationModel, onPaginationModelChange, itemPreProcess}) {
+function GridView({columns, fetchItems, fetchItemsState, itemsType, onItemClick, initialPaginationModel, onPaginationModelChange, itemPreProcess, getRowClassName, sx}) {
 
     if (typeof (columns) == 'string') {
         columns = JSON.parse(columns);
@@ -117,6 +117,8 @@ function GridView({columns, fetchItems, fetchItemsState, itemsType, onItemClick,
             onFilterModelChange={setFilterModel}
             onCellClick={onCellClickF}
             disableRowSelectionOnClick
+            getRowClassName={getRowClassName}
+            sx={sx}
         />
 
     )
