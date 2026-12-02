@@ -13,8 +13,8 @@ public interface CompositionTypeRepository extends JpaRepository<CompositionType
 
     Collection<CompositionTypeEntity> findByShortName(String shortName);
 
-    Collection<CompositionTypeEntity> findByValueContaining(String searchString);
+    Collection<CompositionTypeEntity> findByValueContainingIgnoreCase(String searchString);
 
-    Collection<CompositionTypeEntity> findByShortNameContaining(String searchString);
+    Collection<CompositionTypeEntity> findByShortNameContainingIgnoreCase(String searchString);
 
 }

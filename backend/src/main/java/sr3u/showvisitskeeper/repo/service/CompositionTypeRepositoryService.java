@@ -28,11 +28,11 @@ public class CompositionTypeRepositoryService implements BaseRepositoryService<C
     }
 
     public Collection<CompositionTypeEntity> findByValueContaining(String searchString) {
-        return repository.findByValueContaining(searchString);
+        return repository.findByValueContainingIgnoreCase(searchString);
     }
 
     public Collection<CompositionTypeEntity> findByShortNameContaining(String searchString) {
-        return repository.findByShortNameContaining(searchString);
+        return repository.findByShortNameContainingIgnoreCase(searchString);
     }
 
     public CompositionTypeEntity saveAndFlush(CompositionTypeEntity typeEntity) {

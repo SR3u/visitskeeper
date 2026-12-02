@@ -46,7 +46,7 @@ public class CompositionSearcher implements Searcher {
     }
 
     private String getType(CompositionEntity entity) {
-        if (entity == null) {
+        if (entity == null || entity.getTypeId() == null) {
             return null;
         }
         return compositionTypeRepository.findById(entity.getTypeId())

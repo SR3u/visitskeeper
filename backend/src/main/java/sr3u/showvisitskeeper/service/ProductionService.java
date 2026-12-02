@@ -20,6 +20,7 @@ import sr3u.showvisitskeeper.util.References;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Locale;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
@@ -80,11 +81,11 @@ public class ProductionService {
         if (noIdFilters) {
             res.addAll(productionRepository.findAll());
         }
-        String filter = s == null ? null : s.toLowerCase();
+        String filter = s == null ? null : s.trim().toLowerCase(Locale.ROOT);
         return paging(res.stream()
                 .distinct()
                 .map(mapper::toProduction)
-                .filter(p -> filter == null || filter.isBlank() || p.getDisplayName().toLowerCase().contains(filter))
+                .filter(p -> filter == null || filter.isBlank() || p.getDisplayName().toLowerCase(Locale.ROOT).contains(filter))
                 .distinct()
                 .sorted(Comparator.comparing(Production::getDisplayName))
                 .toList(), pageSize, page);
@@ -138,3 +139,5 @@ public class ProductionService {
                         .toList());
     }
 }
+
+

@@ -20,8 +20,8 @@ public class CompositionTypeSearcher extends SearcherImpl<CompositionTypeReposit
     CompositionTypeRepository personRepository;
 
     private static final List<FieldSearcher<CompositionTypeRepository, CompositionTypeEntity>> FIELD_SEARCHERS = Arrays.asList(
-            (r,q) -> r.findByValueContaining(q.getSearchString()),
-            (r,q) -> r.findByShortNameContaining(q.getSearchString())
+            (r,q) -> r.findByValueContainingIgnoreCase(q.getSearchString()),
+            (r,q) -> r.findByShortNameContainingIgnoreCase(q.getSearchString())
     );
 
     @Override

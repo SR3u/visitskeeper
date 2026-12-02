@@ -22,7 +22,7 @@ public class VenueRepositoryService implements BaseRepositoryService<VenueEntity
     }
 
     public Collection<VenueEntity> findByShortNameContaining(String searchString) {
-        return repository.findByShortNameContaining(searchString);
+        return repository.findByShortNameContainingIgnoreCase(searchString);
     }
 
     @Override

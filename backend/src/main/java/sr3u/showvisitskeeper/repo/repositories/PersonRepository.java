@@ -13,8 +13,8 @@ public interface PersonRepository extends JpaRepository<PersonEntity, UUID> {
 
     Collection<PersonEntity> findByTypeAndShortName(PersonEntity.Type type, String shortName);
 
-    Collection<PersonEntity> findByShortNameContaining(String shortName);
+    Collection<PersonEntity> findByShortNameContainingIgnoreCase(String shortName);
 
-    Collection<PersonEntity> findByFullNameContaining(String searchString);
+    Collection<PersonEntity> findByFullNameContainingIgnoreCase(String searchString);
 
 }

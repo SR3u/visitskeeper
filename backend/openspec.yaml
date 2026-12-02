@@ -644,7 +644,7 @@ paths:
         - name: s
           in: query
           required: false
-          description: Поисковая строка по отображаемому названию постановки (регистр не важен)
+          description: Поисковая строка по отображаемому названию постановки (регистр не важен; пробелы по краям обрезаются; blank не фильтрует)
           schema:
             type: string
         - $ref: '#/components/parameters/Page'
@@ -741,7 +741,7 @@ paths:
         - name: s
           in: query
           required: false
-          description: Поисковая строка (регистр не важен)
+          description: Поисковая строка (регистр не важен; пробелы по краям обрезаются; substring `%…%`; `%`/`_` литеральны)
           schema:
             type: string
             default: ''

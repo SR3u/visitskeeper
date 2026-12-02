@@ -27,11 +27,11 @@ public class PersonRepositoryService implements BaseRepositoryService<PersonEnti
     }
 
     public Collection<PersonEntity> findByShortNameContaining(String shortName) {
-        return repository.findByShortNameContaining(shortName);
+        return repository.findByShortNameContainingIgnoreCase(shortName);
     }
 
     public Collection<PersonEntity> findByFullNameContaining(String searchString) {
-        return repository.findByFullNameContaining(searchString);
+        return repository.findByFullNameContainingIgnoreCase(searchString);
     }
 
     public PersonEntity saveAndFlush(PersonEntity person) {

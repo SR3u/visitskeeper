@@ -16,9 +16,10 @@ public interface CompositionRepository extends JpaRepository<CompositionEntity, 
 
     Collection<CompositionEntity> findByNameContainingOrTypeIdIn(String name, Collection<UUID> types);
 
-    Collection<CompositionEntity> findByNameContaining(String name);
+    Collection<CompositionEntity> findByNameContainingIgnoreCase(String name);
 
     Collection<CompositionEntity> findByComposerIds(UUID personId);
 
     Collection<CompositionEntity> findByTypeId(UUID typeId);
 }
+

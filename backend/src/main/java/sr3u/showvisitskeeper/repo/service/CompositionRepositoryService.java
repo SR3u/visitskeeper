@@ -33,7 +33,7 @@ public class CompositionRepositoryService implements BaseRepositoryService<Compo
     }
 
     public Collection<CompositionEntity> findByNameContaining(String name) {
-        return repository.findByNameContaining(name);
+        return repository.findByNameContainingIgnoreCase(name);
     }
 
     public Collection<CompositionEntity> findByComposerIds(UUID personId) {

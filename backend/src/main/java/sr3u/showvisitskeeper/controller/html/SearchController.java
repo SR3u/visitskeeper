@@ -11,6 +11,7 @@ import sr3u.showvisitskeeper.dto.SearchListEntity;
 import sr3u.showvisitskeeper.dto.Query;
 import sr3u.showvisitskeeper.service.SearchService;
 
+import java.util.Locale;
 import java.util.Optional;
 
 //@CrossOrigin(origins = "${app.cors.origins}", maxAge = 86400, methods = {
@@ -44,7 +45,6 @@ public class SearchController {
                                                     @RequestParam(name = "limit", required = false) Long limit,
                                                     @RequestParam(name = "page", required = false) Long page,
                                                     @RequestParam(name = "pageSize", required = false) Long pageSize) {
-        searchString = Optional.ofNullable(searchString).map(String::toLowerCase).orElse("");
         return map(searchRaw(searchString, skip, limit, page, pageSize));
     }
 
@@ -53,13 +53,21 @@ public class SearchController {
                                           @RequestParam(name = "limit", required = false) Long limit,
                                           @RequestParam(name = "page", required = false) Long page,
                                           @RequestParam(name = "pageSize", required = false) Long pageSize) {
+        String search = normalize(searchString);
         if (page != null) {
-            return searchService.search(Query.pagedQuery().searchString(searchString.toLowerCase()).page(page).pageSize(pageSize).build());
+            return searchService.search(Query.pagedQuery().searchString(search).page(page).pageSize(pageSize).build());
         }
         if (skip != null && limit != null) {
-            return searchService.search(Query.streamQuery().searchString(searchString.toLowerCase()).skip(skip).limit(limit).build());
+            return searchService.search(Query.streamQuery().searchString(search).skip(skip).limit(limit).build());
         }
-        return searchService.search(Query.streamQuery().searchString(searchString.toLowerCase()).build());
+        return searchService.search(Query.streamQuery().searchString(search).build());
+    }
+
+    private static String normalize(String searchString) {
+        return Optional.ofNullable(searchString)
+                .map(String::trim)
+                .map(s -> s.toLowerCase(Locale.ROOT))
+                .orElse("");
     }
 
     private PagedCollection<SearchListEntity> map(SearchService.Result result) {
