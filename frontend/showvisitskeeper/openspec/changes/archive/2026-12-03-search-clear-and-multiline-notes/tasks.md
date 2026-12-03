@@ -7,7 +7,7 @@
 
 ## 2. Многострочная «Заметка» с вертикальным скроллом
 
-- [x] 2.1 `src/ItemEditorDialog.jsx` `production`: `multiline`, `minRows=5`, `maxRows=15`, `overflowY:auto`, `resize:none` — verify with `npm test`
+- [x] 2.1 `src/ItemEditorDialog.jsx` `production`: `multiline`, `minRows=5`, `maxRows=Infinity`, `overflowY:auto`, `resize:none` — verify with `npm test`
 - [x] 2.2 `src/ItemEditorDialog.jsx` `visit`: то же для «Заметка» — verify with `npm test`
 
 ## 3. Проверка

@@ -9,7 +9,7 @@
 - Поисковые текстовые поля: внутри справа показывается кнопка очистки в виде крестика (`XIcon`), когда поле непустое; нажатие очищает поле и повторяет поиск с пустым запросом; при пустом поле кнопка скрыта.
   - `frontend/showvisitskeeper/src/GoogleSearchBar.jsx` (глобальный поиск);
   - `frontend/showvisitskeeper/src/ItemSelect.jsx` (поле `Поиск …` в диалоге выбора сущностей).
-- `frontend/showvisitskeeper/src/ItemEditorDialog.jsx`: поле `Заметка` (`notes`) на экранах создания и редактирования (`production`, `visit`) становится многострочным (`multiline`, `minRows=5`, `maxRows=15`) с вертикальным скроллом при переполнении.
+- `frontend/showvisitskeeper/src/ItemEditorDialog.jsx`: поле `Заметка` (`notes`) на экранах создания и редактирования (`production`, `visit`) становится многострочным (`multiline`, `minRows=5`, `maxRows=Infinity`) с вертикальным скроллом при переполнении.
 
 ## Capabilities
 
