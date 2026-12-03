@@ -15,10 +15,12 @@ const searchProductions = (term, page, pageSize) => fetchProductions({page, page
 
 const ATTENDEE_DEFAULT_TYPES = ['FAMILY', 'OTHER'];
 
-// Многострочное поле «Заметка»: минимум 5 строк, расширяется, без ручного изменения размера.
-// Не переопределяем `overflow` с `!important`, чтобы не сломать пересчёт высоты MUI `TextareaAutosize`.
+// Многострочное поле «Заметка»: минимум 5 строк, до 64 строк, дальше внутренний вертикальный скролл, без ручного изменения размера.
+// `maxRows={64}` ограничивает высоту, поэтому пересчёт MUI `TextareaAutosize` стабилен; `overflowY:auto !important` включает внутренний скролл.
 const MULTILINE_SCROLL_SX = {
+    '& .MuiInputBase-root': {overflowY: 'auto'},
     '& textarea': {
+        overflowY: 'auto !important',
         overflowX: 'hidden',
         resize: 'none',
     },
@@ -367,7 +369,7 @@ const ItemEditorDialog = ({open, kind, item, currentUser, onClose, onSave}) => {
                                     fullWidth
                                     multiline
                                     minRows={5}
-                                    maxRows={Infinity}
+                                    maxRows={64}
                                     inputProps={{multiline: 'true'}}
                                     sx={MULTILINE_SCROLL_SX}
                                 />
@@ -444,7 +446,7 @@ const ItemEditorDialog = ({open, kind, item, currentUser, onClose, onSave}) => {
                                     fullWidth
                                     multiline
                                     minRows={5}
-                                    maxRows={Infinity}
+                                    maxRows={64}
                                     inputProps={{multiline: 'true'}}
                                     sx={MULTILINE_SCROLL_SX}
                                 />
