@@ -25,6 +25,7 @@ const UserEditDialog = ({open, user, isSelf = false, onClose, onSaved}) => {
     const creating = !user;
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
+    const [passwordConfirmation, setPasswordConfirmation] = useState('');
     const [role, setRole] = useState('READ');
     const [personId, setPersonId] = useState(null);
     const [selectedPerson, setSelectedPerson] = useState(null);
@@ -35,6 +36,7 @@ const UserEditDialog = ({open, user, isSelf = false, onClose, onSaved}) => {
         if (!open) return;
         setUsername(user?.username || '');
         setPassword('');
+        setPasswordConfirmation('');
         setRole(user?.role || 'READ');
         setPersonId(user?.personId || null);
         setSelectedPerson(null);
@@ -61,8 +63,20 @@ const UserEditDialog = ({open, user, isSelf = false, onClose, onSaved}) => {
 
     const handleSubmit = async (event) => {
         event.preventDefault();
-        setSubmitting(true);
         setError(null);
+        // Подтверждение пароля: при создании обязательно; при редактировании —
+        // если меняется пароль. Пустые оба поля при редактировании = без изменений.
+        const passwordProvided = password.length > 0;
+        const confirmationProvided = passwordConfirmation.length > 0;
+        if (creating && !passwordProvided) {
+            setError('Пароль обязателен');
+            return;
+        }
+        if ((creating || passwordProvided || confirmationProvided) && password !== passwordConfirmation) {
+            setError('Пароли не совпадают');
+            return;
+        }
+        setSubmitting(true);
         try {
             let saved;
             if (creating) {
@@ -117,6 +131,15 @@ const UserEditDialog = ({open, user, isSelf = false, onClose, onSaved}) => {
                             required={creating}
                             fullWidth
                             helperText={creating ? '' : 'Оставьте пустым, чтобы не менять пароль'}
+                        />
+                        <TextField
+                            label="Подтверждение пароля"
+                            type="password"
+                            value={passwordConfirmation}
+                            onChange={(e) => setPasswordConfirmation(e.target.value)}
+                            required={creating}
+                            fullWidth
+                            helperText={creating ? 'Введите тот же пароль ещё раз' : 'Повторите новый пароль, чтобы изменить его'}
                         />
                         {!isSelf && (
                             <TextField
