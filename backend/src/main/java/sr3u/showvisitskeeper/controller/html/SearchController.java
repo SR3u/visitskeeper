@@ -11,10 +11,9 @@ import sr3u.showvisitskeeper.dto.PagesInfo;
 import sr3u.showvisitskeeper.dto.SearchListEntity;
 import sr3u.showvisitskeeper.dto.Query;
 import sr3u.showvisitskeeper.service.SearchService;
+import sr3u.showvisitskeeper.util.SearchText;
 
 import java.util.List;
-import java.util.Locale;
-import java.util.Optional;
 
 //@CrossOrigin(origins = "${app.cors.origins}", maxAge = 86400, methods = {
 //        RequestMethod.GET,
@@ -68,10 +67,7 @@ public class SearchController {
     }
 
     private static String normalize(String searchString) {
-        return Optional.ofNullable(searchString)
-                .map(String::trim)
-                .map(s -> s.toLowerCase(Locale.ROOT))
-                .orElse("");
+        return SearchText.normalize(searchString);
     }
 
     private PagedCollection<SearchListEntity> map(SearchService.Result result) {

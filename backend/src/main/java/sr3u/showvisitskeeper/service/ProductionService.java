@@ -17,10 +17,10 @@ import sr3u.showvisitskeeper.repo.service.CompositionRepositoryService;
 import sr3u.showvisitskeeper.repo.service.ProductionRepositoryService;
 import sr3u.showvisitskeeper.repo.service.VisitRepositoryService;
 import sr3u.showvisitskeeper.util.References;
+import sr3u.showvisitskeeper.util.SearchText;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.Locale;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
@@ -81,11 +81,14 @@ public class ProductionService {
         if (noIdFilters) {
             res.addAll(productionRepository.findAll());
         }
-        String filter = s == null ? null : s.trim().toLowerCase(Locale.ROOT);
+        // фильтр s: подстроковый поиск без учёта регистра и взаимозаменяемых букв (например «ё»/«е»);
+        // применяется к полному отображаемому имени (название произведения + режиссёры);
+        // blank s не фильтрует
+        String filter = SearchText.normalize(s);
         return paging(res.stream()
                 .distinct()
                 .map(mapper::toProduction)
-                .filter(p -> filter == null || filter.isBlank() || p.getDisplayName().toLowerCase(Locale.ROOT).contains(filter))
+                .filter(p -> filter.isEmpty() || SearchText.normalize(p.getDisplayName()).contains(filter))
                 .distinct()
                 .sorted(Comparator.comparing(Production::getDisplayName))
                 .toList(), pageSize, page);
