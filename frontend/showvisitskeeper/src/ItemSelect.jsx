@@ -218,6 +218,7 @@ const ItemSelect = ({label, kind, selectedItems, onChange, fetchItems, multiple}
                             itemsType={kind}
                             onItemClick={handleItemClick}
                             fetchItemsState={term}
+                            showFirstLastPageButtons
                             getRowClassName={(params) => (isDraftSelected(params.row?.uuid ?? params.row?.id) ? SELECTED_ROW_CLASS : '')}
                             sx={{
                                 [`& .MuiDataGrid-row.${SELECTED_ROW_CLASS}`]: {

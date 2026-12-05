@@ -68,7 +68,7 @@ export function createVisitsDisplay(onItemClick, fetchFunc) {
                     ]}
                     fetchItems={fetchFunc}
                     itemsType={'visit'}
-                    onItemClick={onItemClick}
+                    onItemClick={onItemClick} showFirstLastPageButtons
                 />
             </AccordionDetails>
         </Accordion>
@@ -94,7 +94,7 @@ export function createCompositionsDisplay(onItemClick, fetchFunc) {
                     ]}
                     fetchItems={fetchFunc}
                     itemsType={'composition'}
-                    onItemClick={onItemClick}
+                    onItemClick={onItemClick} showFirstLastPageButtons
                 />
             </AccordionDetails>
         </Accordion>
@@ -122,7 +122,7 @@ export function createProductionsDisplay(onItemClick, fetchFunc) {
                     ]}
                     fetchItems={fetchFunc}
                     itemsType={'production'}
-                    onItemClick={onItemClick}
+                    onItemClick={onItemClick} showFirstLastPageButtons
                 />
             </AccordionDetails>
         </Accordion>
