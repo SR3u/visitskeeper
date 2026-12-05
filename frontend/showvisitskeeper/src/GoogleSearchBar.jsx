@@ -468,7 +468,6 @@ const GoogleSearchBar = () => {
                             onPaginationModelChange={onSearchResultsPaginationModelChange}
                             fetchItemsState={searchTerm}
                             itemPreProcess={itemPreProcess}
-                            showFirstLastPageButtons
                         />
                     </List>
                 </Box>

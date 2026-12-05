@@ -4,7 +4,7 @@ import {itemName} from "./ItemViewUtil";
 import {translateItemType} from "./util";
 
 
-function GridView({columns, fetchItems, fetchItemsState, itemsType, onItemClick, initialPaginationModel, onPaginationModelChange, itemPreProcess, getRowClassName, sx, showFirstLastPageButtons}) {
+function GridView({columns, fetchItems, fetchItemsState, itemsType, onItemClick, initialPaginationModel, onPaginationModelChange, itemPreProcess, getRowClassName, sx}) {
 
     if (typeof (columns) == 'string') {
         columns = JSON.parse(columns);
@@ -119,12 +119,6 @@ function GridView({columns, fetchItems, fetchItemsState, itemsType, onItemClick,
             disableRowSelectionOnClick
             getRowClassName={getRowClassName}
             sx={sx}
-            slotProps={{
-                basePagination: {
-                    showFirstButton: !!showFirstLastPageButtons,
-                    showLastButton: !!showFirstLastPageButtons,
-                },
-            }}
         />
 
     )
