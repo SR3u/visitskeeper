@@ -66,6 +66,7 @@ function popForward(pos) {
 describe('GoogleSearchBar navigation history', () => {
     beforeEach(() => {
         window.localStorage.clear();
+        window.history.replaceState(null, '', '/');
         capturedOnNavigate = null;
         capturedOnDelete = null;
         lastInitialItem = undefined;

@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useReducer, useRef, useState} from 'react'
-import {ChevronLeftIcon, ChevronsLeftIcon, SearchIcon, SunIcon, MoonIcon, XIcon} from 'lucide-react'
+import {ChevronLeftIcon, ChevronsLeftIcon, SearchIcon, Share2Icon, XIcon} from 'lucide-react'
 import {
     AppBar,
     IconButton,
@@ -8,17 +8,17 @@ import {
     Toolbar,
     Typography,
     Drawer,
-    Grid, debounce, Tooltip, InputAdornment
+    Grid, debounce, Tooltip, InputAdornment, Snackbar
 } from "@mui/material";
 import GridView from "./GridView";
 import SelectedItemView from "./SelectedItemView";
 import {itemName} from "./ItemViewUtil";
-import {useThemeMode} from "./ThemeContext";
 import ItemTypeMenu from "./ItemTypeMenu";
 import ItemEditorDialog from "./ItemEditorDialog";
 import ItemDeleteDialog from "./ItemDeleteDialog";
 import {deleteItem, fetchEntityOrNull, fetchItem, fetchSearch, saveItem} from "./util";
 import {emptyHistory, entryFromItem, normalizeEntry, openEntry, removeAt, removeMatching} from "./entityHistory";
+import {parseItemUrl, replaceItemUrl, pushItemUrl, urlForItem} from "./itemUrl";
 import {useAuth} from "./AuthContext";
 import UserMenu from "./UserMenu";
 
@@ -28,7 +28,6 @@ const GoogleSearchBar = () => {
     //const [, forceUpdate] = useReducer(x => x + 1, 0);
 
     const [open, setOpen] = React.useState(false);
-    const {mode, toggleTheme} = useThemeMode();
     const {canWrite, user} = useAuth();
 
     const toggleDrawer = useCallback((newOpen) => () => {
@@ -49,7 +48,9 @@ const GoogleSearchBar = () => {
     try {
         initialSelectedItem = window.localStorage.getItem("state.selectedItem") ? JSON.parse(window.localStorage.getItem("state.selectedItem")) : null;
     } catch (e) {}
-    const [selectedItem, setSelectedItem] = useState(initialSelectedItem);
+    // ссылка на элемент в адресной строке имеет приоритет над сохранённым состоянием
+    const urlEntryOnLoad = parseItemUrl();
+    const [selectedItem, setSelectedItem] = useState(urlEntryOnLoad ? null : initialSelectedItem);
 
     let initialPaginationState = {
         page: 0,
@@ -75,8 +76,9 @@ const GoogleSearchBar = () => {
     // (браузер + Android) обрабатываются через popstate поверх history.pushState.
     const historyRef = useRef(null);
     if (historyRef.current === null) {
-        // восстановленная открытая сущность (state.selectedItem) — первая запись истории
-        const seed = entryFromItem(initialSelectedItem);
+        // восстановленная открытая сущность — первая запись истории;
+        // ссылка из URL (`#/item/<type>/<id>`) имеет приоритет над сохранённым состоянием
+        const seed = urlEntryOnLoad ?? entryFromItem(initialSelectedItem);
         historyRef.current = seed ? openEntry(emptyHistory(), seed) : emptyHistory();
     }
     const browserPosRef = useRef(0);
@@ -133,29 +135,29 @@ const GoogleSearchBar = () => {
         //toggleDrawer(false)
     }, [setSelectedItem])//[setSelectedItem, toggleDrawer, setOpen]);
 
-    // Показать сущность без изменения истории и без pushState.
-    const applyItem = useCallback((item) => {
+    // Показать сущность без изменения истории (state/localStorage).
+    const showItem = useCallback((item) => {
         displaySelected(item, item ? item['_type'] : undefined)
     }, [displaySelected]);
 
-    function pushBrowserMarker() {
-        browserPosRef.current += 1
-        try {
-            window.history.pushState({__svkPos: browserPosRef.current}, '', window.location.href)
-        } catch (e) {}
-    }
+    // Показать + синхронизировать URL (replaceState, без новой записи истории).
+    const applyItem = useCallback((item) => {
+        showItem(item)
+        replaceItemUrl(item)
+    }, [showItem]);
 
-    // Открытие сущности: показать + записать в историю + pushState.
+    // Открытие сущности: показать + записать в историю + pushState со ссылкой на элемент.
     const navigate = useCallback((item) => {
         const entry = entryFromItem(item)
         if (!entry) {
             applyItem(item)
             return
         }
-        applyItem(item)
+        showItem(item)
         historyRef.current = openEntry(historyRef.current, entry)
-        pushBrowserMarker()
-    }, [applyItem]);
+        browserPosRef.current += 1
+        pushItemUrl(item, browserPosRef.current)
+    }, [applyItem, showItem]);
 
     // Переход «назад»/«вперёд» по своему списку; сущность перезапрашивается с бэкенда.
     // Если цель отсутствует на бэкенде — удаляем её из истории и переключаемся на предыдущую.
@@ -208,6 +210,92 @@ const GoogleSearchBar = () => {
         return () => window.removeEventListener('popstate', onPopState)
     }, [goBack, goForward]);
 
+    // ---- восстановление при загрузке: ссылка из URL / сохранённое состояние ----
+    const [bootstrapped, setBootstrapped] = useState(false);
+    const bootstrapRef = useRef(false);
+    useEffect(() => {
+        if (bootstrapRef.current) return;
+        bootstrapRef.current = true;
+        let cancelled = false;
+        (async () => {
+            const urlEntry = parseItemUrl();
+            if (urlEntry) {
+                const item = await fetchEntityOrNull(urlEntry);
+                if (cancelled) return;
+                if (item) {
+                    showItem(item);          // сущность из ссылки
+                    replaceItemUrl(item);    // нормализовать URL
+                    setBootstrapped(true);
+                    return;
+                }
+                // битая ссылка на элемент — очистить историю и URL
+                historyRef.current = emptyHistory();
+                replaceItemUrl(null);
+            } else if (initialSelectedItem) {
+                replaceItemUrl(initialSelectedItem); // восстановленное состояние + URL
+            }
+            if (!cancelled) setBootstrapped(true);
+        })();
+        return () => { cancelled = true; };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    // ---- нет текущего элемента ----
+    // если текущего элемента нет, но у пользователя есть сопоставленный person — открыть его;
+    // person может отсутствовать на бэкенде (personId не указывает на существующий элемент) — тогда пустая страница.
+    useEffect(() => {
+        if (!bootstrapped) return;
+        if (selectedItem?.id) return;
+        const personId = user?.personId;
+        if (!personId) {
+            replaceItemUrl(null);
+            return;
+        }
+        let cancelled = false;
+        fetchEntityOrNull({id: personId, type: 'person'})
+            .then(p => {
+                if (cancelled) return;
+                if (p) navigate(p);            // открыть person вместо пустой страницы + обновить URL
+                else replaceItemUrl(null);     // сопоставленный person не существует — пустая страница
+            })
+            .catch(() => { if (!cancelled) replaceItemUrl(null); });
+        return () => { cancelled = true; };
+    }, [bootstrapped, selectedItem, user?.personId, navigate]);
+
+    // ---- кнопка «Поделиться»: ссылка на текущий открытый элемент ----
+    const [shareNotice, setShareNotice] = useState('');
+    const currentEntry = entryFromItem(selectedItem);
+    const handleShare = useCallback(async () => {
+        const entry = entryFromItem(selectedItem);
+        if (!entry) return;
+        const url = urlForItem(selectedItem);
+        replaceItemUrl(selectedItem); // адресная строка совпадает с текущим элементом
+        const title = itemName(selectedItem) || header || 'Show Visits Keeper';
+        const nav = (typeof navigator !== 'undefined') ? navigator : null;
+        if (nav && typeof nav.share === 'function') {
+            try {
+                await nav.share({title, url});
+                return;
+            } catch (e) {
+                return; // пользователь отменил / ошибка шеринга
+            }
+        }
+        try {
+            if (nav?.clipboard?.writeText) {
+                await nav.clipboard.writeText(url);
+                setShareNotice('Ссылка скопирована');
+                return;
+            }
+        } catch (e) {
+            // буфер обмена недоступен
+        }
+        try {
+            window.prompt('Ссылка на элемент:', url);
+        } catch (e) {
+            // ignore
+        }
+    }, [selectedItem, header]);
+
     const openEditor = useCallback((kind, item) => {
         setEditor({kind, item});
     }, []);
@@ -234,9 +322,9 @@ const GoogleSearchBar = () => {
         const cleaned = removeMatching(historyRef.current, removed);
         // текущее пустое состояние — «хвост», чтобы «назад» вернул к предыдущей
         historyRef.current = {entries: cleaned.entries, index: cleaned.entries.length};
-        displaySelected(null, undefined);
+        applyItem(null);
         setHeader("Поиск");
-    }, [deleteTarget, displaySelected]);
+    }, [deleteTarget, applyItem]);
 
     const handleEditorSave = useCallback(async (payload) => {
         const saved = await saveItem(editor.kind, editor.item?.id, payload);
@@ -256,12 +344,11 @@ const GoogleSearchBar = () => {
     }, [editor, navigate, applyItem]);
 
     const selectItem = useCallback((item) => {
-        displaySelected(undefined, undefined)
         setOpen(false);
         fetchItem(item.id, item.type)
             .then(p => navigate(p))
             .catch(() => {})
-    }, [displaySelected, navigate])
+    }, [navigate])
 
     function itemPreProcess(item) {
         //console.log(item)
@@ -307,10 +394,17 @@ const GoogleSearchBar = () => {
                         <Typography variant="h6" component="div" sx={{flexGrow: 1}}>
                             {header}
                         </Typography>
-                        <Tooltip title={mode === 'dark' ? 'Светлая тема' : 'Тёмная тема'}>
-                            <IconButton color="inherit" onClick={toggleTheme}>
-                                {mode === 'dark' ? <SunIcon/> : <MoonIcon/>}
-                            </IconButton>
+                        <Tooltip title="Поделиться ссылкой на текущий элемент">
+                            <span>
+                                <IconButton
+                                    color="inherit"
+                                    aria-label="share"
+                                    disabled={!currentEntry}
+                                    onClick={handleShare}
+                                >
+                                    <Share2Icon/>
+                                </IconButton>
+                            </span>
                         </Tooltip>
                         {canWrite && <ItemTypeMenu onSelect={(type) => openEditor(type, null)}/>}
                         <UserMenu/>
@@ -402,6 +496,12 @@ const GoogleSearchBar = () => {
                 item={deleteTarget?.item}
                 onClose={closeDelete}
                 onConfirm={handleDelete}
+            />
+            <Snackbar
+                open={!!shareNotice}
+                autoHideDuration={3000}
+                onClose={() => setShareNotice('')}
+                message={shareNotice}
             />
         </div>
 

@@ -61,14 +61,34 @@ export function ThemeProvider({children}) {
         }
     }, []);
 
+    // Явная установка режима: 'light' | 'dark' | 'auto' | null.
+    // 'auto'/null/'system' — следовать системной теме (сброс явного выбора).
+    const setThemeMode = useCallback((value) => {
+        const newMode = (value === 'light' || value === 'dark') ? value : null;
+        try {
+            if (newMode) {
+                localStorage.setItem(STORAGE_KEY, newMode);
+            } else {
+                localStorage.removeItem(STORAGE_KEY);
+            }
+        } catch (e) {
+            // localStorage unavailable
+        }
+        setMode(newMode);
+    }, []);
+
     const isAuto = mode === null;
+    // Значение для элемента выбора темы: 'light' | 'dark' | 'auto'.
+    const settingValue = isAuto ? 'auto' : effectiveMode;
 
     const value = useMemo(() => ({
         mode: effectiveMode,
         isAuto,
+        settingValue,
         toggleTheme,
         resetToAuto,
-    }), [effectiveMode, isAuto, toggleTheme, resetToAuto]);
+        setThemeMode,
+    }), [effectiveMode, isAuto, settingValue, toggleTheme, resetToAuto, setThemeMode]);
 
     return (
         <ThemeModeContext.Provider value={value}>

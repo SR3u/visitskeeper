@@ -1,9 +1,10 @@
 import React, {useState} from 'react';
 import {Divider, IconButton, Menu, MenuItem, Tooltip, Typography} from '@mui/material';
-import {UserIcon, PencilIcon, UsersIcon, LogOutIcon} from 'lucide-react';
+import {UserIcon, PencilIcon, UsersIcon, LogOutIcon, SettingsIcon} from 'lucide-react';
 import {useAuth} from './AuthContext';
 import UserEditDialog from './UserEditDialog';
 import UsersAdminDialog from './UsersAdminDialog';
+import SettingsDialog from './SettingsDialog';
 
 /**
  * Иконка меню пользователя справа сверху.
@@ -14,6 +15,7 @@ const UserMenu = () => {
     const [anchorEl, setAnchorEl] = useState(null);
     const [editSelfOpen, setEditSelfOpen] = useState(false);
     const [usersAdminOpen, setUsersAdminOpen] = useState(false);
+    const [settingsOpen, setSettingsOpen] = useState(false);
 
     const open = Boolean(anchorEl);
 
@@ -45,6 +47,12 @@ const UserMenu = () => {
                 }}>
                     <PencilIcon/>&nbsp;Редактировать профиль
                 </MenuItem>
+                <MenuItem onClick={() => {
+                    handleClose();
+                    setSettingsOpen(true);
+                }}>
+                    <SettingsIcon/>&nbsp;Настройки
+                </MenuItem>
                 {isAdmin && (
                     <MenuItem onClick={() => {
                         handleClose();
@@ -71,6 +79,7 @@ const UserMenu = () => {
                 }}
             />
             <UsersAdminDialog open={usersAdminOpen} onClose={() => setUsersAdminOpen(false)}/>
+            <SettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)}/>
         </>
     );
 };
