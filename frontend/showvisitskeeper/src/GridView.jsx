@@ -118,7 +118,10 @@ function GridView({columns, fetchItems, fetchItemsState, itemsType, onItemClick,
             onCellClick={onCellClickF}
             disableRowSelectionOnClick
             getRowClassName={getRowClassName}
-            sx={sx}
+            sx={{
+                ...(sx || {}),
+                ...(showFirstLastPageButtons ? {'.MuiDataGrid-footerContainer': {height: 'auto', minHeight: 'auto', overflow: 'visible'}} : {}),
+            }}
             slotProps={{
                 basePagination: {
                     showFirstButton: !!showFirstLastPageButtons,
@@ -127,6 +130,8 @@ function GridView({columns, fetchItems, fetchItemsState, itemsType, onItemClick,
                     // всё помещается (уменьшены отступы; `paginationNoWrap` — одна строка без переноса)
                     ...(showFirstLastPageButtons ? {
                         sx: {
+                            // не скроллить саму пагинацию и не обрезать её футером
+                            '&.MuiTablePagination-root': {overflow: 'visible', maxHeight: 'none', minHeight: 'auto', flexShrink: 0},
                             '.MuiTablePagination-toolbar': {minHeight: 36, paddingLeft: 4, paddingRight: 4, flexWrap: paginationNoWrap ? 'nowrap' : 'wrap', rowGap: 0.5},
                             '.MuiTablePagination-displayedRows': {margin: 0, whiteSpace: 'nowrap'},
                             '.MuiTablePagination-actions': {marginLeft: 'auto', display: 'flex', flexWrap: paginationNoWrap ? 'nowrap' : 'wrap'},
