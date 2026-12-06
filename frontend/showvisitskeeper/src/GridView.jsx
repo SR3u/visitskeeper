@@ -4,7 +4,7 @@ import {itemName} from "./ItemViewUtil";
 import {translateItemType} from "./util";
 
 
-function GridView({columns, fetchItems, fetchItemsState, itemsType, onItemClick, initialPaginationModel, onPaginationModelChange, itemPreProcess, getRowClassName, sx, showFirstLastPageButtons}) {
+function GridView({columns, fetchItems, fetchItemsState, itemsType, onItemClick, initialPaginationModel, onPaginationModelChange, itemPreProcess, getRowClassName, sx, showFirstLastPageButtons, paginationNoWrap}) {
 
     if (typeof (columns) == 'string') {
         columns = JSON.parse(columns);
@@ -124,13 +124,13 @@ function GridView({columns, fetchItems, fetchItemsState, itemsType, onItemClick,
                     showFirstButton: !!showFirstLastPageButtons,
                     showLastButton: !!showFirstLastPageButtons,
                     // компактная пагинация: вместе с кнопками «в начало/в конец»
-                    // всё помещается в узкую таблицу (уменьшены отступы, разрешён перенос на новую строку)
+                    // всё помещается (уменьшены отступы; `paginationNoWrap` — одна строка без переноса)
                     ...(showFirstLastPageButtons ? {
                         sx: {
-                            '.MuiTablePagination-toolbar': {minHeight: 44, paddingLeft: 4, paddingRight: 4, flexWrap: 'wrap', rowGap: 0.5},
+                            '.MuiTablePagination-toolbar': {minHeight: 36, paddingLeft: 4, paddingRight: 4, flexWrap: paginationNoWrap ? 'nowrap' : 'wrap', rowGap: 0.5},
                             '.MuiTablePagination-displayedRows': {margin: 0, whiteSpace: 'nowrap'},
-                            '.MuiTablePagination-actions': {marginLeft: 'auto', display: 'flex', flexWrap: 'wrap'},
-                            '.MuiTablePagination-actions .MuiIconButton-root': {padding: 4},
+                            '.MuiTablePagination-actions': {marginLeft: 'auto', display: 'flex', flexWrap: paginationNoWrap ? 'nowrap' : 'wrap'},
+                            '.MuiTablePagination-actions .MuiIconButton-root': {padding: 2},
                         },
                     } : {}),
                 },
