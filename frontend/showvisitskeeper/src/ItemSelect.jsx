@@ -183,7 +183,7 @@ const ItemSelect = ({label, kind, selectedItems, onChange, fetchItems, multiple}
                         </IconButton>
                     </Tooltip>
                 </Stack>
-                <Box sx={{height: 480, display: 'flex', flexDirection: 'column', px: 2}}>
+                <Box sx={{height: 560, display: 'flex', flexDirection: 'column', px: 2}}>
                     <TextField
                         autoFocus
                         type="text"
@@ -211,7 +211,7 @@ const ItemSelect = ({label, kind, selectedItems, onChange, fetchItems, multiple}
                             ) : null,
                         }}
                     />
-                    <Box sx={{flexGrow: 1, overflow: 'auto'}}>
+                    <Box sx={{flexGrow: 1, minHeight: 0, overflow: 'auto'}}>
                         <GridView
                             columns={gridColumns}
                             fetchItems={gridFetchItems}
