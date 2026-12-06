@@ -138,8 +138,8 @@ function GridView({columns, fetchItems, fetchItemsState, itemsType, onItemClick,
                             '.MuiTablePagination-actions .MuiIconButton-root': {padding: 2},
                             // мобильный адаптив: освобождаем место, чтобы поместилась кнопка «в конец»
                             '@media (max-width: 600px)': {
-                                '&.MuiTablePagination-root': {paddingLeft: 0, paddingRight: 0},
-                                '.MuiTablePagination-toolbar': {paddingLeft: 0, paddingRight: 0},
+                                '&.MuiTablePagination-root': {paddingLeft: 4, paddingRight: 4},
+                                '.MuiTablePagination-toolbar': {paddingLeft: 4, paddingRight: 4},
                                 '.MuiTablePagination-input': {display: 'none'},
                                 '.MuiTablePagination-selectLabel': {display: 'none'},
                                 '.MuiTablePagination-displayedRows': {fontSize: 11},
