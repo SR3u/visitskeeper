@@ -183,7 +183,7 @@ const ItemSelect = ({label, kind, selectedItems, onChange, fetchItems, multiple}
                         </IconButton>
                     </Tooltip>
                 </Stack>
-                <Box sx={{height: 420, display: 'flex', flexDirection: 'column', px: 2}}>
+                <Box sx={{height: 480, display: 'flex', flexDirection: 'column', px: 2}}>
                     <TextField
                         autoFocus
                         type="text"
@@ -219,7 +219,6 @@ const ItemSelect = ({label, kind, selectedItems, onChange, fetchItems, multiple}
                             onItemClick={handleItemClick}
                             fetchItemsState={term}
                             showFirstLastPageButtons
-                            paginationNoWrap
                             getRowClassName={(params) => (isDraftSelected(params.row?.uuid ?? params.row?.id) ? SELECTED_ROW_CLASS : '')}
                             sx={{
                                 [`& .MuiDataGrid-row.${SELECTED_ROW_CLASS}`]: {
