@@ -11,8 +11,6 @@ import sr3u.showvisitskeeper.repo.repositories.ImageRepository;
 
 import javax.imageio.ImageIO;
 import java.awt.Color;
-import java.awt.Font;
-import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
@@ -321,6 +319,7 @@ public class ImageStorageService {
     }
 
     private static void writePlaceholderPng(Path file, String label) throws IOException {
+        // Не используем Font/FontMetrics: в minimal Docker-образах (Alpine) может отсутствовать fontconfig.
         int size = 128;
         BufferedImage image = new BufferedImage(size, size, BufferedImage.TYPE_INT_RGB);
         Graphics2D g = image.createGraphics();
@@ -330,12 +329,12 @@ public class ImageStorageService {
             g.fillRect(0, 0, size, size);
             g.setColor(new Color(170, 170, 170));
             g.drawRect(4, 4, size - 9, size - 9);
+            g.setColor(new Color(190, 190, 190));
+            g.fillOval(48, 34, 32, 32);
+            g.fillRoundRect(32, 76, 64, 42, 24, 24);
             g.setColor(new Color(120, 120, 120));
-            g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 72));
-            FontMetrics metrics = g.getFontMetrics();
-            int x = (size - metrics.stringWidth(label)) / 2;
-            int y = (size - metrics.getHeight()) / 2 + metrics.getAscent();
-            g.drawString(label, x, y);
+            g.drawOval(48, 34, 32, 32);
+            g.drawRoundRect(32, 76, 64, 42, 24, 24);
         } finally {
             g.dispose();
         }
