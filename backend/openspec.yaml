@@ -30,12 +30,124 @@ servers:
 tags:
   - name: Auth
     description: Аутентификация и управление пользователями
+  - name: Images
+    description: Локально сохранённые картинки
   - name: Item
     description: Получение информации об отдельных сущностях и их поиск
   - name: Search
     description: Общий поиск по всем типам сущностей
 
 paths:
+  /images/{id}:
+    get:
+      tags: [Images]
+      summary: Выдать локально сохранённую картинку
+      description: |
+        Возвращает файл изображения из папки картинок (свойство `app.images.storage-dir`,
+        по умолчанию `/visitskeeper/storage/images`). Идентификатор картинки — UUID из таблицы `images`.
+        Картинки-плейсхолдеры тоже хранятся локально в той же папке.
+        Для плейсхолдеров `id` может быть человекочитаемым: `placeholder`, `placeholder-person`;
+        обычные картинки адресуются UUID записи `images` или именем файла в папке `images`.
+      operationId: getImage
+      security: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            description: Имя файла в папке `images` без расширения
+          description: Имя файла в папке `images` без расширения; также поддерживаются UUID записи `images`, имя файла с расширением и id плейсхолдера
+      responses:
+        '200':
+          description: Бинарное содержимое изображения
+          content:
+            image/*:
+              schema:
+                type: string
+                format: binary
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /images/upload:
+    post:
+      tags: [Images]
+      summary: Загрузить картинку из файла
+      operationId: uploadImage
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: Картинка сохранена локально
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImageInfo'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /images/upload-url:
+    post:
+      tags: [Images]
+      summary: Загрузить картинку по ссылке
+      description: Скачать изображение по http/https-ссылке, сохранить локально, создать запись в `images`.
+      operationId: uploadImageUrl
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [url]
+              properties:
+                url:
+                  type: string
+                  format: uri
+      responses:
+        '200':
+          description: Картинка скачана и сохранена локально
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImageInfo'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /images/from-url:
+    post:
+      tags: [Images]
+      summary: Загрузить картинку по ссылке (алиас `/images/upload-url`)
+      operationId: uploadImageFromUrl
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [url]
+              properties:
+                url:
+                  type: string
+                  format: uri
+      responses:
+        '200':
+          description: Картинка скачана и сохранена локально
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImageInfo'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
   /auth/login:
     post:
       tags: [Auth]
@@ -1145,6 +1257,20 @@ components:
       description: Недостаточно прав (требуется роль WRITE/ADMIN или ADMIN)
 
   schemas:
+    ImageInfo:
+      type: object
+      description: Результат загрузки картинки; `url` — адрес выдачи `/images/{id}`, `path` — локальный путь к файлу
+      properties:
+        id:
+          type: string
+          format: uuid
+        path:
+          type: string
+          nullable: true
+        url:
+          type: string
+      required: [id, url]
+
     PagesInfo:
       type: object
       description: Метаданные страницы; поля `pages`, `items`, `page` всегда присутствуют
@@ -1179,6 +1305,7 @@ components:
           type: string
           maxLength: 8192
           nullable: true
+          description: Адрес локально сохранённой картинки `/images/{id}`; пусто — без картинки; плейсхолдер подставляется при отображении
 
     VenueWrite:
       type: object

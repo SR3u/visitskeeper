@@ -15,6 +15,7 @@ import GridView from "./GridView";
 import React from "react";
 import {styled} from '@mui/material/styles';
 import FullscreenImage from "./FullscreenImage";
+import {imageSrc} from "./imageUtils";
 
 let subfieldDisplayName = (f) => f?.displayName;
 
@@ -138,17 +139,11 @@ export function avatarUrlFix(avatarUrl, type = 'unknown') {
 }
 
 export function generalAvatarUrlFix(avatarUrl) {
-    if (!avatarUrl) {
-        avatarUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS0I-0FDp-wBLGtpeOT-IGF8JHcmRAQiQBWneXpGk8RPA&s=10"
-    }
-    return avatarUrl;
+    return imageSrc(avatarUrl, 'unknown');
 }
 
 export function personAvatarUrlFix(avatarUrl) {
-    if (!avatarUrl) {
-        avatarUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSyuW3mEEsxF2ck3SFVq5yho3Kva3Yyt-jSCg&s"
-    }
-    return avatarUrl;
+    return imageSrc(avatarUrl, 'person');
 }
 
 export const Item = styled(Paper)(({theme}) => ({

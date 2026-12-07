@@ -2,6 +2,7 @@ import React, {useEffect, useState} from 'react';
 import {Box, Button, Dialog, IconButton, MenuItem, Stack, TextField, Typography} from '@mui/material';
 import {XIcon} from 'lucide-react';
 import ItemSelect from './ItemSelect';
+import ImageField from './ImageField';
 import {fetchCompositions, fetchItem, fetchProductions, fetchSearch} from './util';
 import {initialFormFor, buildPayloadForKind} from './itemForm';
 
@@ -151,11 +152,11 @@ const ItemEditorDialog = ({open, kind, item, currentUser, onClose, onSave, onMer
                                     onChange={(e) => setField('fullName', e.target.value)}
                                     fullWidth
                                 />
-                                <TextField
-                                    label="Ссылка на аватар"
+                                <ImageField
+                                    kind="person"
+                                    label="Картинка"
                                     value={form.avatarUrl}
-                                    onChange={(e) => setField('avatarUrl', e.target.value)}
-                                    fullWidth
+                                    onChange={(value) => setField('avatarUrl', value)}
                                 />
                             </>
                         )}
@@ -174,11 +175,11 @@ const ItemEditorDialog = ({open, kind, item, currentUser, onClose, onSave, onMer
                                     onChange={(e) => setField('fullName', e.target.value)}
                                     fullWidth
                                 />
-                                <TextField
-                                    label="Ссылка на аватар"
+                                <ImageField
+                                    kind="venue"
+                                    label="Картинка"
                                     value={form.avatarUrl}
-                                    onChange={(e) => setField('avatarUrl', e.target.value)}
-                                    fullWidth
+                                    onChange={(value) => setField('avatarUrl', value)}
                                 />
                             </>
                         )}
@@ -197,11 +198,11 @@ const ItemEditorDialog = ({open, kind, item, currentUser, onClose, onSave, onMer
                                     onChange={(e) => setField('shortName', e.target.value)}
                                     fullWidth
                                 />
-                                <TextField
-                                    label="Ссылка на аватар"
+                                <ImageField
+                                    kind="composition_type"
+                                    label="Картинка"
                                     value={form.avatarUrl}
-                                    onChange={(e) => setField('avatarUrl', e.target.value)}
-                                    fullWidth
+                                    onChange={(value) => setField('avatarUrl', value)}
                                 />
                             </>
                         )}
@@ -236,11 +237,11 @@ const ItemEditorDialog = ({open, kind, item, currentUser, onClose, onSave, onMer
                                     multiple
                                     fetchItems={searchPersons}
                                 />
-                                <TextField
-                                    label="Ссылка на аватар"
+                                <ImageField
+                                    kind="composition"
+                                    label="Картинка"
                                     value={form.avatarUrl}
-                                    onChange={(e) => setField('avatarUrl', e.target.value)}
-                                    fullWidth
+                                    onChange={(value) => setField('avatarUrl', value)}
                                 />
                             </>
                         )}
@@ -273,11 +274,11 @@ const ItemEditorDialog = ({open, kind, item, currentUser, onClose, onSave, onMer
                                     inputProps={{multiline: 'true'}}
                                     sx={MULTILINE_SCROLL_SX}
                                 />
-                                <TextField
-                                    label="Ссылка на аватар"
+                                <ImageField
+                                    kind="production"
+                                    label="Картинка"
                                     value={form.avatarUrl}
-                                    onChange={(e) => setField('avatarUrl', e.target.value)}
-                                    fullWidth
+                                    onChange={(value) => setField('avatarUrl', value)}
                                 />
                             </>
                         )}

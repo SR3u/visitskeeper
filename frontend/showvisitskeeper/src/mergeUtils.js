@@ -1,3 +1,5 @@
+import React from 'react';
+import {imageSrc, placeholderImageUrl} from './imageUtils';
 import {itemName} from './ItemViewUtil';
 
 /** Отображаемое имя вложенной сущности. */
@@ -76,30 +78,30 @@ export const MERGE_FIELDS = {
         {key: 'type', label: 'Тип', type: 'text'},
         {key: 'shortName', label: 'Короткое имя', type: 'text'},
         {key: 'fullName', label: 'Полное имя', type: 'text'},
-        {key: 'avatarUrl', label: 'Ссылка на аватар', type: 'text'},
+        {key: 'avatarUrl', label: 'Картинка', type: 'image'},
     ],
     venue: [
         {key: 'shortName', label: 'Короткое имя', type: 'text'},
         {key: 'fullName', label: 'Полное имя', type: 'text'},
-        {key: 'avatarUrl', label: 'Ссылка на аватар', type: 'text'},
+        {key: 'avatarUrl', label: 'Картинка', type: 'image'},
     ],
     composition_type: [
         {key: 'value', label: 'Значение', type: 'text'},
         {key: 'shortName', label: 'Короткое имя', type: 'text'},
-        {key: 'avatarUrl', label: 'Ссылка на аватар', type: 'text'},
+        {key: 'avatarUrl', label: 'Картинка', type: 'image'},
     ],
     composition: [
         {key: 'name', label: 'Название', type: 'text'},
         {key: 'fullName', label: 'Полное название', type: 'text'},
         {key: 'type', label: 'Тип', type: 'entity'},
         {key: 'composers', label: 'Композиторы', type: 'entityList'},
-        {key: 'avatarUrl', label: 'Ссылка на аватар', type: 'text'},
+        {key: 'avatarUrl', label: 'Картинка', type: 'image'},
     ],
     production: [
         {key: 'composition', label: 'Произведение', type: 'entity'},
         {key: 'directors', label: 'Режиссёры', type: 'entityList'},
         {key: 'notes', label: 'Заметка', type: 'text'},
-        {key: 'avatarUrl', label: 'Ссылка на аватар', type: 'text'},
+        {key: 'avatarUrl', label: 'Картинка', type: 'image'},
     ],
     visit: [
         {key: 'date', label: 'Дата', type: 'text'},
@@ -115,6 +117,28 @@ export const MERGE_FIELDS = {
 
 /** Поля рендеринга значения. */
 export function renderMergeValue(value, field, kind) {
+    if (field.type === 'image') {
+        // картинка или плейсхолдер
+        const src = imageSrc(value, kind);
+        return React.createElement('img', {
+            src,
+            alt: '',
+            style: {
+                width: 96,
+                height: 96,
+                objectFit: 'cover',
+                borderRadius: 4,
+                border: '1px solid rgba(127,127,127,0.3)',
+                display: 'block',
+            },
+            onError: (e) => {
+                const placeholder = placeholderImageUrl(kind);
+                if (e.currentTarget.src !== placeholder) {
+                    e.currentTarget.src = placeholder;
+                }
+            },
+        });
+    }
     if (value == null || value === '') return '—';
     if (field.type === 'entity') {
         return nestedName(value) || '—';

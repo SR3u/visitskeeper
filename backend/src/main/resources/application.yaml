@@ -3,5 +3,12 @@ app.db.drop.all.on.restart: false
 app.db.import.on.startup: auto
 app.cors.origins: "*"
 
+# Папка для локально сохранённых картинок (по умолчанию /visitskeeper/storage/images)
+app.images.storage-dir: /visitskeeper/storage/images
+
+# Фоновая миграция картинок с внешних url на локальное хранение
+app.images.migration.initial-delay-ms: 30000
+app.images.migration.fixed-delay-ms: 3600000
+
 # Начальный администратор (создаётся первым при пустой таблице пользователей)
 app.admin.password: admin

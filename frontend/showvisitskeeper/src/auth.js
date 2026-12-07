@@ -43,9 +43,11 @@ function emitUnauthorized() {
  * fetch с заголовком Authorization и обработкой 401.
  */
 export async function apiFetch(url, options = {}) {
+    const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
     const headers = {
         'Accept': 'application/json',
-        'Content-Type': 'application/json',
+        // multipart/form-data Content-Type задаёт браузер (с boundary); не переопределять
+        ...(isFormData ? {} : {'Content-Type': 'application/json'}),
         ...(options.headers || {}),
         ...authHeaders(),
     };

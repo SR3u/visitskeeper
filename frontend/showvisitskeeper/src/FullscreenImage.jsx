@@ -2,6 +2,7 @@ import React, {useRef, useState} from "react";
 import {Box, Dialog, IconButton} from "@mui/material";
 import {XIcon} from "lucide-react";
 import {TransformComponent, TransformWrapper} from "react-zoom-pan-pinch";
+import {imageSrc} from "./imageUtils";
 
 function mergeSx(base, extra) {
     const list = Array.isArray(base) ? base.flat(Infinity) : [base];
@@ -129,7 +130,7 @@ export default function FullscreenImage({src, alt, children}) {
                         >
                             <Box
                                 component="img"
-                                src={src}
+                                src={imageSrc(src)}
                                 alt={alt || ""}
                                 draggable={false}
                                 sx={{

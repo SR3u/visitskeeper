@@ -8,6 +8,7 @@ import react from '@vitejs/plugin-react'
 const backendTarget = process.env.VITE_BACKEND_TARGET || 'http://10.0.0.2:16981';
 const apiProxy = {
     '/auth': {target: backendTarget, changeOrigin: true},
+    '/images': {target: backendTarget, changeOrigin: true},
     '/item': {target: backendTarget, changeOrigin: true},
     '/search': {target: backendTarget, changeOrigin: true},
 };
