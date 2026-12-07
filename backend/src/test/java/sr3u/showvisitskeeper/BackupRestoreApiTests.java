@@ -207,6 +207,25 @@ class BackupRestoreApiTests {
     // ------------------------------------------------------------------
 
     @Test
+    void createdBackupFileIsReadWriteForAllOnPosix() throws Exception {
+        java.nio.file.attribute.PosixFileAttributeView posix =
+                Files.getFileAttributeView(backupsDir, java.nio.file.attribute.PosixFileAttributeView.class);
+        if (posix == null) {
+            return; // Windows: POSIX permissions недоступны; проверяется ACL-ветка
+        }
+
+        String backupName = createBackup();
+        var permissions = Files.getPosixFilePermissions(backupsDir.resolve(backupName));
+        assertThat(permissions).containsExactlyInAnyOrder(
+                java.nio.file.attribute.PosixFilePermission.OWNER_READ,
+                java.nio.file.attribute.PosixFilePermission.OWNER_WRITE,
+                java.nio.file.attribute.PosixFilePermission.GROUP_READ,
+                java.nio.file.attribute.PosixFilePermission.GROUP_WRITE,
+                java.nio.file.attribute.PosixFilePermission.OTHERS_READ,
+                java.nio.file.attribute.PosixFilePermission.OTHERS_WRITE);
+    }
+
+    @Test
     void restoreBackupReplacesDataAndImages() throws Exception {
         String originalPersonId = createPerson("original-person");
         byte[] png = pngBytes();
@@ -282,6 +301,28 @@ class BackupRestoreApiTests {
                 .andExpect(status().isBadRequest());
 
         // данные не уничтожены
+        mockMvc.perform(get("/item/person").param("id", personId).header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void restoreRejectsIncompleteArchiveWithoutWipingData() throws Exception {
+        String personId = createPerson("safe-incomplete-person");
+        Files.createDirectories(backupsDir);
+        Path incomplete = backupsDir.resolve("incomplete.zip");
+        try (java.util.zip.ZipOutputStream zos = new java.util.zip.ZipOutputStream(Files.newOutputStream(incomplete))) {
+            zos.putNextEntry(new ZipEntry("data/"));
+            zos.closeEntry();
+            zos.putNextEntry(new ZipEntry("images/"));
+            zos.closeEntry();
+            zos.putNextEntry(new ZipEntry("data/persons.json"));
+            zos.write("[]".getBytes(StandardCharsets.UTF_8));
+            zos.closeEntry();
+        }
+
+        mockMvc.perform(post("/admin/backups/restore").param("name", "incomplete.zip").header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isBadRequest());
+
         mockMvc.perform(get("/item/person").param("id", personId).header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk());
     }

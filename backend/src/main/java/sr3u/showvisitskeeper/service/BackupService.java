@@ -41,11 +41,19 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.attribute.AclEntry;
+import java.nio.file.attribute.AclEntryPermission;
+import java.nio.file.attribute.AclEntryType;
+import java.nio.file.attribute.AclFileAttributeView;
+import java.nio.file.attribute.PosixFilePermission;
+import java.nio.file.attribute.PosixFilePermissions;
+import java.nio.file.attribute.UserPrincipal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -92,6 +100,10 @@ public class BackupService {
             VENUES_FILE, VISITS_FILE, IMAGES_FILE, USERS_FILE, IMPORTS_FILE);
 
     public static final String DEFAULT_BACKUPS_DIR = "/visitskeeper/storage/backups";
+
+    /** POSIX: read+write for owner, group, others (0666); execute bits are not added. */
+    private static final Set<PosixFilePermission> BACKUP_FILE_PERMISSIONS =
+            PosixFilePermissions.fromString("rw-rw-rw-");
 
     private static final DateTimeFormatter BACKUP_NAME_TIME = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
 
@@ -306,6 +318,7 @@ public class BackupService {
                 addImages(zos, imageStorageService.imagesDir());
             }
             moveReplacing(tmp, target);
+            makeReadWriteForAll(target);
         } catch (IOException e) {
             throw new UncheckedIOException("Cannot create backup " + name, e);
         } finally {
@@ -359,6 +372,68 @@ public class BackupService {
             Files.copy(file, zos);
             zos.closeEntry();
         }
+    }
+
+    /**
+     * Сделать файл бэкапа читаемым и записываемым для всех пользователей.
+     * POSIX: 0666 (без execute). Windows: выдать Everyone read/write, не меняя права владельца.
+     */
+    private static void makeReadWriteForAll(Path file) {
+        try {
+            Files.setPosixFilePermissions(file, BACKUP_FILE_PERMISSIONS);
+            return;
+        } catch (UnsupportedOperationException e) {
+            // не POSIX (например, Windows NTFS); пробуем ACL
+            grantEveryoneReadWriteOnWindows(file);
+            return;
+        } catch (IOException e) {
+            throw new UncheckedIOException("Cannot set permissions for backup " + file, e);
+        }
+    }
+
+    private static void grantEveryoneReadWriteOnWindows(Path file) {
+        try {
+            AclFileAttributeView view = Files.getFileAttributeView(file, AclFileAttributeView.class);
+            if (view == null) {
+                throw new IOException("POSIX and ACL attributes are not supported for backup permissions");
+            }
+            UserPrincipal everyone = lookupEveryonePrincipal(file);
+            AclEntry grantEveryone = AclEntry.newBuilder()
+                    .setType(AclEntryType.ALLOW)
+                    .setPrincipal(everyone)
+                    .setPermissions(EnumSet.of(
+                            AclEntryPermission.READ_DATA,
+                            AclEntryPermission.WRITE_DATA,
+                            AclEntryPermission.APPEND_DATA,
+                            AclEntryPermission.READ_ATTRIBUTES,
+                            AclEntryPermission.WRITE_ATTRIBUTES,
+                            AclEntryPermission.READ_NAMED_ATTRS,
+                            AclEntryPermission.WRITE_NAMED_ATTRS,
+                            AclEntryPermission.READ_ACL,
+                            AclEntryPermission.DELETE
+                    ))
+                    .build();
+            List<AclEntry> acl = new ArrayList<>(view.getAcl());
+            acl.add(0, grantEveryone);
+            view.setAcl(acl);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Cannot set permissions for backup " + file, e);
+        } catch (UnsupportedOperationException | SecurityException e) {
+            throw new IllegalStateException("Cannot set permissions for backup " + file, e);
+        }
+    }
+
+    private static UserPrincipal lookupEveryonePrincipal(Path file) throws IOException {
+        var lookupService = file.getFileSystem().getUserPrincipalLookupService();
+        IOException lastError = null;
+        for (String name : List.of("Everyone", "\u0412\u0441\u0435")) { // Windows EN + RU: SID S-1-1-0 (World)
+            try {
+                return lookupService.lookupPrincipalByName(name);
+            } catch (java.nio.file.attribute.UserPrincipalNotFoundException e) {
+                lastError = e;
+            }
+        }
+        throw lastError == null ? new IOException("Everyone principal not found") : lastError;
     }
 
     private static void moveReplacing(Path source, Path target) throws IOException {
@@ -454,6 +529,7 @@ public class BackupService {
         Path target = uniqueTarget(backupsDir, safeName);
         try {
             file.transferTo(target.toFile());
+            makeReadWriteForAll(target);
         } catch (IOException e) {
             throw new UncheckedIOException("Cannot save uploaded backup", e);
         }
@@ -508,11 +584,15 @@ public class BackupService {
         Map<String, Integer> counts = new HashMap<>();
 
         try (ZipFile zip = new ZipFile(backup.toFile())) {
-            boolean hasData = DATA_FILES.stream().anyMatch(fileName -> zip.getEntry(DATA_DIR + "/" + fileName) != null);
+            boolean hasData = DATA_FILES.stream().allMatch(fileName -> zip.getEntry(DATA_DIR + "/" + fileName) != null);
             if (!hasData) {
-                throw new BadRequestException("backup does not contain data/");
+                throw new BadRequestException("backup does not contain complete data/");
             }
-
+            boolean hasImagesDir = zip.getEntry(IMAGES_DIR + "/") != null
+                    || zip.stream().anyMatch(entry -> entry.getName().startsWith(IMAGES_DIR + "/"));
+            if (!hasImagesDir) {
+                throw new BadRequestException("backup does not contain images/");
+            }
             List<PersonBackup> persons = readList(zip, PERSONS_FILE, PersonBackup.class);
             List<CompositionTypeBackup> compositionTypes = readList(zip, COMPOSITION_TYPES_FILE, CompositionTypeBackup.class);
             List<CompositionBackup> compositions = readList(zip, COMPOSITIONS_FILE, CompositionBackup.class);
@@ -522,6 +602,8 @@ public class BackupService {
             List<ImageBackup> images = readList(zip, IMAGES_FILE, ImageBackup.class);
             List<UserBackup> users = readList(zip, USERS_FILE, UserBackup.class);
             List<ImportBackup> imports = readList(zip, IMPORTS_FILE, ImportBackup.class);
+
+            validateRestoreIds(persons, compositionTypes, compositions, productions, venues, visits, images, users, imports);
 
             // Очистка текущих данных
             visitRepository.deleteAll();
@@ -687,6 +769,36 @@ public class BackupService {
         return new RestoreResult(backup.getFileName().toString(), true, counts);
     }
 
+    private static void validateRestoreIds(
+            List<PersonBackup> persons,
+            List<CompositionTypeBackup> compositionTypes,
+            List<CompositionBackup> compositions,
+            List<ProductionBackup> productions,
+            List<VenueBackup> venues,
+            List<VisitBackup> visits,
+            List<ImageBackup> images,
+            List<UserBackup> users,
+            List<ImportBackup> imports
+    ) {
+        requireIds(PERSONS_FILE, persons, PersonBackup::id);
+        requireIds(COMPOSITION_TYPES_FILE, compositionTypes, CompositionTypeBackup::id);
+        requireIds(COMPOSITIONS_FILE, compositions, CompositionBackup::id);
+        requireIds(PRODUCTIONS_FILE, productions, ProductionBackup::id);
+        requireIds(VENUES_FILE, venues, VenueBackup::id);
+        requireIds(VISITS_FILE, visits, VisitBackup::id);
+        requireIds(IMAGES_FILE, images, ImageBackup::id);
+        requireIds(USERS_FILE, users, UserBackup::id);
+        requireIds(IMPORTS_FILE, imports, ImportBackup::id);
+    }
+
+    private static <T> void requireIds(String fileName, List<T> items, java.util.function.Function<T, UUID> idExtractor) {
+        for (T item : items) {
+            if (item == null || idExtractor.apply(item) == null) {
+                throw new BadRequestException("backup data file contains entries without id: " + DATA_DIR + "/" + fileName);
+            }
+        }
+    }
+
     private void persistAll(Iterable<?> entities) {
         if (entities == null) {
             return;
@@ -715,6 +827,9 @@ public class BackupService {
                     objectMapper.getTypeFactory().constructCollectionType(List.class, type));
             if (result == null) {
                 throw new BadRequestException("backup data file is not a JSON array: " + DATA_DIR + "/" + fileName);
+            }
+            if (result.stream().anyMatch(java.util.Objects::isNull)) {
+                throw new BadRequestException("backup data file contains null entries: " + DATA_DIR + "/" + fileName);
             }
             return result;
         }
