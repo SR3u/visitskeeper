@@ -1,5 +1,15 @@
 /** Общие построение начальной формы и payload для редактора и слияния. */
 
+export const toLower = (value) => String(value ?? '').toLowerCase();
+
+export const removeWhitespacesAndPunctuation = (value) => (
+    String(value ?? '').replace(/[\s\p{P}]/gu, '')
+);
+
+export const shortNameFromFullName = (fullName) => (
+    removeWhitespacesAndPunctuation(toLower(fullName))
+);
+
 export const initialFormFor = (kind, item) => {
     switch (kind) {
         case 'person':

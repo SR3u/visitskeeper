@@ -4,7 +4,7 @@ import {XIcon} from 'lucide-react';
 import ItemSelect from './ItemSelect';
 import ImageField from './ImageField';
 import {fetchCompositions, fetchItem, fetchProductions, fetchSearch} from './util';
-import {initialFormFor, buildPayloadForKind} from './itemForm';
+import {initialFormFor, buildPayloadForKind, shortNameFromFullName} from './itemForm';
 
 // re-export для обратной совместимости
 export {initialFormFor, buildPayloadForKind};
@@ -31,6 +31,17 @@ const MULTILINE_SCROLL_SX = {
     },
 };
 
+const SHORT_NAME_CONFIG_BY_KIND = {
+    person: {shortNameField: 'shortName', fullNameField: 'fullName'},
+    venue: {shortNameField: 'shortName', fullNameField: 'fullName'},
+    composition_type: {shortNameField: 'shortName', fullNameField: 'value'},
+    composition: {shortNameField: 'name', fullNameField: 'fullName'},
+};
+
+function shortNameFieldForKind(kind) {
+    return SHORT_NAME_CONFIG_BY_KIND[kind]?.shortNameField || 'shortName';
+}
+
 const todayIso = () => {
     const now = new Date();
     const pad = (value) => String(value).padStart(2, '0');
@@ -39,6 +50,7 @@ const todayIso = () => {
 
 const ItemEditorDialog = ({open, kind, item, currentUser, onClose, onSave, onMerge}) => {
     const [form, setForm] = useState(() => initialFormFor(kind, item));
+    const [shortNameUserSet, setShortNameUserSet] = useState(false);
 
     useEffect(() => {
         if (!open) {
@@ -49,6 +61,8 @@ const ItemEditorDialog = ({open, kind, item, currentUser, onClose, onSave, onMer
             next.date = next.date || todayIso();
         }
         setForm(next);
+        const shortNameField = shortNameFieldForKind(kind);
+        setShortNameUserSet(Boolean(String(next[shortNameField] ?? '').trim()));
     }, [open, kind, item]);
 
     useEffect(() => {
@@ -85,6 +99,20 @@ const ItemEditorDialog = ({open, kind, item, currentUser, onClose, onSave, onMer
 
     const setField = (field, value) => {
         setForm((prev) => ({...prev, [field]: value}));
+    };
+
+    const handleFullNameBlur = () => {
+        const config = SHORT_NAME_CONFIG_BY_KIND[kind];
+        if (!config || shortNameUserSet) return;
+        setForm((prev) => ({
+            ...prev,
+            [config.shortNameField]: shortNameFromFullName(prev[config.fullNameField]),
+        }));
+    };
+
+    const setShortNameField = (field, value) => {
+        setShortNameUserSet(true);
+        setField(field, value);
     };
 
     const handleSubmit = async (event) => {
@@ -143,13 +171,14 @@ const ItemEditorDialog = ({open, kind, item, currentUser, onClose, onSave, onMer
                                 <TextField
                                     label="Короткое имя"
                                     value={form.shortName}
-                                    onChange={(e) => setField('shortName', e.target.value)}
+                                    onChange={(e) => setShortNameField('shortName', e.target.value)}
                                     fullWidth
                                 />
                                 <TextField
                                     label="Полное имя"
                                     value={form.fullName}
                                     onChange={(e) => setField('fullName', e.target.value)}
+                                    onBlur={handleFullNameBlur}
                                     fullWidth
                                 />
                                 <ImageField
@@ -166,13 +195,14 @@ const ItemEditorDialog = ({open, kind, item, currentUser, onClose, onSave, onMer
                                     required
                                     label="Короткое имя"
                                     value={form.shortName}
-                                    onChange={(e) => setField('shortName', e.target.value)}
+                                    onChange={(e) => setShortNameField('shortName', e.target.value)}
                                     fullWidth
                                 />
                                 <TextField
                                     label="Полное имя"
                                     value={form.fullName}
                                     onChange={(e) => setField('fullName', e.target.value)}
+                                    onBlur={handleFullNameBlur}
                                     fullWidth
                                 />
                                 <ImageField
@@ -190,12 +220,13 @@ const ItemEditorDialog = ({open, kind, item, currentUser, onClose, onSave, onMer
                                     label="Значение"
                                     value={form.value}
                                     onChange={(e) => setField('value', e.target.value)}
+                                    onBlur={handleFullNameBlur}
                                     fullWidth
                                 />
                                 <TextField
                                     label="Короткое имя"
                                     value={form.shortName}
-                                    onChange={(e) => setField('shortName', e.target.value)}
+                                    onChange={(e) => setShortNameField('shortName', e.target.value)}
                                     fullWidth
                                 />
                                 <ImageField
@@ -212,13 +243,14 @@ const ItemEditorDialog = ({open, kind, item, currentUser, onClose, onSave, onMer
                                     required
                                     label="Название"
                                     value={form.name}
-                                    onChange={(e) => setField('name', e.target.value)}
+                                    onChange={(e) => setShortNameField('name', e.target.value)}
                                     fullWidth
                                 />
                                 <TextField
                                     label="Полное название"
                                     value={form.fullName}
                                     onChange={(e) => setField('fullName', e.target.value)}
+                                    onBlur={handleFullNameBlur}
                                     fullWidth
                                 />
                                 <ItemSelect

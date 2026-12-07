@@ -480,7 +480,7 @@ const GoogleSearchBar = () => {
                             </span>
                         </Tooltip>
                         {canWrite && <ItemTypeMenu onSelect={(type) => openEditor(type, null)}/>}
-                        <UserMenu/>
+                        <UserMenu onOpenPerson={(personId) => selectItem({id: personId, type: 'person'})}/>
                     </Toolbar>
                 </AppBar>
             </Box>
