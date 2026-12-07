@@ -18,6 +18,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
+import sr3u.showvisitskeeper.exceptions.ForbiddenException;
+import sr3u.showvisitskeeper.service.CurrentUserContext;
 import sr3u.showvisitskeeper.service.ImageStorageService;
 
 import java.io.IOException;
@@ -33,6 +35,7 @@ import java.util.UUID;
 public class ImageController {
 
     private final ImageStorageService imageStorageService;
+    private final CurrentUserContext currentUserContext;
 
     /**
      * Выдать картинку с указанным id из папки картинок.
@@ -58,6 +61,7 @@ public class ImageController {
      */
     @PostMapping(value = ImageStorageService.URL_PREFIX + "upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ImageResponse upload(@RequestParam("file") MultipartFile file) throws IOException {
+        requireWrite();
         if (file == null || file.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "File is empty");
         }
@@ -74,6 +78,7 @@ public class ImageController {
     @PostMapping(value = {ImageStorageService.URL_PREFIX + "upload-url", ImageStorageService.URL_PREFIX + "from-url"},
             consumes = MediaType.APPLICATION_JSON_VALUE)
     public ImageResponse uploadUrl(@RequestBody UrlUploadRequest request) {
+        requireWrite();
         if (request == null || request.url() == null || request.url().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "URL is empty");
         }
@@ -84,6 +89,12 @@ public class ImageController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage(), e);
         } catch (RuntimeException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cannot download image: " + e.getMessage(), e);
+        }
+    }
+
+    private void requireWrite() {
+        if (!currentUserContext.require().canWrite()) {
+            throw new ForbiddenException("WRITE or ADMIN role required");
         }
     }
 

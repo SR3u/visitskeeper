@@ -249,17 +249,26 @@ class AuthApiTests {
 
     @Test
     void userEditsSelfAndCannotChangeRole() throws Exception {
-        String token = createUserAndLogin("selfedit", "pass", "READ");
+        String token = createUserAndLogin("selfedit", "pass", "WRITE");
         mockMvc.perform(put("/auth/me").header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"password\":\"newpass\",\"role\":\"ADMIN\"}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.role").value("READ"));
+                .andExpect(jsonPath("$.role").value("WRITE"));
         // старый пароль больше не работает, новый — работает
         mockMvc.perform(post("/auth/login").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"username\":\"selfedit\",\"password\":\"pass\"}"))
                 .andExpect(status().isUnauthorized());
         login("selfedit", "newpass");
+    }
+
+    @Test
+    void readUserCannotEditSelf() throws Exception {
+        String token = createUserAndLogin("readonlyself", "pass", "READ");
+        mockMvc.perform(put("/auth/me").header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"password\":\"newpass\"}"))
+                .andExpect(status().isForbidden());
     }
 
     @Test
@@ -272,7 +281,7 @@ class AuthApiTests {
                 .andReturn();
         String personId = com.jayway.jsonpath.JsonPath.read(person.getResponse().getContentAsString(), "$.id");
 
-        String token = createUserAndLogin("personuser", "pass", "READ");
+        String token = createUserAndLogin("personuser", "pass", "WRITE");
 
         // выбор соответствующего PERSON
         mockMvc.perform(put("/auth/me").header("Authorization", "Bearer " + token)

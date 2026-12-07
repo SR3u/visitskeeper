@@ -24,8 +24,10 @@ import sr3u.showvisitskeeper.dto.write.PersonWrite;
 import sr3u.showvisitskeeper.dto.write.ProductionWrite;
 import sr3u.showvisitskeeper.dto.write.VenueWrite;
 import sr3u.showvisitskeeper.dto.write.VisitWrite;
+import sr3u.showvisitskeeper.exceptions.ForbiddenException;
 import sr3u.showvisitskeeper.service.CompositionService;
 import sr3u.showvisitskeeper.service.CompositionTypeService;
+import sr3u.showvisitskeeper.service.CurrentUserContext;
 import sr3u.showvisitskeeper.service.PersonService;
 import sr3u.showvisitskeeper.service.ProductionService;
 import sr3u.showvisitskeeper.service.VenueService;
@@ -61,6 +63,9 @@ public class ItemController {
     @Autowired
     ProductionService productionService;
 
+    @Autowired
+    CurrentUserContext currentUserContext;
+
     @GetMapping("/person")
     public Object person(@RequestParam(name = "id") UUID id) {
         return personService.personInfo(id);
@@ -69,11 +74,13 @@ public class ItemController {
     @PostMapping("/person")
     @ResponseStatus(HttpStatus.CREATED)
     public Person createPerson(@RequestBody PersonWrite person) {
+        requireWrite();
         return personService.create(person);
     }
 
     @PutMapping("/person")
     public Person updatePerson(@RequestParam(name = "id") UUID id, @RequestBody PersonWrite person) {
+        requireWrite();
         return personService.update(id, person);
     }
 
@@ -81,12 +88,14 @@ public class ItemController {
     public Person mergePerson(@RequestParam(name = "keepId") UUID keepId,
                               @RequestParam(name = "removeId") UUID removeId,
                               @RequestBody PersonWrite person) {
+        requireWrite();
         return personService.merge(keepId, removeId, person);
     }
 
     @DeleteMapping("/person")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deletePerson(@RequestParam(name = "id") UUID id) {
+        requireWrite();
         personService.delete(id);
     }
 
@@ -98,11 +107,13 @@ public class ItemController {
     @PostMapping("/composition")
     @ResponseStatus(HttpStatus.CREATED)
     public Composition createComposition(@RequestBody CompositionWrite composition) {
+        requireWrite();
         return compositionService.create(composition);
     }
 
     @PutMapping("/composition")
     public Composition updateComposition(@RequestParam(name = "id") UUID id, @RequestBody CompositionWrite composition) {
+        requireWrite();
         return compositionService.update(id, composition);
     }
 
@@ -110,12 +121,14 @@ public class ItemController {
     public Composition mergeComposition(@RequestParam(name = "keepId") UUID keepId,
                                         @RequestParam(name = "removeId") UUID removeId,
                                         @RequestBody CompositionWrite composition) {
+        requireWrite();
         return compositionService.merge(keepId, removeId, composition);
     }
 
     @DeleteMapping("/composition")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteComposition(@RequestParam(name = "id") UUID id) {
+        requireWrite();
         compositionService.delete(id);
     }
 
@@ -127,11 +140,13 @@ public class ItemController {
     @PostMapping("/composition_type")
     @ResponseStatus(HttpStatus.CREATED)
     public CompositionType createCompositionType(@RequestBody CompositionTypeWrite compositionType) {
+        requireWrite();
         return compositionTypeService.create(compositionType);
     }
 
     @PutMapping("/composition_type")
     public CompositionType updateCompositionType(@RequestParam(name = "id") UUID id, @RequestBody CompositionTypeWrite compositionType) {
+        requireWrite();
         return compositionTypeService.update(id, compositionType);
     }
 
@@ -139,12 +154,14 @@ public class ItemController {
     public CompositionType mergeCompositionType(@RequestParam(name = "keepId") UUID keepId,
                                                 @RequestParam(name = "removeId") UUID removeId,
                                                 @RequestBody CompositionTypeWrite compositionType) {
+        requireWrite();
         return compositionTypeService.merge(keepId, removeId, compositionType);
     }
 
     @DeleteMapping("/composition_type")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteCompositionType(@RequestParam(name = "id") UUID id) {
+        requireWrite();
         compositionTypeService.delete(id);
     }
 
@@ -177,11 +194,13 @@ public class ItemController {
     @PostMapping("/production")
     @ResponseStatus(HttpStatus.CREATED)
     public Production createProduction(@RequestBody ProductionWrite production) {
+        requireWrite();
         return productionService.create(production);
     }
 
     @PutMapping("/production")
     public Production updateProduction(@RequestParam(name = "id") UUID id, @RequestBody ProductionWrite production) {
+        requireWrite();
         return productionService.update(id, production);
     }
 
@@ -189,12 +208,14 @@ public class ItemController {
     public Production mergeProduction(@RequestParam(name = "keepId") UUID keepId,
                                       @RequestParam(name = "removeId") UUID removeId,
                                       @RequestBody ProductionWrite production) {
+        requireWrite();
         return productionService.merge(keepId, removeId, production);
     }
 
     @DeleteMapping("/production")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteProduction(@RequestParam(name = "id") UUID id) {
+        requireWrite();
         productionService.delete(id);
     }
 
@@ -206,11 +227,13 @@ public class ItemController {
     @PostMapping("/visit")
     @ResponseStatus(HttpStatus.CREATED)
     public Visit createVisit(@RequestBody VisitWrite visit) {
+        requireWrite();
         return visitService.create(visit);
     }
 
     @PutMapping("/visit")
     public Visit updateVisit(@RequestParam(name = "id") UUID id, @RequestBody VisitWrite visit) {
+        requireWrite();
         return visitService.update(id, visit);
     }
 
@@ -218,12 +241,14 @@ public class ItemController {
     public Visit mergeVisit(@RequestParam(name = "keepId") UUID keepId,
                             @RequestParam(name = "removeId") UUID removeId,
                             @RequestBody VisitWrite visit) {
+        requireWrite();
         return visitService.merge(keepId, removeId, visit);
     }
 
     @DeleteMapping("/visit")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteVisit(@RequestParam(name = "id") UUID id) {
+        requireWrite();
         visitService.delete(id);
     }
 
@@ -244,6 +269,12 @@ public class ItemController {
         return visitService.find(id, venueId, directorId, conductorId, composerId, compositionId, artistId, attendeeId, compositionTypeId,
                 productionId,
                 unbox(pageSize), unbox(page));
+    }
+
+    private void requireWrite() {
+        if (!currentUserContext.require().canWrite()) {
+            throw new ForbiddenException("WRITE or ADMIN role required");
+        }
     }
 
     private static Long unbox(Long page) {
@@ -276,11 +307,13 @@ public class ItemController {
     @PostMapping("/venue")
     @ResponseStatus(HttpStatus.CREATED)
     public Venue createVenue(@RequestBody VenueWrite venue) {
+        requireWrite();
         return venueService.create(venue);
     }
 
     @PutMapping("/venue")
     public Venue updateVenue(@RequestParam(name = "id") UUID id, @RequestBody VenueWrite venue) {
+        requireWrite();
         return venueService.update(id, venue);
     }
 
@@ -288,12 +321,14 @@ public class ItemController {
     public Venue mergeVenue(@RequestParam(name = "keepId") UUID keepId,
                             @RequestParam(name = "removeId") UUID removeId,
                             @RequestBody VenueWrite venue) {
+        requireWrite();
         return venueService.merge(keepId, removeId, venue);
     }
 
     @DeleteMapping("/venue")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteVenue(@RequestParam(name = "id") UUID id) {
+        requireWrite();
         venueService.delete(id);
     }
 

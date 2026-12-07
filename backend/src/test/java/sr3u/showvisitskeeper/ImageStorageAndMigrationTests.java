@@ -192,11 +192,32 @@ class ImageStorageAndMigrationTests {
         // multipart upload через MockMvc
         org.springframework.mock.web.MockMultipartFile multipartFile =
                 new org.springframework.mock.web.MockMultipartFile("file", "a.png", "image/png", png);
-        // endpoint требует аутентификации только для /item/**; /images открыт
-        String body = mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart("/images/upload").file(multipartFile))
+        // endpoint требует аутентификации и роль WRITE/ADMIN
+        String body = mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart("/images/upload").file(multipartFile)
+                        .header("Authorization", "Bearer " + adminToken()))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
         assertThat(body).contains("\"id\"");
         assertThat(body).contains("\"url\"");
+    }
+
+    @Test
+    void uploadEndpointRequiresWriteRole() throws Exception {
+        byte[] png = pngBytes();
+        org.springframework.mock.web.MockMultipartFile multipartFile =
+                new org.springframework.mock.web.MockMultipartFile("file", "a.png", "image/png", png);
+        // без токена
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart("/images/upload").file(multipartFile))
+                .andExpect(status().isUnauthorized());
+    }
+
+    private String adminToken() throws Exception {
+        org.springframework.test.web.servlet.MvcResult result = mockMvc.perform(
+                        org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/auth/login")
+                                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                                .content("{\"username\":\"admin\",\"password\":\"admin\"}"))
+                .andExpect(status().isOk())
+                .andReturn();
+        return com.jayway.jsonpath.JsonPath.read(result.getResponse().getContentAsString(), "$.token");
     }
 }

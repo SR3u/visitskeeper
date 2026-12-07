@@ -3,8 +3,17 @@ app.db.drop.all.on.restart: false
 app.db.import.on.startup: auto
 app.cors.origins: "*"
 
+spring:
+  servlet:
+    multipart:
+      max-file-size: 1GB
+      max-request-size: 1GB
+
 # Папка для локально сохранённых картинок (по умолчанию /visitskeeper/storage/images)
 app.images.storage-dir: /visitskeeper/storage/images
+
+# Backup and restore: папка для ZIP-бэкапов
+app.backups.storage-dir: /visitskeeper/storage/backups
 
 # Фоновая миграция картинок с внешних url на локальное хранение
 app.images.migration.initial-delay-ms: 30000

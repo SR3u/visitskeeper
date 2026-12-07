@@ -30,6 +30,8 @@ servers:
 tags:
   - name: Auth
     description: Аутентификация и управление пользователями
+  - name: Backup
+    description: Резервное копирование и восстановление (ADMIN)
   - name: Images
     description: Локально сохранённые картинки
   - name: Item
@@ -94,6 +96,10 @@ paths:
                 $ref: '#/components/schemas/ImageInfo'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
 
   /images/upload-url:
     post:
@@ -148,6 +154,137 @@ paths:
         '400':
           $ref: '#/components/responses/BadRequest'
 
+  /admin/backups:
+    post:
+      tags: [Backup]
+      summary: Создать бэкап (ADMIN)
+      description: |
+        Создаёт ZIP-архив в папке бэкапов (`app.backups.storage-dir`, по умолчанию
+        `/visitskeeper/storage/backups`). Формат архива: папка `images/` — копия папки картинок
+        (`app.images.storage-dir`, по умолчанию `/visitskeeper/storage/images`); папка `data/` —
+        файлы с JSON-массивами всех сущностей базы данных; вложенные сущности заменяются своими id (UUID),
+        по возможности.
+      operationId: createBackup
+      responses:
+        '201':
+          description: Бэкап создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupInfo'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    get:
+      tags: [Backup]
+      summary: Список бэкапов (ADMIN)
+      operationId: listBackups
+      responses:
+        '200':
+          description: Существующие бэкапы (ZIP-архивы в папке бэкапов)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BackupInfo'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /admin/backups/download:
+    get:
+      tags: [Backup]
+      summary: Скачать бэкап (ADMIN)
+      operationId: downloadBackup
+      parameters:
+        - name: name
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Имя файла бэкапа (.zip) в папке бэкапов
+      responses:
+        '200':
+          description: ZIP-архив бэкапа
+          content:
+            application/zip:
+              schema:
+                type: string
+                format: binary
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /admin/backups/upload:
+    post:
+      tags: [Backup]
+      summary: Загрузить бэкап (ADMIN); без восстановления
+      operationId: uploadBackup
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: ZIP-архив бэкапа
+      responses:
+        '200':
+          description: Бэкап сохранён в папке бэкапов (не восстановлен)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupInfo'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /admin/backups/restore:
+    post:
+      tags: [Backup]
+      summary: Восстановить из бэкапа (ADMIN)
+      description: |
+        Восстанавливает данные всех сущностей и картинки из ZIP-архива. Текущие данные заменяются.
+        Роль ADMIN проверяется на backend; на frontend перед вызовом требуется подтверждение вводом кода.
+      operationId: restoreBackup
+      parameters:
+        - name: name
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Имя файла бэкапа (.zip) в папке бэкапов
+      responses:
+        '200':
+          description: Восстановление выполнено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RestoreResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
   /auth/login:
     post:
       tags: [Auth]
@@ -197,7 +334,7 @@ paths:
           $ref: '#/components/responses/Unauthorized'
     put:
       tags: [Auth]
-      summary: Редактирование себя (логин, пароль, выбор PERSON); роль не изменяется
+      summary: Редактирование себя (логин, пароль, выбор PERSON); роль не изменяется; требуется роль WRITE/ADMIN
       operationId: updateMe
       requestBody:
         required: true
@@ -216,6 +353,8 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
 
   /auth/users:
     get:
@@ -1257,6 +1396,41 @@ components:
       description: Недостаточно прав (требуется роль WRITE/ADMIN или ADMIN)
 
   schemas:
+    BackupInfo:
+      type: object
+      description: Сведения о ZIP-бэкапе
+      properties:
+        id:
+          type: string
+          description: Имя файла бэкапа
+        name:
+          type: string
+          description: Имя файла бэкапа
+        size:
+          type: integer
+          format: int64
+          description: Размер архива в байтах
+        createdAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Время создания/последнего изменения архива
+      required: [id, name]
+
+    RestoreResult:
+      type: object
+      description: Результат восстановления из бэкапа
+      properties:
+        name:
+          type: string
+        restored:
+          type: boolean
+        counts:
+          type: object
+          additionalProperties:
+            type: integer
+      required: [name, restored]
+
     ImageInfo:
       type: object
       description: Результат загрузки картинки; `url` — адрес выдачи `/images/{id}`, `path` — локальный путь к файлу

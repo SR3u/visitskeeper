@@ -91,3 +91,10 @@ export function useAuth() {
     }
     return ctx;
 }
+
+/**
+ * Как `useAuth`, но без ошибки вне `AuthProvider` (возвращает `null`).
+ */
+export function useOptionalAuth() {
+    return useContext(AuthContext);
+}

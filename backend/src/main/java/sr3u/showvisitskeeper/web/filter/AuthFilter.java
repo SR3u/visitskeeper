@@ -8,7 +8,6 @@ import org.springframework.core.annotation.Order;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
-import sr3u.showvisitskeeper.entities.Role;
 import sr3u.showvisitskeeper.service.AuthService;
 import sr3u.showvisitskeeper.service.CurrentUser;
 import sr3u.showvisitskeeper.service.CurrentUserContext;
@@ -21,9 +20,10 @@ import java.util.Optional;
  *
  * <ul>
  *   <li>публично: {@code POST /auth/login}, {@code OPTIONS} (CORS);</li>
- *   <li>защищённые пути: {@code /item/**}, {@code /search/**}, {@code /auth/**};</li>
+ *   <li>защищённые пути: {@code /item/**}, {@code /search/**}, {@code /auth/**}, {@code /admin/**};</li>
  *   <li>не-GET на {@code /item/**} требуют роль WRITE/ADMIN;</li>
- *   <li>{@code /auth/users/**} требует роль ADMIN.</li>
+ *   <li>{@code PUT /auth/me}, загрузка картинок требуют роль WRITE/ADMIN;</li>
+ *   <li>{@code /auth/users/**}, {@code /admin/**} требуют роль ADMIN.</li>
  * </ul>
  */
 @Component
@@ -83,7 +83,9 @@ public class AuthFilter extends OncePerRequestFilter {
     static boolean isProtectedPath(String path) {
         return path.startsWith("/item/") || path.equals("/item")
                 || path.startsWith("/search/") || path.equals("/search")
-                || path.startsWith("/auth/") || path.equals("/auth");
+                || path.startsWith("/auth/") || path.equals("/auth")
+                || path.startsWith("/admin/") || path.equals("/admin")
+                || path.equals("/images/upload") || path.equals("/images/upload-url") || path.equals("/images/from-url");
     }
 
     static boolean isPublicPath(String method, String path) {
@@ -91,15 +93,29 @@ public class AuthFilter extends OncePerRequestFilter {
     }
 
     static boolean isAuthorized(CurrentUser user, String method, String path) {
+        // администрирование (в т.ч. бэкапы) — только ADMIN
+        if (path.equals("/admin") || path.startsWith("/admin/")) {
+            return user.isAdmin();
+        }
         // управление пользователями — только ADMIN
         if (path.equals("/auth/users") || path.startsWith("/auth/users/")) {
-            return user.role() == Role.ADMIN;
+            return user.isAdmin();
         }
-        // не-GET на /item/** — WRITE или ADMIN
-        if (!isSafeMethod(method) && (path.equals("/item") || path.startsWith("/item/"))) {
-            return user.canWrite();
+        if (!isSafeMethod(method)) {
+            // не-GET на /item/** — WRITE или ADMIN
+            if (path.equals("/item") || path.startsWith("/item/")) {
+                return user.canWrite();
+            }
+            // изменение своего профиля — WRITE или ADMIN
+            if (path.equals("/auth/me")) {
+                return user.canWrite();
+            }
+            // загрузка картинок — WRITE или ADMIN
+            if (path.equals("/images/upload") || path.equals("/images/upload-url") || path.equals("/images/from-url")) {
+                return user.canWrite();
+            }
         }
-        // /auth/me, /auth/logout и прочие защищённые /auth — любой аутентифицированный пользователь
+        // /auth/logout и прочие защищённые /auth — любой аутентифицированный пользователь
         return true;
     }
 

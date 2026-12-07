@@ -68,6 +68,9 @@ public class AuthController {
     @PutMapping("/me")
     public UserInfo updateMe(@RequestBody UserWrite changes) {
         CurrentUser current = currentUserContext.require();
+        if (!current.canWrite()) {
+            throw new ForbiddenException("WRITE or ADMIN role required");
+        }
         UserEntity updated = userService.updateSelf(current.id(), changes);
         return UserInfo.from(updated);
     }
