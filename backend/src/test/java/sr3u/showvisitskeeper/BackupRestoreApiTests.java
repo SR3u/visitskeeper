@@ -262,6 +262,44 @@ class BackupRestoreApiTests {
     }
 
     @Test
+    void deleteBackupRemovesSelectedBackup() throws Exception {
+        String backupName = createBackup();
+        Path backupPath = backupsDir.resolve(backupName);
+        assertThat(backupPath).exists();
+
+        mockMvc.perform(delete("/admin/backups").param("name", backupName).header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isNoContent());
+
+        assertThat(backupPath).doesNotExist();
+        mockMvc.perform(get("/admin/backups").header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.name=='" + backupName + "')]").doesNotExist());
+    }
+
+    @Test
+    void deleteBackupRejectsUnknownAndInvalidNames() throws Exception {
+        mockMvc.perform(delete("/admin/backups").param("name", "nope.zip").header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(delete("/admin/backups").param("name", "../x.zip").header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void deleteBackupIsAdminOnly() throws Exception {
+        String readToken = createUserAndLogin("backup-delete-read", "pass", "READ");
+        String writeToken = createUserAndLogin("backup-delete-write", "pass", "WRITE");
+        String backupName = createBackup();
+
+        mockMvc.perform(delete("/admin/backups").param("name", backupName).header("Authorization", "Bearer " + readToken))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(delete("/admin/backups").param("name", backupName).header("Authorization", "Bearer " + writeToken))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(delete("/admin/backups").param("name", backupName))
+                .andExpect(status().isUnauthorized());
+        assertThat(backupsDir.resolve(backupName)).exists();
+    }
+
+    @Test
     void uploadBackupAddsZipWithoutRestoring() throws Exception {
         // создаём бэкап, читаем его байты, удаляем из папки, загружаем заново
         String backupName = createBackup();

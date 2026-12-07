@@ -194,6 +194,31 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
 
+  /admin/backups:
+    delete:
+      tags: [Backup]
+      summary: Удалить выбранный бэкап (ADMIN)
+      description: Удаляет ZIP-архив выбранного бэкапа в папке бэкапов; обход каталогов запрещён; несуществующий бэкап — `404`. Только ADMIN.
+      operationId: deleteBackup
+      parameters:
+        - name: name
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Имя файла бэкапа (.zip) в папке бэкапов
+      responses:
+        '204':
+          description: Бэкап удалён
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
   /admin/backups/download:
     get:
       tags: [Backup]

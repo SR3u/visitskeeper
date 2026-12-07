@@ -512,6 +512,17 @@ public class BackupService {
     // Загрузка
     // ------------------------------------------------------------------
 
+    /** Удалить существующий бэкап по имени файла. */
+    public void deleteBackup(String name) {
+        Path backup = resolveBackup(name);
+        try {
+            Files.delete(backup);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Cannot delete backup " + backup, e);
+        }
+        log.info("Deleted backup {}", backup);
+    }
+
     /** Сохранить загруженный бэкап в папку бэкапов (без восстановления). */
     public BackupInfo uploadBackup(MultipartFile file) {
         if (file == null || file.isEmpty()) {

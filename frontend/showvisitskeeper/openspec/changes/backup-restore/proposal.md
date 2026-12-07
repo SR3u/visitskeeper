@@ -13,15 +13,17 @@
 - `BackupGridDialog`: `GridView` с бэкапами; колонки имя/размер/время.
   - mode `restore`: при выборе бэкапа — `BackupRestoreConfirmDialog`; в окне выбора кнопка «Загрузить бэкап»
     открывает `BackupUploadDialog` (drag and drop); по завершении загрузки — `BackupRestoreConfirmDialog`.
-  - mode `manage`: кнопка «Скачать бэкап» (скачивает выбранный в GridView бэкап); кнопка «Загрузить бэкап»
+  - mode `manage`: кнопка «Скачать бэкап» (скачивает выбранный в GridView бэкап); кнопка «Удалить бэкап»
+    удаляет выбранный бэкап после `BackupDeleteDialog`; кнопка «Загрузить бэкап»
     открывает `BackupUploadDialog` (drag and drop); после загрузки без восстановления.
 - `BackupRestoreConfirmDialog`: заголовок «Восстановление из бэкапа»; кнопки «Отмена» и «Восстановить»;
   кнопка «Восстановить» неактивна, пока не введён код подтверждения; код подтверждения — как при удалении
   сущности (`deleteCode`, `confirmationCodeMatches`); случайный UUID выбирается при открытии окна (`randomUuid`).
+- `BackupDeleteDialog`: кнопки «Отмена» и «Удалить»; кнопка «Удалить» неактивна до кода подтверждения;
+  случайный UUID при открытии; удаляется выбранный бэкап.
 - `BackupUploadDialog`: загрузка ZIP-бэкапа; drag and drop; файловый выбор; ошибки загрузки.
-- API-клиент `backups.js`: `createBackup`, `listBackups`, `downloadBackup`, `uploadBackup`, `restoreBackup`.
+- API-клиент `backups.js`: `createBackup`, `listBackups`, `downloadBackup`, `deleteBackup`, `uploadBackup`, `restoreBackup`.
 - `vite.config.js`: dev-proxy `/admin`.
-- `AuthContext`: `useOptionalAuth`.
 
 ## Capabilities
 

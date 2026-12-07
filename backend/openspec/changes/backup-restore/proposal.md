@@ -11,6 +11,7 @@
   - `GET /admin/backups` — список бэкапов;
   - `GET /admin/backups/download?name=<file.zip>` — скачать бэкап;
   - `POST /admin/backups/upload` (multipart `file`) — загрузить бэкап без восстановления;
+  - `DELETE /admin/backups?name=<file.zip>` — удалить выбранный бэкап;
   - `POST /admin/backups/restore?name=<file.zip>` — восстановить из бэкапа.
 - Папка бэкапов: `app.backups.storage-dir`, по умолчанию `/visitskeeper/storage/backups`.
 - Формат бэкапа — ZIP-архив:

@@ -3,7 +3,9 @@ import {Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Stack, T
 import GridView from './GridView';
 import BackupUploadDialog from './BackupUploadDialog';
 import BackupRestoreConfirmDialog from './BackupRestoreConfirmDialog';
-import {backupId, backupName, downloadBackup, listBackups, restoreBackup} from './backups';
+import BackupDeleteDialog from './BackupDeleteDialog';
+import {backupId, backupName, deleteBackup, downloadBackup, listBackups, restoreBackup} from './backups';
+import {useAuth} from './AuthContext';
 
 const columns = [
     {field: 'name', headerName: 'Бэкап', flex: 1, minWidth: 260},
@@ -39,9 +41,18 @@ const BackupGridDialog = ({open, onClose, mode = 'restore', onRestoreComplete}) 
     const restoreMode = mode === 'restore';
     const title = restoreMode ? 'Восстановление из бэкапа' : 'Управление бэкапами';
 
+    let auth = null;
+    try {
+        auth = useAuth();
+    } catch (e) {
+        auth = null;
+    }
+    const isAdmin = auth?.isAdmin === true || auth?.user?.role === 'ADMIN';
+
     const [refreshToken, setRefreshToken] = useState(0);
     const [selectedName, setSelectedName] = useState('');
     const [confirmationName, setConfirmationName] = useState(null);
+    const [deleteConfirmationName, setDeleteConfirmationName] = useState(null);
     const [uploadOpen, setUploadOpen] = useState(false);
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
@@ -97,6 +108,13 @@ const BackupGridDialog = ({open, onClose, mode = 'restore', onRestoreComplete}) 
         }
     };
 
+    const handleDeleteConfirm = async (name) => {
+        await deleteBackup(name);
+        setError('');
+        setSelectedName((current) => (current === name ? '' : current));
+        refresh();
+    };
+
     const handleRestoreConfirm = async (name) => {
         await restoreBackup(name);
         setError('');
@@ -144,12 +162,26 @@ const BackupGridDialog = ({open, onClose, mode = 'restore', onRestoreComplete}) 
                     <Stack direction="row" spacing={1} sx={{width: '100%', justifyContent: 'space-between'}}>
                         <Box>
                             {!restoreMode && (
-                                <Button
-                                    onClick={handleDownload}
-                                    disabled={!selectedName || busy}
-                                >
-                                    Скачать бэкап
-                                </Button>
+                                <Stack direction="row" spacing={1}>
+                                    <Button
+                                        onClick={handleDownload}
+                                        disabled={!selectedName || busy}
+                                    >
+                                        Скачать бэкап
+                                    </Button>
+                                    {isAdmin && (
+                                        <Button
+                                            color="error"
+                                            onClick={() => {
+                                                setError('');
+                                                setDeleteConfirmationName(selectedName);
+                                            }}
+                                            disabled={!selectedName || busy}
+                                        >
+                                            Удалить бэкап
+                                        </Button>
+                                    )}
+                                </Stack>
                             )}
                         </Box>
                         <Stack direction="row" spacing={1}>
@@ -174,6 +206,15 @@ const BackupGridDialog = ({open, onClose, mode = 'restore', onRestoreComplete}) 
                 onUploaded={handleUploaded}
                 title="Загрузка бэкапа"
             />
+
+            {!restoreMode && isAdmin && (
+                <BackupDeleteDialog
+                    open={Boolean(deleteConfirmationName)}
+                    backupName={deleteConfirmationName || ''}
+                    onClose={() => setDeleteConfirmationName(null)}
+                    onConfirm={handleDeleteConfirm}
+                />
+            )}
 
             {restoreMode && (
                 <BackupRestoreConfirmDialog

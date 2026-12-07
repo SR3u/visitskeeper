@@ -8,6 +8,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -77,6 +78,14 @@ public class BackupController {
             throw new BadRequestException("file is empty");
         }
         return backupService.uploadBackup(file);
+    }
+
+    /** Удалить выбранный бэкап. */
+    @DeleteMapping
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@RequestParam(name = "name") String name) {
+        requireAdmin();
+        backupService.deleteBackup(name);
     }
 
     /** Восстановить из выбранного бэкапа. */

@@ -44,6 +44,13 @@ export async function uploadBackup(file) {
     return res.json();
 }
 
+export async function deleteBackup(name) {
+    const res = await apiFetch(BACKUPS_URL + '?name=' + encodeURIComponent(name), {method: 'DELETE'});
+    if (!res.ok) {
+        throw new Error(await errorMessage(res, 'Не удалось удалить бэкап'));
+    }
+}
+
 export async function restoreBackup(name) {
     const res = await apiFetch(BACKUPS_URL + '/restore?name=' + encodeURIComponent(name), {method: 'POST'});
     if (!res.ok) {
