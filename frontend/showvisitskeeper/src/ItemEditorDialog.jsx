@@ -3,6 +3,10 @@ import {Box, Button, Dialog, IconButton, MenuItem, Stack, TextField, Typography}
 import {XIcon} from 'lucide-react';
 import ItemSelect from './ItemSelect';
 import {fetchCompositions, fetchItem, fetchProductions, fetchSearch} from './util';
+import {initialFormFor, buildPayloadForKind} from './itemForm';
+
+// re-export для обратной совместимости
+export {initialFormFor, buildPayloadForKind};
 
 const searchPersons = (term, page, pageSize, kindItems) => fetchSearch(term, page, pageSize, kindItems);
 const searchVenues = (term, page, pageSize, kindItems) => fetchSearch(term, page, pageSize, kindItems);
@@ -32,59 +36,7 @@ const todayIso = () => {
     return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 };
 
-const initialFormFor = (kind, item) => {
-    switch (kind) {
-        case 'person':
-            return {
-                type: item?.type || 'COMPOSER',
-                shortName: item?.shortName || '',
-                fullName: item?.fullName || '',
-                avatarUrl: item?.avatarUrl || '',
-            };
-        case 'venue':
-            return {
-                shortName: item?.shortName || '',
-                fullName: item?.fullName || '',
-                avatarUrl: item?.avatarUrl || '',
-            };
-        case 'composition_type':
-            return {
-                value: item?.value || item?.shortName || '',
-                shortName: item?.shortName || '',
-                avatarUrl: item?.avatarUrl || '',
-            };
-        case 'composition':
-            return {
-                name: item?.name || '',
-                fullName: item?.fullName || '',
-                type: item?.type || null,
-                composers: item?.composers || [],
-                avatarUrl: item?.avatarUrl || '',
-            };
-        case 'production':
-            return {
-                composition: item?.composition || null,
-                directors: item?.directors || [],
-                notes: item?.notes || '',
-                avatarUrl: item?.avatarUrl || '',
-            };
-        case 'visit':
-            return {
-                date: item?.date || '',
-                venue: item?.venue || null,
-                conductor: item?.conductor || null,
-                productions: item?.productions || [],
-                attendees: item?.attendees || [],
-                artists: item?.artists || [],
-                ticketPrice: item?.ticketPrice ?? '',
-                notes: item?.notes || '',
-            };
-        default:
-            return {};
-    }
-};
-
-const ItemEditorDialog = ({open, kind, item, currentUser, onClose, onSave}) => {
+const ItemEditorDialog = ({open, kind, item, currentUser, onClose, onSave, onMerge}) => {
     const [form, setForm] = useState(() => initialFormFor(kind, item));
 
     useEffect(() => {
@@ -134,61 +86,9 @@ const ItemEditorDialog = ({open, kind, item, currentUser, onClose, onSave}) => {
         setForm((prev) => ({...prev, [field]: value}));
     };
 
-    const buildPayload = (form) => {
-        switch (kind) {
-            case 'person':
-                return {
-                    type: form.type,
-                    shortName: form.shortName,
-                    fullName: form.fullName,
-                    avatarUrl: form.avatarUrl,
-                };
-            case 'venue':
-                return {
-                    shortName: form.shortName,
-                    fullName: form.fullName,
-                    avatarUrl: form.avatarUrl,
-                };
-            case 'composition_type':
-                return {
-                    value: form.value,
-                    shortName: form.shortName,
-                    avatarUrl: form.avatarUrl,
-                };
-            case 'composition':
-                return {
-                    name: form.name,
-                    fullName: form.fullName,
-                    typeId: form.type ? form.type.id : null,
-                    composerIds: (form.composers || []).map(p => p?.id),
-                    avatarUrl: form.avatarUrl,
-                };
-            case 'production':
-                return {
-                    compositionId: form.composition ? form.composition.id : null,
-                    directorIds: (form.directors || []).map(p => p?.id),
-                    notes: form.notes,
-                    avatarUrl: form.avatarUrl,
-                };
-            case 'visit':
-                return {
-                    date: form.date || null,
-                    venueId: form.venue ? form.venue.id : null,
-                    conductorId: form.conductor ? form.conductor.id : null,
-                    productionIds: (form.productions || []).map(p => p?.id),
-                    attendeeIds: (form.attendees || []).map(p => p?.id),
-                    artistIds: (form.artists || []).map(p => p?.id),
-                    ticketPrice: form.ticketPrice === '' ? null : form.ticketPrice,
-                    notes: form.notes,
-                };
-            default:
-                return {};
-        }
-    };
-
     const handleSubmit = async (event) => {
         event.preventDefault();
-        const payload = buildPayload(form);
+        const payload = buildPayloadForKind(kind, form);
         const saved = await onSave(payload);
         if (saved) {
             onClose();
@@ -452,9 +352,16 @@ const ItemEditorDialog = ({open, kind, item, currentUser, onClose, onSave}) => {
                                 />
                             </>
                         )}
-                        <Box sx={{display: 'flex', gap: 2, justifyContent: 'flex-end'}}>
-                            <Button onClick={onClose}>Отмена</Button>
-                            <Button variant="contained" type="submit">Сохранить</Button>
+                        <Box sx={{display: 'flex', gap: 2, justifyContent: 'space-between', flexWrap: 'wrap'}}>
+                            {item?.id && onMerge ? (
+                                <Button onClick={onMerge}>
+                                    Слияние
+                                </Button>
+                            ) : <span/>}
+                            <Box sx={{display: 'flex', gap: 2, ml: 'auto'}}>
+                                <Button onClick={onClose}>Отмена</Button>
+                                <Button variant="contained" type="submit">Сохранить</Button>
+                            </Box>
                         </Box>
                     </Stack>
                 </Box>

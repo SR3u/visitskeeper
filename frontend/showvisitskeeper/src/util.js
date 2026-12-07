@@ -107,6 +107,33 @@ export function saveItem(itemType, itemId, item) {
     }).then(res => res.json())
 }
 
+/**
+ * Слияние двух сущностей одного типа.
+ * `keepId` — сущность, которая остаётся (сохраняются переданные поля),
+ * `removeId` — сущность, которая удаляется; все ссылки на неё заменяются на `keepId`.
+ * `item` — полный набор изменяемых полей оставшейся сущности (схема `*Write`).
+ */
+export function mergeItem(itemType, keepId, removeId, item) {
+    var fetchUrl = ITEM_URL + itemType.toLowerCase() + '/merge'
+        + '?keepId=' + encodeURIComponent(keepId)
+        + '&removeId=' + encodeURIComponent(removeId)
+    return apiFetch(fetchUrl, {
+        method: 'POST',
+        body: JSON.stringify(item),
+    }).then(async (res) => {
+        if (!res.ok) {
+            let message = 'Не удалось выполнить слияние'
+            try {
+                const body = await res.json()
+                message = body?.message || body?.error || message
+            } catch (e) {
+            }
+            throw new Error(message)
+        }
+        return res.json()
+    })
+}
+
 export function deleteItem(itemType, itemId) {
     var fetchUrl = ITEM_URL + itemType.toLowerCase() + '?id=' + encodeURIComponent(itemId)
     return apiFetch(fetchUrl, {method: 'DELETE'}).then(async (res) => {
@@ -127,6 +154,15 @@ export function deleteItem(itemType, itemId) {
  */
 export function deleteCode(itemId) {
     return String(itemId || '').replace(/-/g, '').slice(-6).toLowerCase()
+}
+
+/**
+ * Совпадение введённого кода подтверждения без учёта регистра (и лишних пробелов по краям).
+ */
+export function confirmationCodeMatches(value, code) {
+    const normalizedValue = String(value || '').trim().toLowerCase();
+    const normalizedCode = String(code || '').trim().toLowerCase();
+    return normalizedCode.length > 0 && normalizedValue === normalizedCode;
 }
 
 export const ITEM_TYPES = [

@@ -45,6 +45,31 @@ public class VenueService {
         return RepositoryHolder.INSTANCE.getMapper().toVenue(venueRepository.saveAndFlush(entity));
     }
 
+    /**
+     * Слияние двух площадок: {@code keepId} сохраняется с переданными полями,
+     * все ссылки на {@code removeId} переносятся на {@code keepId}, {@code removeId} удаляется.
+     */
+    @Transactional
+    public Venue merge(UUID keepId, UUID removeId, VenueWrite changes) {
+        PersonService.checkMergeIds(keepId, removeId);
+        VenueEntity entity = venueRepository.findById(keepId).orElseThrow(NotFoundException::new);
+        if (venueRepository.findById(removeId).isEmpty()) {
+            throw new NotFoundException();
+        }
+        entity.setShortName(changes.getShortName());
+        entity.setFullName(changes.getFullName());
+        entity.setAvatarUrl(changes.getAvatarUrl());
+        venueRepository.saveAndFlush(entity);
+
+        visitRepository.findByVenueIdIn(List.of(removeId)).forEach(visit -> {
+            visit.setVenueId(keepId);
+            visitRepository.saveAndFlush(visit);
+        });
+        delete(removeId);
+
+        return RepositoryHolder.INSTANCE.getMapper().toVenue(venueRepository.findById(keepId).orElseThrow(NotFoundException::new));
+    }
+
     @Transactional
     public void delete(UUID id) {
         venueRepository.findById(id).orElseThrow(NotFoundException::new);

@@ -8,7 +8,7 @@ import {
     DialogTitle,
     TextField,
 } from '@mui/material';
-import {deleteCode} from './util';
+import {confirmationCodeMatches, deleteCode} from './util';
 import {itemName} from './ItemViewUtil';
 
 const ItemDeleteDialog = ({open, item, onClose, onConfirm}) => {
@@ -26,7 +26,7 @@ const ItemDeleteDialog = ({open, item, onClose, onConfirm}) => {
         }
     }, [open, item?.id]);
 
-    const canDelete = code.length > 0 && value.trim().toLowerCase() === code;
+    const canDelete = confirmationCodeMatches(value, code);
 
     const handleConfirm = async () => {
         if (!canDelete || busy) {

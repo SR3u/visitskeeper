@@ -19,4 +19,17 @@ public final class References {
             ids.remove(id);
         }
     }
+
+    /**
+     * Заменяет идентификатор {@code from} на {@code to} в коллекции, если она инициализирована.
+     * Если {@code to} уже присутствует, дубликат не добавляется; если {@code from} отсутствует — ничего не меняется.
+     */
+    public static void replace(Collection<UUID> ids, UUID from, UUID to) {
+        if (ids == null || from == null) {
+            return;
+        }
+        if (ids.remove(from) && to != null) {
+            ids.add(to);
+        }
+    }
 }

@@ -44,6 +44,31 @@ public class CompositionTypeService {
         return RepositoryHolder.INSTANCE.getMapper().toCompositionType(compositionRepository.saveAndFlush(entity));
     }
 
+    /**
+     * Слияние двух типов произведения: {@code keepId} сохраняется с переданными полями,
+     * все ссылки на {@code removeId} переносятся на {@code keepId}, {@code removeId} удаляется.
+     */
+    @Transactional
+    public CompositionType merge(UUID keepId, UUID removeId, CompositionTypeWrite changes) {
+        PersonService.checkMergeIds(keepId, removeId);
+        CompositionTypeEntity entity = compositionRepository.findById(keepId).orElseThrow(NotFoundException::new);
+        if (compositionRepository.findById(removeId).isEmpty()) {
+            throw new NotFoundException();
+        }
+        entity.setValue(changes.getValue());
+        entity.setShortName(changes.getShortName());
+        entity.setAvatarUrl(changes.getAvatarUrl());
+        compositionRepository.saveAndFlush(entity);
+
+        compositionServiceRepository.findByTypeId(removeId).forEach(composition -> {
+            composition.setTypeId(keepId);
+            compositionServiceRepository.saveAndFlush(composition);
+        });
+        delete(removeId);
+
+        return RepositoryHolder.INSTANCE.getMapper().toCompositionType(compositionRepository.findById(keepId).orElseThrow(NotFoundException::new));
+    }
+
     @Transactional
     public void delete(UUID id) {
         compositionRepository.findById(id).orElseThrow(NotFoundException::new);

@@ -114,6 +114,32 @@ public class ProductionService {
         return mapper.toProduction(productionRepository.saveAndFlush(entity));
     }
 
+    /**
+     * Слияние двух постановок: {@code keepId} сохраняется с переданными полями,
+     * все ссылки на {@code removeId} переносятся на {@code keepId}, {@code removeId} удаляется.
+     */
+    @Transactional
+    public Production merge(UUID keepId, UUID removeId, ProductionWrite changes) {
+        PersonService.checkMergeIds(keepId, removeId);
+        ProductionEntity entity = productionRepository.findById(keepId).orElseThrow(NotFoundException::new);
+        if (productionRepository.findById(removeId).isEmpty()) {
+            throw new NotFoundException();
+        }
+        entity.setCompositionId(changes.getCompositionId());
+        entity.setDirectorIds(changes.getDirectorIds() == null ? new java.util.HashSet<>() : changes.getDirectorIds());
+        entity.setNotes(changes.getNotes());
+        entity.setAvatarUrl(changes.getAvatarUrl());
+        productionRepository.saveAndFlush(entity);
+
+        visitRepository.findByProductionIdsIn(List.of(removeId)).forEach(visit -> {
+            References.replace(visit.getProductionIds(), removeId, keepId);
+            visitRepository.saveAndFlush(visit);
+        });
+        delete(removeId);
+
+        return mapper.toProduction(productionRepository.findById(keepId).orElseThrow(NotFoundException::new));
+    }
+
     @Transactional
     public void delete(UUID id) {
         productionRepository.findById(id).orElseThrow(NotFoundException::new);

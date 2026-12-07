@@ -111,6 +111,33 @@ public class CompositionService {
         return mapper.toComposition(compositionRepository.saveAndFlush(entity));
     }
 
+    /**
+     * Слияние двух произведений: {@code keepId} сохраняется с переданными полями,
+     * все ссылки на {@code removeId} переносятся на {@code keepId}, {@code removeId} удаляется.
+     */
+    @Transactional
+    public Composition merge(UUID keepId, UUID removeId, CompositionWrite changes) {
+        PersonService.checkMergeIds(keepId, removeId);
+        CompositionEntity entity = compositionRepository.findById(keepId).orElseThrow(NotFoundException::new);
+        if (compositionRepository.findById(removeId).isEmpty()) {
+            throw new NotFoundException();
+        }
+        entity.setName(changes.getName());
+        entity.setFullName(changes.getFullName());
+        entity.setTypeId(changes.getTypeId());
+        entity.setComposerIds(changes.getComposerIds() == null ? new java.util.HashSet<>() : changes.getComposerIds());
+        entity.setAvatarUrl(changes.getAvatarUrl());
+        compositionRepository.saveAndFlush(entity);
+
+        productionRepositoryService.findByCompositionIdIn(List.of(removeId)).forEach(production -> {
+            production.setCompositionId(keepId);
+            productionRepositoryService.saveAndFlush(production);
+        });
+        delete(removeId);
+
+        return mapper.toComposition(compositionRepository.findById(keepId).orElseThrow(NotFoundException::new));
+    }
+
     @Transactional
     public void delete(UUID id) {
         compositionRepository.findById(id).orElseThrow(NotFoundException::new);

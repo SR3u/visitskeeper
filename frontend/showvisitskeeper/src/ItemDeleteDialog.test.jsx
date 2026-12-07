@@ -39,6 +39,28 @@ test('delete button is enabled only for the correct code', async () => {
     await waitFor(() => expect(onConfirm).toHaveBeenCalledTimes(1));
 });
 
+test('confirmation code matching is case insensitive', async () => {
+    const onConfirm = vi.fn().mockResolvedValue(undefined);
+    const letterItem = {...item, id: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'}; // код eeeeee
+    render(
+        <ThemeProvider>
+            <ItemDeleteDialog open item={letterItem} onClose={() => {}} onConfirm={onConfirm}/>
+        </ThemeProvider>
+    );
+
+    const input = screen.getByLabelText('Для удаления введите eeeeee');
+    const deleteButton = screen.getByRole('button', {name: 'Удалить'});
+
+    fireEvent.change(input, {target: {value: 'EEEEEE'}});
+    expect(deleteButton).toBeEnabled();
+
+    fireEvent.change(input, {target: {value: 'eEeEeE'}});
+    expect(deleteButton).toBeEnabled();
+
+    fireEvent.change(input, {target: {value: '  EEEEEE  '}}); // пробелы по краям
+    expect(deleteButton).toBeEnabled();
+});
+
 test('cancel closes the dialog without deleting', () => {
     const onClose = vi.fn();
     const onConfirm = vi.fn();

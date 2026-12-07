@@ -105,6 +105,32 @@ public class VisitService {
         return mapper.toVisit(visitRepository.saveAndFlush(entity));
     }
 
+    /**
+     * Слияние двух визитов: {@code keepId} сохраняется с переданными полями, {@code removeId} удаляется.
+     * Входящих ссылок на визит в других сущностях нет; ссылки внутри визита не переносятся.
+     */
+    @Transactional
+    public Visit merge(UUID keepId, UUID removeId, VisitWrite changes) {
+        PersonService.checkMergeIds(keepId, removeId);
+        VisitEntity entity = visitRepository.findById(keepId).orElseThrow(NotFoundException::new);
+        if (visitRepository.findById(removeId).isEmpty()) {
+            throw new NotFoundException();
+        }
+        entity.setDate(changes.getDate());
+        entity.setVenueId(changes.getVenueId());
+        entity.setConductorId(changes.getConductorId());
+        entity.setProductionIds(changes.getProductionIds() == null ? new java.util.HashSet<>() : changes.getProductionIds());
+        entity.setAttendeeIds(changes.getAttendeeIds() == null ? new java.util.HashSet<>() : changes.getAttendeeIds());
+        entity.setArtistIds(changes.getArtistIds() == null ? new java.util.HashSet<>() : changes.getArtistIds());
+        entity.setTicketPrice(changes.getTicketPrice());
+        entity.setNotes(changes.getNotes());
+        visitRepository.saveAndFlush(entity);
+
+        delete(removeId);
+
+        return mapper.toVisit(visitRepository.findById(keepId).orElseThrow(NotFoundException::new));
+    }
+
     @Transactional
     public void delete(UUID id) {
         visitRepository.findById(id).orElseThrow(NotFoundException::new);

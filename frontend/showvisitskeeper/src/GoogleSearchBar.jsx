@@ -16,7 +16,9 @@ import {itemName} from "./ItemViewUtil";
 import ItemTypeMenu from "./ItemTypeMenu";
 import ItemEditorDialog from "./ItemEditorDialog";
 import ItemDeleteDialog from "./ItemDeleteDialog";
-import {deleteItem, fetchEntityOrNull, fetchItem, fetchSearch, saveItem} from "./util";
+import ItemMergeDialog from "./ItemMergeDialog";
+import ItemMergeSearchDialog from "./ItemMergeSearchDialog";
+import {deleteItem, fetchEntityOrNull, fetchItem, fetchSearch, mergeItem, saveItem} from "./util";
 import {emptyHistory, entryFromItem, normalizeEntry, openEntry, removeAt, removeMatching} from "./entityHistory";
 import {parseItemUrl, replaceItemUrl, pushItemUrl, urlForItem} from "./itemUrl";
 import {useAuth} from "./AuthContext";
@@ -69,6 +71,8 @@ const GoogleSearchBar = () => {
 
     const [editor, setEditor] = useState(null); // {kind, item}
     const [deleteTarget, setDeleteTarget] = useState(null); // {kind, item}
+    const [mergeSearch, setMergeSearch] = useState(null); // {kind, leftItem}
+    const [merge, setMerge] = useState(null); // {kind, leftItem, rightItem}
 
     // ---- история навигации между открытыми сущностями ----
     // Список {id, type}; максимум HISTORY_LIMIT=256 не уникальных записей;
@@ -343,6 +347,75 @@ const GoogleSearchBar = () => {
         });
     }, [editor, navigate, applyItem]);
 
+    // ---- слияние двух сущностей ----
+
+    // Кнопка «Слияние» в окне редактирования: закрываем редактор, открываем поиск сущности того же типа.
+    const handleEditorMerge = useCallback(async () => {
+        const kind = editor?.kind;
+        const item = editor?.item;
+        setEditor(null);
+        if (!kind || !item?.id) {
+            return;
+        }
+        let leftItem = item;
+        try {
+            const fresh = await fetchEntityOrNull({id: item.id, type: kind});
+            if (fresh) leftItem = fresh;
+        } catch (e) {
+            // используем данные, уже открытые в редакторе
+        }
+        setMergeSearch({kind, leftItem});
+    }, [editor]);
+
+    const handleMergeSearchClose = useCallback(() => {
+        setMergeSearch(null);
+    }, []);
+
+    // Выбор второй сущности в окне поиска: открываем окно слияния.
+    const handleMergeSearchSelect = useCallback((rightItem) => {
+        if (!mergeSearch) return;
+        const {kind, leftItem} = mergeSearch;
+        setMergeSearch(null);
+        if (!rightItem || !rightItem.id) return;
+        if (leftItem?.id && String(rightItem.id) === String(leftItem.id)) return;
+        setMerge({kind, leftItem, rightItem});
+    }, [mergeSearch]);
+
+    const handleMergeClose = useCallback(() => {
+        setMerge(null); // «Отмена» просто закрывает окно
+    }, []);
+
+    const mergeEntities = useCallback(async (kind, keepId, removeId, payload) => {
+        await mergeItem(kind, keepId, removeId, payload);
+        // удалённая сущность исчезает из локальной истории навигации
+        const removed = normalizeEntry(removeId, kind);
+        historyRef.current = removeMatching(historyRef.current, removed);
+        let kept = null;
+        try {
+            kept = await fetchEntityOrNull({id: keepId, type: kind});
+        } catch (e) {
+            kept = null;
+        }
+        if (kept && kept.id) {
+            applyItem(kept); // открыть оставшуюся сущность; ссылки на другую уже перенесены
+        } else {
+            applyItem(null);
+        }
+        setHeader("Поиск");
+    }, [applyItem]);
+
+    const handleKeepLeft = useCallback(async (payload) => {
+        if (!merge) return;
+        await mergeEntities(merge.kind, merge.leftItem.id, merge.rightItem.id, payload);
+        setMerge(null);
+    }, [merge, mergeEntities]);
+
+    const handleKeepRight = useCallback(async (payload) => {
+        if (!merge) return;
+        await mergeEntities(merge.kind, merge.rightItem.id, merge.leftItem.id, payload);
+        setMerge(null);
+    }, [merge, mergeEntities]);
+
     const selectItem = useCallback((item) => {
         setOpen(false);
         fetchItem(item.id, item.type)
@@ -490,6 +563,7 @@ const GoogleSearchBar = () => {
                 currentUser={user}
                 onClose={closeEditor}
                 onSave={handleEditorSave}
+                onMerge={handleEditorMerge}
             />
             <ItemDeleteDialog
                 open={deleteTarget != null}
@@ -497,6 +571,22 @@ const GoogleSearchBar = () => {
                 item={deleteTarget?.item}
                 onClose={closeDelete}
                 onConfirm={handleDelete}
+            />
+            <ItemMergeSearchDialog
+                open={mergeSearch != null}
+                kind={mergeSearch?.kind}
+                excludeId={mergeSearch?.leftItem?.id}
+                onClose={handleMergeSearchClose}
+                onSelect={handleMergeSearchSelect}
+            />
+            <ItemMergeDialog
+                open={merge != null}
+                kind={merge?.kind}
+                leftItem={merge?.leftItem}
+                rightItem={merge?.rightItem}
+                onCancel={handleMergeClose}
+                onKeepLeft={handleKeepLeft}
+                onKeepRight={handleKeepRight}
             />
             <Snackbar
                 open={!!shareNotice}

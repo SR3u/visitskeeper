@@ -77,6 +77,13 @@ public class ItemController {
         return personService.update(id, person);
     }
 
+    @PostMapping("/person/merge")
+    public Person mergePerson(@RequestParam(name = "keepId") UUID keepId,
+                              @RequestParam(name = "removeId") UUID removeId,
+                              @RequestBody PersonWrite person) {
+        return personService.merge(keepId, removeId, person);
+    }
+
     @DeleteMapping("/person")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deletePerson(@RequestParam(name = "id") UUID id) {
@@ -99,6 +106,13 @@ public class ItemController {
         return compositionService.update(id, composition);
     }
 
+    @PostMapping("/composition/merge")
+    public Composition mergeComposition(@RequestParam(name = "keepId") UUID keepId,
+                                        @RequestParam(name = "removeId") UUID removeId,
+                                        @RequestBody CompositionWrite composition) {
+        return compositionService.merge(keepId, removeId, composition);
+    }
+
     @DeleteMapping("/composition")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteComposition(@RequestParam(name = "id") UUID id) {
@@ -119,6 +133,13 @@ public class ItemController {
     @PutMapping("/composition_type")
     public CompositionType updateCompositionType(@RequestParam(name = "id") UUID id, @RequestBody CompositionTypeWrite compositionType) {
         return compositionTypeService.update(id, compositionType);
+    }
+
+    @PostMapping("/composition_type/merge")
+    public CompositionType mergeCompositionType(@RequestParam(name = "keepId") UUID keepId,
+                                                @RequestParam(name = "removeId") UUID removeId,
+                                                @RequestBody CompositionTypeWrite compositionType) {
+        return compositionTypeService.merge(keepId, removeId, compositionType);
     }
 
     @DeleteMapping("/composition_type")
@@ -164,6 +185,13 @@ public class ItemController {
         return productionService.update(id, production);
     }
 
+    @PostMapping("/production/merge")
+    public Production mergeProduction(@RequestParam(name = "keepId") UUID keepId,
+                                      @RequestParam(name = "removeId") UUID removeId,
+                                      @RequestBody ProductionWrite production) {
+        return productionService.merge(keepId, removeId, production);
+    }
+
     @DeleteMapping("/production")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteProduction(@RequestParam(name = "id") UUID id) {
@@ -184,6 +212,13 @@ public class ItemController {
     @PutMapping("/visit")
     public Visit updateVisit(@RequestParam(name = "id") UUID id, @RequestBody VisitWrite visit) {
         return visitService.update(id, visit);
+    }
+
+    @PostMapping("/visit/merge")
+    public Visit mergeVisit(@RequestParam(name = "keepId") UUID keepId,
+                            @RequestParam(name = "removeId") UUID removeId,
+                            @RequestBody VisitWrite visit) {
+        return visitService.merge(keepId, removeId, visit);
     }
 
     @DeleteMapping("/visit")
@@ -247,6 +282,13 @@ public class ItemController {
     @PutMapping("/venue")
     public Venue updateVenue(@RequestParam(name = "id") UUID id, @RequestBody VenueWrite venue) {
         return venueService.update(id, venue);
+    }
+
+    @PostMapping("/venue/merge")
+    public Venue mergeVenue(@RequestParam(name = "keepId") UUID keepId,
+                            @RequestParam(name = "removeId") UUID removeId,
+                            @RequestBody VenueWrite venue) {
+        return venueService.merge(keepId, removeId, venue);
     }
 
     @DeleteMapping("/venue")

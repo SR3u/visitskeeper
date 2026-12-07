@@ -635,6 +635,168 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
+  /item/person/merge:
+    post:
+      tags: [Item]
+      summary: Слияние двух людей
+      description: Сохранить `keepId` с переданными полями; заменить все ссылки на `removeId` на `keepId`; удалить `removeId`.
+      operationId: mergePerson
+      parameters:
+        - $ref: '#/components/parameters/KeepId'
+        - $ref: '#/components/parameters/RemoveId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PersonWrite'
+      responses:
+        '200':
+          description: Оставшийся человек после слияния
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Person'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /item/composition/merge:
+    post:
+      tags: [Item]
+      summary: Слияние двух произведений
+      description: Сохранить `keepId` с переданными полями; заменить все ссылки на `removeId` на `keepId`; удалить `removeId`.
+      operationId: mergeComposition
+      parameters:
+        - $ref: '#/components/parameters/KeepId'
+        - $ref: '#/components/parameters/RemoveId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompositionWrite'
+      responses:
+        '200':
+          description: Оставшееся произведение после слияния
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Composition'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /item/composition_type/merge:
+    post:
+      tags: [Item]
+      summary: Слияние двух типов произведения
+      description: Сохранить `keepId` с переданными полями; заменить все ссылки на `removeId` на `keepId`; удалить `removeId`.
+      operationId: mergeCompositionType
+      parameters:
+        - $ref: '#/components/parameters/KeepId'
+        - $ref: '#/components/parameters/RemoveId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompositionTypeWrite'
+      responses:
+        '200':
+          description: Оставшийся тип произведения после слияния
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompositionType'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /item/production/merge:
+    post:
+      tags: [Item]
+      summary: Слияние двух постановок
+      description: Сохранить `keepId` с переданными полями; заменить все ссылки на `removeId` на `keepId`; удалить `removeId`.
+      operationId: mergeProduction
+      parameters:
+        - $ref: '#/components/parameters/KeepId'
+        - $ref: '#/components/parameters/RemoveId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductionWrite'
+      responses:
+        '200':
+          description: Оставшаяся постановка после слияния
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Production'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /item/venue/merge:
+    post:
+      tags: [Item]
+      summary: Слияние двух площадок
+      description: Сохранить `keepId` с переданными полями; заменить все ссылки на `removeId` на `keepId`; удалить `removeId`.
+      operationId: mergeVenue
+      parameters:
+        - $ref: '#/components/parameters/KeepId'
+        - $ref: '#/components/parameters/RemoveId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VenueWrite'
+      responses:
+        '200':
+          description: Оставшаяся площадка после слияния
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Venue'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /item/visit/merge:
+    post:
+      tags: [Item]
+      summary: Слияние двух посещений
+      description: Сохранить `keepId` с переданными полями; удалить `removeId`. Входящих ссылок на посещение в других сущностях нет.
+      operationId: mergeVisit
+      parameters:
+        - $ref: '#/components/parameters/KeepId'
+        - $ref: '#/components/parameters/RemoveId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VisitWrite'
+      responses:
+        '200':
+          description: Оставшееся посещение после слияния
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Visit'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
   /item/production/search:
     get:
       tags: [Item]
@@ -824,6 +986,24 @@ components:
       in: query
       required: true
       description: Идентификатор сущности (UUID)
+      schema:
+        type: string
+        format: uuid
+
+    KeepId:
+      name: keepId
+      in: query
+      required: true
+      description: Идентификатор сущности, которая остаётся (UUID); SHALL отличаться от `removeId`
+      schema:
+        type: string
+        format: uuid
+
+    RemoveId:
+      name: removeId
+      in: query
+      required: true
+      description: Идентификатор сущности, которая удаляется (UUID); SHALL отличаться от `keepId`
       schema:
         type: string
         format: uuid
