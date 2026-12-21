@@ -3,7 +3,7 @@ import {Box, Button, Dialog, IconButton, MenuItem, Stack, TextField, Typography}
 import {XIcon} from 'lucide-react';
 import ItemSelect from './ItemSelect';
 import ImageField from './ImageField';
-import {fetchCompositions, fetchItem, fetchProductions, fetchSearch} from './util';
+import {fetchItem, fetchProductions, fetchSearch} from './util';
 import {initialFormFor, buildPayloadForKind, shortNameFromFullName} from './itemForm';
 
 // re-export для обратной совместимости
@@ -12,10 +12,10 @@ export {initialFormFor, buildPayloadForKind};
 const searchPersons = (term, page, pageSize, kindItems) => fetchSearch(term, page, pageSize, kindItems);
 const searchVenues = (term, page, pageSize, kindItems) => fetchSearch(term, page, pageSize, kindItems);
 const searchCompositionsType = (term, page, pageSize, kindItems) => fetchSearch(term, page, pageSize, kindItems);
-const searchCompositions = (term, page, pageSize) => fetchCompositions({page, pageSize}).then((res) => ({
-    ...res,
-    content: (res?.content || []).filter((c) => (c?.name || c?.displayName || '').toLowerCase().includes((term || '').toLowerCase())),
-}));
+// Поиск произведений идёт на сервере: /search/json с item_types_order=COMPOSITION.
+// Локальная фильтрация одной страницы не находила свежесозданные произведения
+// и не учитывала полное название (fullName).
+const searchCompositions = (term, page, pageSize, kindItems) => fetchSearch(term, page, pageSize, kindItems);
 const searchProductions = (term, page, pageSize) => fetchProductions({page, pageSize, s: term});
 
 const ATTENDEE_DEFAULT_TYPES = ['FAMILY', 'OTHER'];

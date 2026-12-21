@@ -8,12 +8,14 @@ import sr3u.showvisitskeeper.dto.Query;
 import sr3u.showvisitskeeper.entities.CompositionEntity;
 import sr3u.showvisitskeeper.entities.CompositionTypeEntity;
 import sr3u.showvisitskeeper.repo.service.CompositionTypeRepositoryService;
-import sr3u.showvisitskeeper.repo.service.CompositionTypeRepositoryService;
 import sr3u.showvisitskeeper.repo.service.CompositionRepositoryService;
 import sr3u.streamz.streams.Streamex;
 
 import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 @Component
 public class CompositionSearcher implements Searcher {
@@ -30,8 +32,16 @@ public class CompositionSearcher implements Searcher {
 
     @Override
     public Streamex<SearchListEntity> find(Query query) {
-        return Streamex.ofCollection(compositionRepository.findByNameContaining(query.getSearchString()))
-                .sorted(Comparator.comparing(CompositionEntity::getName))
+        // Ищем одновременно по короткому (name) и полному (fullName) названию.
+        // Дедупликация по id: одно произведение может совпасть с обоими полями.
+        Map<UUID, CompositionEntity> found = new LinkedHashMap<>();
+        compositionRepository.findByNameContaining(query.getSearchString())
+                .forEach(c -> found.putIfAbsent(c.getId(), c));
+        compositionRepository.findByFullNameContaining(query.getSearchString())
+                .forEach(c -> found.putIfAbsent(c.getId(), c));
+        return Streamex.ofCollection(found.values())
+                .sorted(Comparator.comparing(CompositionEntity::getName,
+                        Comparator.nullsFirst(String::compareTo)))
                 .map(this::toEntity);
     }
 

@@ -36,6 +36,10 @@ public class CompositionRepositoryService implements BaseRepositoryService<Compo
         return repository.findByNameContainingIgnoreCase(name);
     }
 
+    public Collection<CompositionEntity> findByFullNameContaining(String fullName) {
+        return repository.findByFullNameContainingIgnoreCase(fullName);
+    }
+
     public Collection<CompositionEntity> findByComposerIds(UUID personId) {
         return repository.findByComposerIds(personId);
     }

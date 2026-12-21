@@ -33,6 +33,20 @@ public interface CompositionRepository extends JpaRepository<CompositionEntity, 
             nativeQuery = true)
     Collection<CompositionEntity> findByNameContainingIgnoreCasePattern(@Param("pattern") String pattern);
 
+    /**
+     * Подстроковый поиск по полному названию без учёта регистра и с учётом взаимозаменяемых букв
+     * (например «ё»/«е»): сопоставление выполняется на стороне БД,
+     * см. {@link SearchText#likePattern(String)}.
+     */
+    default Collection<CompositionEntity> findByFullNameContainingIgnoreCase(String fullName) {
+        return findByFullNameContainingIgnoreCasePattern(SearchText.likePattern(fullName));
+    }
+
+    @Query(value = "SELECT c.* FROM COMPOSITION c "
+            + "WHERE translate(lower(c.FULL_NAME), 'ёЁ', 'ее') LIKE :pattern ESCAPE '\\'",
+            nativeQuery = true)
+    Collection<CompositionEntity> findByFullNameContainingIgnoreCasePattern(@Param("pattern") String pattern);
+
     Collection<CompositionEntity> findByComposerIds(UUID personId);
 
     Collection<CompositionEntity> findByTypeId(UUID typeId);
