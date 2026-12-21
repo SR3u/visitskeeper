@@ -2,6 +2,7 @@ package sr3u.showvisitskeeper.dto;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -13,6 +14,11 @@ public interface Query {
     Long getSkip();
 
     Long getLimit();
+
+    /**
+     * Идентификатор сущности, которая должна быть исключена из результатов поиска; null — не исключать.
+     */
+    UUID getExcludeId();
 
     static StreamQuery.StreamQueryBuilder streamQuery() {
         return StreamQuery.builder();

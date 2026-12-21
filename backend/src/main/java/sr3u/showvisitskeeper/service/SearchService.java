@@ -44,7 +44,10 @@ public class SearchService {
                 .filter(Objects::nonNull)
                 .map(this::findSearcher)
                 .filter(Objects::nonNull)
-                .flatMap(searcher -> searcher.find(query));
+                .flatMap(searcher -> searcher.find(query))
+                // Исключение сущности применяется до пагинации, чтобы она не занимала место
+                // в странице и не учитывалась в pages.items (например, поиск пары для слияния).
+                .filter(entity -> query.getExcludeId() == null || !query.getExcludeId().equals(entity.getId()));
     }
 
     private Result stats(Query query, List<SearchListEntity> results, PagesInfo pagesInfo) {

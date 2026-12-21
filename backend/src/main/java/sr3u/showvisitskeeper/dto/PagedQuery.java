@@ -6,6 +6,7 @@ import lombok.Value;
 import sr3u.showvisitskeeper.service.Searcher;
 
 import java.util.List;
+import java.util.UUID;
 
 @Value
 @Builder
@@ -20,7 +21,9 @@ public class PagedQuery implements Query {
      */
     List<EntityType> itemTypesOrder;
 
-    public PagedQuery(String searchString, Long page, Long pageSize, List<EntityType> itemTypesOrder) {
+    UUID excludeId;
+
+    public PagedQuery(String searchString, Long page, Long pageSize, List<EntityType> itemTypesOrder, UUID excludeId) {
         this.searchString = searchString;
         if (page == null) {
             page = 0L;
@@ -31,6 +34,7 @@ public class PagedQuery implements Query {
         }
         this.pageSize = pageSize;
         this.itemTypesOrder = itemTypesOrder;
+        this.excludeId = excludeId;
     }
 
     @Override

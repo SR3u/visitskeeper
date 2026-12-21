@@ -44,9 +44,9 @@ const ItemMergeSearchDialog = ({open, kind, excludeId, onSelect, onClose}) => {
 
     const gridFetchItems = useCallback(async (page, pageSize) => {
         const kindItems = kind ? [kindToEntityType(kind)] : undefined;
-        const res = await fetchSearch(term, page, pageSize, kindItems);
-        const content = (res?.content || []).filter((i) => !excludeId || !sameId(i?.id ?? i?.uuid, excludeId));
-        return {...res, content};
+        // Текущая сущность исключается на сервере до пагинации: она не занимает место
+        // в странице и не учитывается в pages.items.
+        return fetchSearch(term, page, pageSize, kindItems, excludeId);
     }, [kind, term, excludeId]);
 
     const gridColumns = [

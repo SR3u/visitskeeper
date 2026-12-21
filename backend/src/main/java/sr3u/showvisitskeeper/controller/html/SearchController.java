@@ -14,6 +14,7 @@ import sr3u.showvisitskeeper.service.SearchService;
 import sr3u.showvisitskeeper.util.SearchText;
 
 import java.util.List;
+import java.util.UUID;
 
 //@CrossOrigin(origins = "${app.cors.origins}", maxAge = 86400, methods = {
 //        RequestMethod.GET,
@@ -46,8 +47,9 @@ public class SearchController {
                                                     @RequestParam(name = "limit", required = false) Long limit,
                                                     @RequestParam(name = "page", required = false) Long page,
                                                     @RequestParam(name = "pageSize", required = false) Long pageSize,
-                                                    @RequestParam(name = "item_types_order", required = false) List<EntityType> itemTypesOrder) {
-        return map(searchRaw(searchString, skip, limit, page, pageSize, itemTypesOrder));
+                                                    @RequestParam(name = "item_types_order", required = false) List<EntityType> itemTypesOrder,
+                                                     @RequestParam(name = "excludeId", required = false) UUID excludeId) {
+        return map(searchRaw(searchString, skip, limit, page, pageSize, itemTypesOrder, excludeId));
     }
 
     public SearchService.Result searchRaw(@RequestParam(name = "s", required = false) String searchString,
@@ -55,15 +57,16 @@ public class SearchController {
                                           @RequestParam(name = "limit", required = false) Long limit,
                                           @RequestParam(name = "page", required = false) Long page,
                                           @RequestParam(name = "pageSize", required = false) Long pageSize,
-                                          @RequestParam(name = "item_types_order", required = false) List<EntityType> itemTypesOrder) {
+                                          @RequestParam(name = "item_types_order", required = false) List<EntityType> itemTypesOrder,
+                                           @RequestParam(name = "excludeId", required = false) UUID excludeId) {
         String search = normalize(searchString);
         if (page != null) {
-            return searchService.search(Query.pagedQuery().searchString(search).page(page).pageSize(pageSize).itemTypesOrder(itemTypesOrder).build());
+            return searchService.search(Query.pagedQuery().searchString(search).page(page).pageSize(pageSize).itemTypesOrder(itemTypesOrder).excludeId(excludeId).build());
         }
         if (skip != null && limit != null) {
-            return searchService.search(Query.streamQuery().searchString(search).skip(skip).limit(limit).itemTypesOrder(itemTypesOrder).build());
+            return searchService.search(Query.streamQuery().searchString(search).skip(skip).limit(limit).itemTypesOrder(itemTypesOrder).excludeId(excludeId).build());
         }
-        return searchService.search(Query.streamQuery().searchString(search).itemTypesOrder(itemTypesOrder).build());
+        return searchService.search(Query.streamQuery().searchString(search).itemTypesOrder(itemTypesOrder).excludeId(excludeId).build());
     }
 
     private static String normalize(String searchString) {

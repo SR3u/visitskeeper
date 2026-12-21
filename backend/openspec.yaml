@@ -1235,6 +1235,7 @@ paths:
             default: 100
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/ExcludeIdFilter'
       responses:
         '200':
           description: Результаты поиска
@@ -1289,6 +1290,15 @@ components:
       in: query
       required: false
       description: Фильтр по идентификатору сущности (UUID)
+      schema:
+        type: string
+        format: uuid
+
+    ExcludeIdFilter:
+      name: excludeId
+      in: query
+      required: false
+      description: Исключить сущность с этим идентификатором (UUID) из результатов поиска до пагинации (не попадает в `content`, не учитывается в `pages.items`)
       schema:
         type: string
         format: uuid

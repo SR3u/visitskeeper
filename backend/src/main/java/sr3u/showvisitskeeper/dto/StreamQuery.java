@@ -5,6 +5,7 @@ import lombok.Builder;
 import lombok.Value;
 
 import java.util.List;
+import java.util.UUID;
 
 @Value
 @AllArgsConstructor
@@ -21,6 +22,8 @@ public class StreamQuery implements Query {
      * Какие типы сущностей искать и в каком порядке выдавать; null/пустой -> дефолт {@link Query#defaultEntityOrder()}.
      */
     List<EntityType> itemTypesOrder;
+
+    UUID excludeId;
 
     @Override
     public List<String> getEntityOrder() {
