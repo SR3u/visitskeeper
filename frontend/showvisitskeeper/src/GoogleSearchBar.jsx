@@ -485,8 +485,8 @@ const GoogleSearchBar = () => {
                 </AppBar>
             </Box>
             <Drawer open={open} onClose={toggleDrawer(false)}>
-                <Box sx={{width: 400}} role="presentation">
-                    <List>
+                <Box sx={{width: 400, maxWidth: '100vw', boxSizing: 'border-box', overflowX: 'auto'}} role="presentation">
+                    <List sx={{px: 1}}>
                         <Grid container spacing={2}>
                             <TextField
                                 type="text"
@@ -530,9 +530,9 @@ const GoogleSearchBar = () => {
 
                         <GridView
                             columns={[
-                                {field: 'searchResultName', headerName: 'Имя', width: 290},
+                                {field: 'searchResultName', headerName: 'Имя', flex: 3, minWidth: 160},
                                 //{field: 'description', headerName: 'Описание', width: 110},
-                                {field: 'translatedType', headerName: 'Тип', width: 100},
+                                {field: 'translatedType', headerName: 'Тип', flex: 1, minWidth: 72},
                             ]}
                             fetchItems={(page, pageSize) => doSearch(searchTerm, page, pageSize)}
                             itemsType={'composition'}
@@ -542,6 +542,7 @@ const GoogleSearchBar = () => {
                             fetchItemsState={searchTerm}
                             itemPreProcess={itemPreProcess}
                             showFirstLastPageButtons
+                            sx={{minWidth: 0, maxWidth: '100%'}}
                         />
                     </List>
                 </Box>
