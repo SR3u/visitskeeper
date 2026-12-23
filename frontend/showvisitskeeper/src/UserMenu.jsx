@@ -25,7 +25,7 @@ export function personMenuName(person, fallbackId) {
  * Все пользователи: редактирование профиля. ADMIN: дополнительно настройки сервера и управление пользователями.
  */
 const UserMenu = ({onOpenPerson} = {}) => {
-    const {user, isAdmin, logout, refresh} = useAuth();
+    const {user, isAdmin, canWrite, logout, refresh} = useAuth();
     const [anchorEl, setAnchorEl] = useState(null);
     const [editSelfOpen, setEditSelfOpen] = useState(false);
     const [usersAdminOpen, setUsersAdminOpen] = useState(false);
@@ -131,6 +131,7 @@ const UserMenu = ({onOpenPerson} = {}) => {
                 open={editSelfOpen}
                 user={user}
                 isSelf={true}
+                canCreatePerson={canWrite}
                 onClose={() => setEditSelfOpen(false)}
                 onSaved={async () => {
                     await refresh?.();

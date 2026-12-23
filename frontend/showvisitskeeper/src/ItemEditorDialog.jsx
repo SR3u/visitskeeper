@@ -1,9 +1,9 @@
 import React, {useEffect, useState} from 'react';
-import {Box, Button, Dialog, IconButton, MenuItem, Stack, TextField, Typography} from '@mui/material';
+import {Alert, Box, Button, Dialog, IconButton, MenuItem, Stack, TextField, Typography} from '@mui/material';
 import {XIcon} from 'lucide-react';
 import ItemSelect from './ItemSelect';
 import ImageField from './ImageField';
-import {fetchItem, fetchProductions, fetchSearch} from './util';
+import {createAndFetchItem, fetchItem, fetchProductions, fetchSearch} from './util';
 import {initialFormFor, buildPayloadForKind, shortNameFromFullName} from './itemForm';
 
 // re-export для обратной совместимости
@@ -48,7 +48,7 @@ const todayIso = () => {
     return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 };
 
-const ItemEditorDialog = ({open, kind, item, currentUser, onClose, onSave, onMerge}) => {
+const ItemEditorDialog = ({open, kind, item, currentUser, onClose, onSave, onMerge, onCreateEntity = createAndFetchItem, error}) => {
     const [form, setForm] = useState(() => initialFormFor(kind, item));
     const [shortNameUserSet, setShortNameUserSet] = useState(false);
 
@@ -117,6 +117,9 @@ const ItemEditorDialog = ({open, kind, item, currentUser, onClose, onSave, onMer
 
     const handleSubmit = async (event) => {
         event.preventDefault();
+        // Диалог создания может быть вложен в другую форму через портал;
+        // React-событие submit всплывает по дереву компонентов, не по DOM.
+        event.stopPropagation();
         const payload = buildPayloadForKind(kind, form);
         const saved = await onSave(payload);
         if (saved) {
@@ -149,6 +152,7 @@ const ItemEditorDialog = ({open, kind, item, currentUser, onClose, onSave, onMer
                         <XIcon/>
                     </IconButton>
                 </Stack>
+                {error ? <Alert severity="error" sx={{mb: 2}}>{error}</Alert> : null}
                 <Box component="form" onSubmit={handleSubmit}>
                     <Stack spacing={2}>
                         {isPerson && (
@@ -260,6 +264,7 @@ const ItemEditorDialog = ({open, kind, item, currentUser, onClose, onSave, onMer
                                     onChange={(items) => setField('type', items[0] || null)}
                                     multiple={false}
                                     fetchItems={searchCompositionsType}
+                                    onCreateEntity={onCreateEntity}
                                 />
                                 <ItemSelect
                                     label="Композиторы"
@@ -268,6 +273,7 @@ const ItemEditorDialog = ({open, kind, item, currentUser, onClose, onSave, onMer
                                     onChange={(items) => setField('composers', items)}
                                     multiple
                                     fetchItems={searchPersons}
+                                    onCreateEntity={onCreateEntity}
                                 />
                                 <ImageField
                                     kind="composition"
@@ -286,6 +292,7 @@ const ItemEditorDialog = ({open, kind, item, currentUser, onClose, onSave, onMer
                                     onChange={(items) => setField('composition', items[0] || null)}
                                     multiple={false}
                                     fetchItems={searchCompositions}
+                                    onCreateEntity={onCreateEntity}
                                 />
                                 <ItemSelect
                                     label="Режиссёры"
@@ -294,6 +301,7 @@ const ItemEditorDialog = ({open, kind, item, currentUser, onClose, onSave, onMer
                                     onChange={(items) => setField('directors', items)}
                                     multiple
                                     fetchItems={searchPersons}
+                                    onCreateEntity={onCreateEntity}
                                 />
                                 <TextField
                                     label="Заметка"
@@ -331,6 +339,7 @@ const ItemEditorDialog = ({open, kind, item, currentUser, onClose, onSave, onMer
                                     onChange={(items) => setField('venue', items[0] || null)}
                                     multiple={false}
                                     fetchItems={searchVenues}
+                                    onCreateEntity={onCreateEntity}
                                 />
                                 <ItemSelect
                                     label="Дирижёр"
@@ -339,6 +348,7 @@ const ItemEditorDialog = ({open, kind, item, currentUser, onClose, onSave, onMer
                                     onChange={(items) => setField('conductor', items[0] || null)}
                                     multiple={false}
                                     fetchItems={searchPersons}
+                                    onCreateEntity={onCreateEntity}
                                 />
                                 <ItemSelect
                                     label="Произведения"
@@ -347,6 +357,7 @@ const ItemEditorDialog = ({open, kind, item, currentUser, onClose, onSave, onMer
                                     onChange={(items) => setField('productions', items)}
                                     multiple
                                     fetchItems={searchProductions}
+                                    onCreateEntity={onCreateEntity}
                                 />
                                 <ItemSelect
                                     label="Посетители"
@@ -355,6 +366,7 @@ const ItemEditorDialog = ({open, kind, item, currentUser, onClose, onSave, onMer
                                     onChange={(items) => setField('attendees', items)}
                                     multiple
                                     fetchItems={searchPersons}
+                                    onCreateEntity={onCreateEntity}
                                 />
                                 <ItemSelect
                                     label="Артисты"
@@ -363,6 +375,7 @@ const ItemEditorDialog = ({open, kind, item, currentUser, onClose, onSave, onMer
                                     onChange={(items) => setField('artists', items)}
                                     multiple
                                     fetchItems={searchPersons}
+                                    onCreateEntity={onCreateEntity}
                                 />
                                 <TextField
                                     label="Цена билета"

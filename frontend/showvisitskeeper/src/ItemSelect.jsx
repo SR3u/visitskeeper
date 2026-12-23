@@ -1,5 +1,6 @@
 import React, {useCallback, useEffect, useState} from 'react';
 import {
+    Alert,
     Box,
     Chip,
     Dialog,
@@ -13,9 +14,10 @@ import {
     debounce,
     InputAdornment,
 } from '@mui/material';
-import {CheckIcon, SearchIcon, Trash2Icon, XIcon} from 'lucide-react';
+import {CheckIcon, PlusIcon, SearchIcon, Trash2Icon, XIcon} from 'lucide-react';
 import GridView from './GridView';
-import {fetchItem, fetchSearch} from './util';
+import ItemEditorDialog from './ItemEditorDialog';
+import {createAndFetchItem, fetchItem, fetchSearch} from './util';
 import {itemName} from './ItemViewUtil';
 
 // `kind` -> EntityType для серверной фильтрации `item_types_order` на `/search/json`
@@ -26,7 +28,7 @@ const SELECTED_ROW_CLASS = 'item-select-row-selected';
 
 const sameId = (a, b) => String(a) === String(b);
 
-const ItemSelect = ({label, kind, selectedItems, onChange, fetchItems, multiple}) => {
+const ItemSelect = ({label, kind, selectedItems, onChange, fetchItems, multiple, onCreateEntity}) => {
     const selected = Array.isArray(selectedItems) ? selectedItems : [];
     const [open, setOpen] = useState(false);
     const [inputValue, setInputValue] = useState('');
@@ -35,6 +37,11 @@ const ItemSelect = ({label, kind, selectedItems, onChange, fetchItems, multiple}
     const [draft, setDraft] = useState([]);
     // Короткое всплывающее уведомление: {key, action: 'added'|'removed'}
     const [toast, setToast] = useState(null);
+    // Форма создания новой связанной сущности по кнопке «+».
+    const [createOpen, setCreateOpen] = useState(false);
+    const [createError, setCreateError] = useState(null);
+    // Инкремент после создания сущности, чтобы обновить список результатов поиска.
+    const [searchVersion, setSearchVersion] = useState(0);
 
     const handleSearch = useCallback(
         debounce((value) => {
@@ -115,7 +122,39 @@ const ItemSelect = ({label, kind, selectedItems, onChange, fetchItems, multiple}
             ? fetchItems(term, page, pageSize, kindItems)
             : fetchSearch(term, page, pageSize, kindItems));
         return {...res, content: res?.content || []};
-    }, [kind, fetchItems, term]);
+    }, [kind, fetchItems, term, searchVersion]);
+
+    const handleCreateOpen = useCallback(() => {
+        setCreateError(null);
+        setCreateOpen(true);
+    }, []);
+
+    const handleCreateClose = useCallback(() => {
+        setCreateOpen(false);
+        setCreateError(null);
+    }, []);
+
+    // Созданная сущность сразу считается выбранной в черновике этого окна поиска.
+    const handleCreateSave = useCallback(async (payload) => {
+        try {
+            const created = await onCreateEntity(kind, payload);
+            if (!created?.id) {
+                setCreateError('Не удалось создать сущность');
+                return null;
+            }
+            setDraft((prev) => (multiple
+                ? [...prev.filter(i => !sameId(i?.id, created.id)), created]
+                : [created]));
+            setCreateError(null);
+            setCreateOpen(false);
+            setSearchVersion(v => v + 1);
+            showToast('added');
+            return created;
+        } catch (e) {
+            setCreateError('Не удалось создать сущность');
+            return null;
+        }
+    }, [kind, multiple, onCreateEntity, showToast]);
 
     const gridColumns = [
         {
@@ -184,33 +223,42 @@ const ItemSelect = ({label, kind, selectedItems, onChange, fetchItems, multiple}
                     </Tooltip>
                 </Stack>
                 <Box sx={{height: 560, display: 'flex', flexDirection: 'column', px: 2}}>
-                    <TextField
-                        autoFocus
-                        type="text"
-                        value={inputValue}
-                        onChange={(e) => {
-                            setInputValue(e.target.value);
-                            handleSearch(e.target.value);
-                        }}
-                        label={`Поиск ${label}`}
-                        placeholder={`Поиск ${label}`}
-                        sx={{mb: 1}}
-                        InputProps={{
-                            endAdornment: inputValue ? (
-                                <InputAdornment position="end">
-                                    <IconButton
-                                        size="small"
-                                        type="button"
-                                        aria-label="Очистить поиск"
-                                        onClick={clearSearch}
-                                        onMouseDown={(e) => e.preventDefault()}
-                                    >
-                                        <XIcon size={18}/>
-                                    </IconButton>
-                                </InputAdornment>
-                            ) : null,
-                        }}
-                    />
+                    <Stack direction="row" spacing={0.5} alignItems="center" sx={{mb: 1}}>
+                        <TextField
+                            autoFocus
+                            type="text"
+                            value={inputValue}
+                            onChange={(e) => {
+                                setInputValue(e.target.value);
+                                handleSearch(e.target.value);
+                            }}
+                            label={`Поиск ${label}`}
+                            placeholder={`Поиск ${label}`}
+                            sx={{flexGrow: 1}}
+                            InputProps={{
+                                endAdornment: inputValue ? (
+                                    <InputAdornment position="end">
+                                        <IconButton
+                                            size="small"
+                                            type="button"
+                                            aria-label="Очистить поиск"
+                                            onClick={clearSearch}
+                                            onMouseDown={(e) => e.preventDefault()}
+                                        >
+                                            <XIcon size={18}/>
+                                        </IconButton>
+                                    </InputAdornment>
+                                ) : null,
+                            }}
+                        />
+                        {onCreateEntity && (
+                            <Tooltip title="Создать">
+                                <IconButton aria-label="Создать" type="button" onClick={handleCreateOpen}>
+                                    <PlusIcon/>
+                                </IconButton>
+                            </Tooltip>
+                        )}
+                    </Stack>
                     <Box sx={{flexGrow: 1, minHeight: 0, overflow: 'auto'}}>
                         <GridView
                             columns={gridColumns}
@@ -256,6 +304,17 @@ const ItemSelect = ({label, kind, selectedItems, onChange, fetchItems, multiple}
                     </Box>
                 </Snackbar>
             </Dialog>
+            {onCreateEntity && (
+                <ItemEditorDialog
+                    open={createOpen}
+                    kind={kind}
+                    item={null}
+                    onClose={handleCreateClose}
+                    onSave={handleCreateSave}
+                    onCreateEntity={onCreateEntity}
+                    error={createError}
+                />
+            )}
         </FormControl>
     );
 };

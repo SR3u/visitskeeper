@@ -1,4 +1,4 @@
-import {render, screen, fireEvent} from '@testing-library/react';
+import {render, screen, fireEvent, waitFor, within} from '@testing-library/react';
 import {beforeEach, vi} from 'vitest';
 import UserMenu from './UserMenu';
 import {ThemeProvider} from './ThemeContext';
@@ -13,6 +13,7 @@ vi.mock('./AuthContext', () => ({
 vi.mock('./util', async (importOriginal) => ({
     ...(await importOriginal()),
     fetchItem: vi.fn(),
+    fetchSearch: vi.fn(async () => ({content: [], pages: {pages: 0, items: 0, page: 0}})),
 }));
 
 function renderMenu(props = {}) {
@@ -157,4 +158,53 @@ test('no associated person renders no person item', () => {
 
     expect(screen.queryByText('person-1')).not.toBeInTheDocument();
     expect(fetchItem).not.toHaveBeenCalledWith('person-1', 'person');
+});
+
+const openProfilePersonSearch = async () => {
+    fireEvent.click(screen.getByText('Редактировать профиль'));
+    fireEvent.click(await screen.findByRole('button', {name: 'Соответствующий человек (PERSON)'}));
+    await waitFor(() => expect(screen.getByRole('button', {name: 'Закрыть и применить'})).toBeInTheDocument());
+    return screen.getByRole('dialog');
+};
+
+test('READ в профиле не видит кнопку «+» в поиске person', async () => {
+    useAuthMock.mockReturnValue({
+        user: {id: '1', username: 'bob', role: 'READ'},
+        isAdmin: false,
+        canWrite: false,
+        logout: vi.fn(),
+        refresh: vi.fn(),
+    });
+    renderMenu();
+
+    const selectDialog = await openProfilePersonSearch();
+    expect(within(selectDialog).queryByRole('button', {name: 'Создать'})).not.toBeInTheDocument();
+});
+
+test('WRITE в профиле видит кнопку «+» в поиске person', async () => {
+    useAuthMock.mockReturnValue({
+        user: {id: '1', username: 'writer', role: 'WRITE'},
+        isAdmin: false,
+        canWrite: true,
+        logout: vi.fn(),
+        refresh: vi.fn(),
+    });
+    renderMenu();
+
+    const selectDialog = await openProfilePersonSearch();
+    expect(within(selectDialog).getByRole('button', {name: 'Создать'})).toBeInTheDocument();
+});
+
+test('ADMIN в профиле видит кнопку «+» в поиске person', async () => {
+    useAuthMock.mockReturnValue({
+        user: {id: '1', username: 'admin', role: 'ADMIN'},
+        isAdmin: true,
+        canWrite: true,
+        logout: vi.fn(),
+        refresh: vi.fn(),
+    });
+    renderMenu();
+
+    const selectDialog = await openProfilePersonSearch();
+    expect(within(selectDialog).getByRole('button', {name: 'Создать'})).toBeInTheDocument();
 });

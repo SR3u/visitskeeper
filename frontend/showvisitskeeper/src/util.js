@@ -111,6 +111,19 @@ export function saveItem(itemType, itemId, item) {
 }
 
 /**
+ * Создание новой сущности и загрузка её полных данных.
+ * Возвращает null, если сервер не вернул id созданной сущности.
+ */
+export async function createAndFetchItem(itemType, item) {
+    const saved = await saveItem(itemType, null, item);
+    const savedId = saved?.id;
+    if (!savedId) {
+        return null;
+    }
+    return fetchItem(savedId, saved?._type || itemType);
+}
+
+/**
  * Слияние двух сущностей одного типа.
  * `keepId` — сущность, которая остаётся (сохраняются переданные поля),
  * `removeId` — сущность, которая удаляется; все ссылки на неё заменяются на `keepId`.

@@ -20,7 +20,7 @@ import UserEditDialog from './UserEditDialog';
  * Управление пользователями (только ADMIN): список, создание, редактирование, удаление.
  */
 const UsersAdminDialog = ({open, onClose}) => {
-    const {user: currentUser, refresh} = useAuth();
+    const {user: currentUser, canWrite, refresh} = useAuth();
     const [users, setUsers] = useState([]);
     const [error, setError] = useState(null);
     const [editor, setEditor] = useState(null); // {user: User|null} — null-user = создание
@@ -105,6 +105,7 @@ const UsersAdminDialog = ({open, onClose}) => {
                     open={true}
                     user={editor.user}
                     isSelf={false}
+                    canCreatePerson={canWrite}
                     onClose={() => setEditor(null)}
                     onSaved={handleSaved}
                 />

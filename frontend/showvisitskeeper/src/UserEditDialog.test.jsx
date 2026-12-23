@@ -12,7 +12,8 @@ vi.mock('./auth', () => ({
     updateUser: vi.fn(async () => ({})),
 }));
 
-vi.mock('./util', () => ({
+vi.mock('./util', async (importOriginal) => ({
+    ...(await importOriginal()),
     fetchItem: vi.fn(async () => null),
 }));
 

@@ -12,7 +12,7 @@ import {
 } from '@mui/material';
 import {XIcon} from 'lucide-react';
 import ItemSelect from './ItemSelect';
-import {fetchItem} from './util';
+import {createAndFetchItem, fetchItem} from './util';
 import {ROLES, createUser, updateMe, updateUser} from './auth';
 
 /**
@@ -21,7 +21,7 @@ import {ROLES, createUser, updateMe, updateUser} from './auth';
  *  - isSelf → редактирование профиля (логин, пароль, PERSON; роль не меняется)
  *  - иначе → админ-редактирование другого пользователя
  */
-const UserEditDialog = ({open, user, isSelf = false, onClose, onSaved}) => {
+const UserEditDialog = ({open, user, isSelf = false, canCreatePerson = false, onCreatePerson = createAndFetchItem, onClose, onSaved}) => {
     const creating = !user;
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
@@ -160,6 +160,7 @@ const UserEditDialog = ({open, user, isSelf = false, onClose, onSaved}) => {
                             selectedItems={selectedPerson ? [selectedPerson] : []}
                             onChange={handlePersonChange}
                             multiple={false}
+                            onCreateEntity={canCreatePerson ? onCreatePerson : undefined}
                         />
                         <Box sx={{display: 'flex', gap: 2, justifyContent: 'flex-end'}}>
                             <Button onClick={onClose}>Отмена</Button>
