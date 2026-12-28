@@ -2,6 +2,12 @@
 
 export const SORT_STORAGE_KEY = 'sortBy.settings';
 
+/** Специальный критерий глобального поиска: имя/название для обычных сущностей, дата для визитов. */
+export const DEFAULT_SORT_FIELD = {
+    value: 'default',
+    label: 'имя или название / дата для визитов',
+};
+
 /** Поля сортировки, совпадающие с параметром sortBy backend API. */
 export const SORT_FIELDS = [
     {value: 'name', label: 'Имя или название'},
@@ -15,6 +21,9 @@ export const SORT_FIELDS = [
     {value: 'description', label: 'Описание'},
     {value: 'id', label: 'Идентификатор'},
 ];
+
+/** Дополнительный пункт доступен только в настройке глобального поиска. */
+export const GLOBAL_SORT_FIELDS = [DEFAULT_SORT_FIELD, ...SORT_FIELDS];
 
 export const SORT_ORDERS = [
     {value: 'asc', label: 'По возрастанию'},
@@ -32,10 +41,11 @@ export const SORT_SECTIONS = [
     {key: 'visit', label: 'Визиты', defaultLabel: 'дата'},
 ];
 
-export const fieldLabel = (field) => SORT_FIELDS.find(f => f.value === field)?.label || field;
+export const fieldLabel = (field) =>
+    GLOBAL_SORT_FIELDS.find(f => f.value === field)?.label || field;
 export const orderLabel = (order) => SORT_ORDERS.find(o => o.value === order)?.label || 'По возрастанию';
 
-const validField = new Set(SORT_FIELDS.map(f => f.value));
+const validField = new Set(GLOBAL_SORT_FIELDS.map(f => f.value));
 
 function normalizeCriteria(criteria) {
     if (!Array.isArray(criteria)) return [];

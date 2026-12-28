@@ -96,6 +96,7 @@ const SortSettingsDialog = ({open, onClose}) => {
             </Dialog>
             <SortCriterionDialog
                 open={activeSection !== null}
+                sectionKey={activeSection}
                 onClose={() => setActiveSection(null)}
                 onAdd={handleAdd}
             />

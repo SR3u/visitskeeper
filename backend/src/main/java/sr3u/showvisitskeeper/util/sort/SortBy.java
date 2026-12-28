@@ -16,6 +16,8 @@ import java.util.Map;
  */
 public final class SortBy {
 
+    /** Сортировка по умолчанию для каждого типа: дата для визитов, имя/название для остальных. */
+    public static final String FIELD_DEFAULT = "default";
     public static final String FIELD_NAME = "name";
     public static final String FIELD_FULL_NAME = "fullName";
     public static final String FIELD_SHORT_NAME = "shortName";
@@ -28,6 +30,7 @@ public final class SortBy {
     public static final String FIELD_ID = "id";
 
     private static final Map<String, String> FIELD_ALIASES = Map.ofEntries(
+            Map.entry("default", FIELD_DEFAULT),
             Map.entry("name", FIELD_NAME),
             Map.entry("title", FIELD_NAME),
             Map.entry("displayname", FIELD_NAME),
@@ -116,18 +119,37 @@ public final class SortBy {
 
     /** Возвращает разобранную сортировку или критерий по умолчанию для типа сущности. */
     public static SortBy forType(EntityType type, String raw) {
+        Criterion def = defaultCriterion(type);
         SortBy parsed = parse(raw);
-        return parsed.isEmpty() ? new SortBy(List.of(defaultCriterion(type))) : parsed;
+        return parsed.isEmpty() ? new SortBy(List.of(def)) : parsed.resolveDefault(def.field());
     }
 
     /** Возвращает разобранную сортировку или критерий по умолчанию для заданного поля. */
     public static SortBy withDefault(String raw, String defaultField) {
+        String field = canonicalField(defaultField);
         SortBy parsed = parse(raw);
-        if (!parsed.isEmpty()) {
-            return parsed;
+        if (parsed.isEmpty()) {
+            return field == null ? EMPTY : new SortBy(List.of(new Criterion(field, false)));
+        }
+        return field == null ? parsed : parsed.resolveDefault(field);
+    }
+
+    /**
+     * Заменяет псевдополе {@link #FIELD_DEFAULT} на конкретное поле для given defaultField,
+     * сохраняя направление каждого критерия и их порядок.
+     */
+    public SortBy resolveDefault(String defaultField) {
+        if (criteria.stream().noneMatch(c -> FIELD_DEFAULT.equals(c.field()))) {
+            return this;
         }
         String field = canonicalField(defaultField);
-        return field == null ? EMPTY : new SortBy(List.of(new Criterion(field, false)));
+        if (field == null || FIELD_DEFAULT.equals(field)) {
+            return this;
+        }
+        List<Criterion> resolved = criteria.stream()
+                .map(c -> FIELD_DEFAULT.equals(c.field()) ? new Criterion(field, c.descending()) : c)
+                .toList();
+        return new SortBy(resolved);
     }
 
     private static boolean isDescending(String raw) {

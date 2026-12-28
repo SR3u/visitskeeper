@@ -22,6 +22,15 @@ describe('передача sortBy в поисковые запросы', () => {
         expect(url).toContain('sortBy=name%3Adesc');
     });
 
+    test('глобальный поиск передаёт специальное поле default', async () => {
+        window.localStorage.setItem(SORT_STORAGE_KEY, JSON.stringify({
+            global: [{field: 'default', order: 'desc'}, {field: 'type', order: 'asc'}],
+        }));
+        await fetchSearch('тест', 0, 10);
+        const url = vi.mocked(apiFetch).mock.calls[0][0];
+        expect(url).toContain('sortBy=default%3Adesc%2Ctype%3Aasc');
+    });
+
     test('поиск по одному типу использует настройку этого раздела', async () => {
         window.localStorage.setItem(SORT_STORAGE_KEY, JSON.stringify({
             person: [{field: 'shortName', order: 'asc'}],

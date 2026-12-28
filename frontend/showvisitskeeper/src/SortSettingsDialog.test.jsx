@@ -57,6 +57,37 @@ describe('настройка сортировки объектов', () => {
         expect(JSON.parse(window.localStorage.getItem(SORT_STORAGE_KEY)).visit).toEqual([]);
     });
 
+    test('в глобальном поиске доступен пункт «имя или название / дата для визитов»', async () => {
+        renderSettings();
+        fireEvent.click(screen.getByRole('button', {name: 'Сортировка объектов'}));
+        const globalSection = () => sectionBox('Глобальный поиск');
+        await waitFor(() => {
+            fireEvent.click(within(globalSection())
+                .getByRole('button', {name: 'Добавить сортировку: Глобальный поиск'}));
+        });
+        fireEvent.mouseDown(screen.getByLabelText('Поле'));
+        const option = screen.getByRole('option', {name: 'имя или название / дата для визитов'});
+        fireEvent.click(option);
+        fireEvent.click(screen.getByRole('button', {name: 'Добавить'}));
+
+        expect(within(globalSection()).getByText('имя или название / дата для визитов ↑'))
+            .toBeInTheDocument();
+        expect(JSON.parse(window.localStorage.getItem(SORT_STORAGE_KEY)).global)
+            .toEqual([{field: 'default', order: 'asc'}]);
+    });
+
+    test('в остальных разделах пункт по умолчанию не предлагается', async () => {
+        renderSettings();
+        fireEvent.click(screen.getByRole('button', {name: 'Сортировка объектов'}));
+        await waitFor(() => {
+            fireEvent.click(within(sectionBox('Люди'))
+                .getByRole('button', {name: 'Добавить сортировку: Люди'}));
+        });
+        fireEvent.mouseDown(screen.getByLabelText('Поле'));
+        expect(screen.queryByRole('option', {name: 'имя или название / дата для визитов'}))
+            .not.toBeInTheDocument();
+    });
+
     test('несколько критериев сохраняются в порядке добавления', async () => {
         renderSettings();
         fireEvent.click(screen.getByRole('button', {name: 'Сортировка объектов'}));

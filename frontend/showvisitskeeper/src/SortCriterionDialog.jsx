@@ -13,19 +13,20 @@ import {
     Stack,
 } from '@mui/material';
 import {XIcon} from 'lucide-react';
-import {SORT_FIELDS, SORT_ORDERS} from './sortSettings';
+import {GLOBAL_SORT_FIELDS, SORT_FIELDS, SORT_ORDERS} from './sortSettings';
 
 /** Окно выбора поля и порядка сортировки; добавляет один критерий в раздел настроек. */
-const SortCriterionDialog = ({open, onClose, onAdd}) => {
-    const [field, setField] = useState(SORT_FIELDS[0].value);
+const SortCriterionDialog = ({open, sectionKey, onClose, onAdd}) => {
+    const fields = sectionKey === 'global' ? GLOBAL_SORT_FIELDS : SORT_FIELDS;
+    const [field, setField] = useState(fields[0].value);
     const [order, setOrder] = useState('asc');
 
     useEffect(() => {
         if (open) {
-            setField(SORT_FIELDS[0].value);
+            setField(fields[0].value);
             setOrder('asc');
         }
-    }, [open]);
+    }, [open, fields]);
 
     const handleAdd = () => {
         onAdd({field, order});
@@ -51,7 +52,7 @@ const SortCriterionDialog = ({open, onClose, onAdd}) => {
                             value={field}
                             onChange={(e) => setField(e.target.value)}
                         >
-                            {SORT_FIELDS.map(f => (
+                            {fields.map(f => (
                                 <MenuItem key={f.value} value={f.value}>{f.label}</MenuItem>
                             ))}
                         </Select>

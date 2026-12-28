@@ -143,6 +143,33 @@ class SortByApiTests {
     }
 
     @Test
+    void defaultFieldUsesNameForPeopleAndDateForVisitsInGlobalSearch() throws Exception {
+        String p1 = create("person", "{\"type\":\"ACTOR\",\"shortName\":\"" + TOKEN + "defa\","
+                + "\"fullName\":\"" + TOKEN + " alpha\"}");
+        String p2 = create("person", "{\"type\":\"ACTOR\",\"shortName\":\"" + TOKEN + "defb\","
+                + "\"fullName\":\"" + TOKEN + " Zulu\"}");
+        String person = create("person", "{\"type\":\"ACTOR\",\"shortName\":\"" + TOKEN + "defvisitor\","
+                + "\"fullName\":\"" + TOKEN + " Visitor\"}");
+        String v1 = create("visit", "{\"date\":\"2020-01-01\",\"attendeeIds\":[\"" + person + "\"],"
+                + "\"notes\":\"" + TOKEN + " def1\"}");
+        String v2 = create("visit", "{\"date\":\"2024-05-05\",\"attendeeIds\":[\"" + person + "\"],"
+                + "\"notes\":\"" + TOKEN + " def2\"}");
+
+        String asc = getJson("/search/json?s=" + TOKEN + "&page=0&pageSize=100"
+                + "&item_types_order=PERSON&item_types_order=VISIT&sortBy=default:asc");
+        List<String> all = idsIn(asc);
+        assertTrue(all.indexOf(p1) < all.indexOf(p2), "Люди сортируются по имени по возрастанию");
+        assertTrue(all.indexOf(v1) < all.indexOf(v2), "Визиты сортируются по дате по возрастанию");
+        assertTrue(all.indexOf(p2) < all.indexOf(v1), "Порядок групп типов сохраняется");
+
+        String desc = getJson("/search/json?s=" + TOKEN + "&page=0&pageSize=100"
+                + "&item_types_order=PERSON&item_types_order=VISIT&sortBy=default:desc");
+        List<String> allDesc = idsIn(desc);
+        assertTrue(allDesc.indexOf(p2) < allDesc.indexOf(p1), "Люди сортируются по имени по убыванию");
+        assertTrue(allDesc.indexOf(v2) < allDesc.indexOf(v1), "Визиты сортируются по дате по убыванию");
+    }
+
+    @Test
     void unknownFieldIsIgnoredAndIdTieBreakIsStable() throws Exception {
         String a = create("person", "{\"type\":\"ACTOR\",\"shortName\":\"" + TOKEN + "tie1\","
                 + "\"fullName\":\"" + TOKEN + " Tie\"}");

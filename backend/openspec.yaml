@@ -1420,7 +1420,8 @@ components:
       required: false
       description: |
         Сортировка результатов в виде `<поле1>:<порядок1>,<поле2>:<порядок2>`.
-        Допустимые поля: `name` (имя или название, алиасы `title`, `displayName`; для `fullName`/`value` также действует подстановка `shortName`),
+        Допустимые поля: `default` (для визитов — `date`, для остальных типов — `name`),
+        `name` (имя или название, алиасы `title`, `displayName`; для `fullName`/`value` также действует подстановка `shortName`),
         `shortName`, `date`, `type`, `ticketPrice`, `notes`, `createdAt`, `description`, `id`.
         Порядок: `asc` (по умолчанию) или `desc`.
         По умолчанию: для визитов — `date`, для остальных — `name`.
