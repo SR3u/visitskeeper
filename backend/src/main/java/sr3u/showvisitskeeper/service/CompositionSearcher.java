@@ -2,16 +2,19 @@ package sr3u.showvisitskeeper.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-import sr3u.showvisitskeeper.dto.SearchListEntity;
 import sr3u.showvisitskeeper.dto.EntityType;
 import sr3u.showvisitskeeper.dto.Query;
+import sr3u.showvisitskeeper.dto.SearchListEntity;
 import sr3u.showvisitskeeper.entities.CompositionEntity;
 import sr3u.showvisitskeeper.entities.CompositionTypeEntity;
-import sr3u.showvisitskeeper.repo.service.CompositionTypeRepositoryService;
+import sr3u.showvisitskeeper.entities.DbEntity;
 import sr3u.showvisitskeeper.repo.service.CompositionRepositoryService;
+import sr3u.showvisitskeeper.repo.service.CompositionTypeRepositoryService;
+import sr3u.showvisitskeeper.util.sort.DbSortService;
+import sr3u.showvisitskeeper.util.sort.SortBy;
+import sr3u.showvisitskeeper.util.sort.SortComparator;
 import sr3u.streamz.streams.Streamex;
 
-import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -24,6 +27,9 @@ public class CompositionSearcher implements Searcher {
 
     @Autowired
     CompositionTypeRepositoryService compositionTypeRepository;
+
+    @Autowired
+    DbSortService dbSortService;
 
     @Override
     public EntityType getEntityType() {
@@ -39,9 +45,10 @@ public class CompositionSearcher implements Searcher {
                 .forEach(c -> found.putIfAbsent(c.getId(), c));
         compositionRepository.findByFullNameContaining(query.getSearchString())
                 .forEach(c -> found.putIfAbsent(c.getId(), c));
-        return Streamex.ofCollection(found.values())
-                .sorted(Comparator.comparing(CompositionEntity::getName,
-                        Comparator.nullsFirst(String::compareTo)))
+        SortBy sortBy = SortBy.forType(getEntityType(), query.getSortBy());
+        return Streamex.ofCollection(dbSortService.orderByDb(
+                        found.values(), DbEntity::getId, DbSortService.Table.COMPOSITION, sortBy))
+                .sorted(SortComparator.of(sortBy))
                 .map(this::toEntity);
     }
 

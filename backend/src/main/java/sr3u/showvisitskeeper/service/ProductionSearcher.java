@@ -6,6 +6,8 @@ import org.springframework.stereotype.Component;
 import sr3u.showvisitskeeper.dto.EntityType;
 import sr3u.showvisitskeeper.dto.Query;
 import sr3u.showvisitskeeper.dto.SearchListEntity;
+import sr3u.showvisitskeeper.dto.smart.Production;
+import sr3u.showvisitskeeper.dto.smart.annotations.Mapper;
 import sr3u.showvisitskeeper.entities.CompositionEntity;
 import sr3u.showvisitskeeper.entities.DbEntity;
 import sr3u.showvisitskeeper.entities.PersonEntity;
@@ -13,6 +15,9 @@ import sr3u.showvisitskeeper.entities.ProductionEntity;
 import sr3u.showvisitskeeper.repo.service.CompositionRepositoryService;
 import sr3u.showvisitskeeper.repo.service.PersonRepositoryService;
 import sr3u.showvisitskeeper.repo.service.ProductionRepositoryService;
+import sr3u.showvisitskeeper.util.sort.DbSortService;
+import sr3u.showvisitskeeper.util.sort.SortBy;
+import sr3u.showvisitskeeper.util.sort.SortComparator;
 import sr3u.streamz.streams.Streamex;
 
 import java.util.Collection;
@@ -33,6 +38,12 @@ public class ProductionSearcher implements Searcher {
     @Autowired
     PersonRepositoryService personRepository;
 
+    @Autowired
+    Mapper mapper;
+
+    @Autowired
+    DbSortService dbSortService;
+
     @Override
     public EntityType getEntityType() {
         return EntityType.PRODUCTION;
@@ -46,11 +57,16 @@ public class ProductionSearcher implements Searcher {
                 .map(ce -> Pair.of(ce.getId(), ce))
                 .collect(Collectors.toMap(Pair::getKey, Pair::getValue, (a, b) -> b));
         Collection<UUID> compositionIds = compositionsMap.keySet();
-        return Streamex.ofCollection(productionRepository.findByCompositionIdIn(compositionIds))
-                .map(pe->toEntity(pe, compositionsMap));
+        List<ProductionEntity> entities = productionRepository.findByCompositionIdIn(compositionIds).stream().distinct().toList();
+        SortBy sortBy = SortBy.forType(getEntityType(), query.getSortBy());
+        List<Production> productions = entities.stream().map(mapper::toProduction).toList();
+        return Streamex.ofCollection(dbSortService.orderByDb(
+                        productions, Production::getId, DbSortService.Table.PRODUCTION, sortBy))
+                .sorted(SortComparator.of(sortBy))
+                .map(pe -> toEntity(pe, compositionsMap));
     }
 
-    private SearchListEntity toEntity(ProductionEntity entity, Map<UUID, CompositionEntity> compositionsMap) {
+    private SearchListEntity toEntity(Production entity, Map<UUID, CompositionEntity> compositionsMap) {
         return SearchListEntity.builder()
                 .id(entity.getId())
                 .fullName(getFullName(entity, compositionsMap))
@@ -67,5 +83,4 @@ public class ProductionSearcher implements Searcher {
         String directorsNames = directors.stream().map(DbEntity::getDisplayName).collect(Collectors.joining(","));
         return compositionName + "(" + directorsNames + ")";
     }
-
 }

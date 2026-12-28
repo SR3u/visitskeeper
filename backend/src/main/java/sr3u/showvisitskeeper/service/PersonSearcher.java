@@ -8,10 +8,10 @@ import sr3u.showvisitskeeper.entities.PersonEntity;
 import sr3u.showvisitskeeper.repo.repositories.PersonRepository;
 import sr3u.showvisitskeeper.repo.service.PersonRepositoryService;
 import sr3u.showvisitskeeper.util.FieldSearcher;
+import sr3u.showvisitskeeper.util.sort.DbSortService;
 
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.Comparator;
 import java.util.List;
 
 @Component
@@ -35,13 +35,12 @@ public class PersonSearcher extends SearcherImpl<PersonRepositoryService, Person
         return personRepository;
     }
 
-    Collection<FieldSearcher<PersonRepositoryService, PersonEntity>> getFieldSearchers() {
-        return FIELD_SEARCHERS;
+    DbSortService.Table getSortTable() {
+        return DbSortService.Table.PERSON;
     }
 
-    Comparator<PersonEntity> entityComparator() {
-        return Comparator.comparing(PersonEntity::getDisplayName)
-                .thenComparing(PersonEntity::getFullName, Comparator.nullsFirst(String::compareTo));
+    Collection<FieldSearcher<PersonRepositoryService, PersonEntity>> getFieldSearchers() {
+        return FIELD_SEARCHERS;
     }
 
     SearchListEntity itemToEntity(PersonEntity personEntity) {

@@ -23,7 +23,10 @@ public class PagedQuery implements Query {
 
     UUID excludeId;
 
-    public PagedQuery(String searchString, Long page, Long pageSize, List<EntityType> itemTypesOrder, UUID excludeId) {
+    String sortBy;
+
+    public PagedQuery(String searchString, Long page, Long pageSize, List<EntityType> itemTypesOrder,
+                      UUID excludeId, String sortBy) {
         this.searchString = searchString;
         if (page == null) {
             page = 0L;
@@ -35,6 +38,7 @@ public class PagedQuery implements Query {
         this.pageSize = pageSize;
         this.itemTypesOrder = itemTypesOrder;
         this.excludeId = excludeId;
+        this.sortBy = sortBy;
     }
 
     @Override

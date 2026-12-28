@@ -184,11 +184,12 @@ public class ItemController {
             @RequestParam(name = "visitId", required = false) UUID visitId,
             @RequestParam(name = "page", required = false) Long page,
             @RequestParam(name = "pageSize", required = false) Long pageSize,
-            @RequestParam(name = "s", required = false) String s
+            @RequestParam(name = "s", required = false) String s,
+            @RequestParam(name = "sortBy", required = false) String sortBy
     ) {
         return productionService.find(id, venueId, directorId, conductorId, composerId, visitId, artistId, attendeeId, compositionTypeId,
                 compositionId,
-                unbox(pageSize), unbox(page), s);
+                unbox(pageSize), unbox(page), s, sortBy);
     }
 
     @PostMapping("/production")
@@ -264,11 +265,12 @@ public class ItemController {
                                           @RequestParam(name = "compositionTypeId", required = false) UUID compositionTypeId,
                                           @RequestParam(name = "productionId", required = false) UUID productionId,
                                           @RequestParam(name = "page", required = false) Long page,
-                                          @RequestParam(name = "pageSize", required = false) Long pageSize
+                                          @RequestParam(name = "pageSize", required = false) Long pageSize,
+                                          @RequestParam(name = "sortBy", required = false) String sortBy
     ) {
         return visitService.find(id, venueId, directorId, conductorId, composerId, compositionId, artistId, attendeeId, compositionTypeId,
                 productionId,
-                unbox(pageSize), unbox(page));
+                unbox(pageSize), unbox(page), sortBy);
     }
 
     private void requireWrite() {
@@ -293,10 +295,11 @@ public class ItemController {
                                                 @RequestParam(name = "compositionTypeId", required = false) UUID compositionTypeId,
                                                 @RequestParam(name = "productionId", required = false) UUID productionId,
                                                 @RequestParam(name = "page", required = false) Long page,
-                                                @RequestParam(name = "pageSize", required = false) Long pageSize) {
+                                                @RequestParam(name = "pageSize", required = false) Long pageSize,
+                                                @RequestParam(name = "sortBy", required = false) String sortBy) {
         return compositionService.find(id, venueId, directorId, conductorId, composerId, compositionId, artistId, attendeeId, compositionTypeId,
                 productionId,
-                unbox(pageSize), unbox(page));
+                unbox(pageSize), unbox(page), sortBy);
     }
 
     @GetMapping("/venue")

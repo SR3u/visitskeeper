@@ -1,5 +1,6 @@
 import {ITEM_URL, SEARCH_URL} from "./BackendApiConfig";
 import {apiFetch} from "./auth";
+import {getSortByFor, sectionForTypes} from "./sortSettings";
 
 
 export function fetchItem(itemId, itemType) {
@@ -70,6 +71,10 @@ export function fetchSearch(term, page, pageSize, itemTypesOrder, excludeId) {
     if (excludeId) {
         params.set('excludeId', excludeId)
     }
+    const sortBy = getSortByFor(sectionForTypes(itemTypesOrder))
+    if (sortBy) {
+        params.set('sortBy', sortBy)
+    }
     let fetchUrl = SEARCH_URL + '?' + params
     //console.log(fetchUrl)
     return apiFetch(fetchUrl, {method: 'GET'})
@@ -78,13 +83,15 @@ export function fetchSearch(term, page, pageSize, itemTypesOrder, excludeId) {
 }
 
 export function fetchItemSearch(type, p) {
-    var params = new URLSearchParams(
-        p
-    )
+    var params = new URLSearchParams(p)
     if (!type) {
         type = 'PERSON'
     }
     type = type.toLowerCase()
+    const sortBy = getSortByFor(type)
+    if (sortBy && !params.has('sortBy')) {
+        params.set('sortBy', sortBy)
+    }
     var fetchUrl = `${ITEM_URL + type}/search?${params}`
     //console.log(fetchUrl)
     return apiFetch(fetchUrl, {method: 'GET'}).then(res => res.json())

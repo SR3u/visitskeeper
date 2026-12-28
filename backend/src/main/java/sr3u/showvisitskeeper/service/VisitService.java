@@ -14,10 +14,12 @@ import sr3u.showvisitskeeper.entities.VisitEntity;
 import sr3u.showvisitskeeper.exceptions.NotFoundException;
 import sr3u.showvisitskeeper.repo.service.CompositionRepositoryService;
 import sr3u.showvisitskeeper.repo.service.VisitRepositoryService;
+import sr3u.showvisitskeeper.util.sort.DbSortService;
+import sr3u.showvisitskeeper.util.sort.SortBy;
+import sr3u.showvisitskeeper.util.sort.SortComparator;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -31,6 +33,7 @@ public class VisitService {
     private final VisitRepositoryService visitRepository;
     private final CompositionRepositoryService compositionRepository;
     private final Mapper mapper;
+    private final DbSortService dbSortService;
 
     public Visit visitInfo(UUID id) {
         return RepositoryHolder.INSTANCE.getMapper().toVisit(visitRepository.findById(id).orElseThrow(NotFoundException::new));
@@ -38,7 +41,7 @@ public class VisitService {
 
     public PagedCollection<Visit> find(UUID id, UUID venueId, UUID directorId, UUID conductorId, UUID composerId, UUID compositionId, UUID artistId, UUID attendeeId, UUID compositionTypeId,
                                        UUID productionId,
-                                       long pageSize, long page) {
+                                       long pageSize, long page, String sortBy) {
         List<Visit> res = new ArrayList<>();
         if (id != null) {
             res.add(visitInfo(id));
@@ -74,7 +77,11 @@ public class VisitService {
         if (!compositionIds.isEmpty()) {
             res.addAll(visitRepository.findByCompositionIdsIn(compositionIds).stream().map(mapper::toVisit).toList());
         }
-        return paging(res.stream().sorted(Comparator.comparing(VisitEntity::getDate)).toList(), pageSize, page);
+        SortBy sort = SortBy.withDefault(sortBy, SortBy.FIELD_DATE);
+        return paging(dbSortService.orderByDb(res, Visit::getId, DbSortService.Table.VISIT, sort)
+                .stream()
+                .sorted(SortComparator.of(sort))
+                .toList(), pageSize, page);
     }
 
     @Transactional

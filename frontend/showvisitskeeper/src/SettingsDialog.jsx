@@ -1,6 +1,7 @@
-import React from 'react';
+import React, {useState} from 'react';
 import {
     Box,
+    Button,
     Dialog,
     DialogContent,
     DialogTitle,
@@ -12,17 +13,20 @@ import {
     Stack,
     Typography,
 } from '@mui/material';
-import {XIcon} from 'lucide-react';
+import {ArrowDownUpIcon, XIcon} from 'lucide-react';
 import {useThemeMode} from './ThemeContext';
+import SortSettingsDialog from './SortSettingsDialog';
 
 /**
  * Окно настроек. Открывается из меню управления профилем.
- * Содержит настройку темы (светлая / тёмная / системная).
+ * Содержит настройку темы и кнопку перехода к настройке сортировки объектов.
  */
 const SettingsDialog = ({open, onClose}) => {
     const {settingValue, setThemeMode} = useThemeMode();
+    const [sortSettingsOpen, setSortSettingsOpen] = useState(false);
 
     return (
+        <>
         <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
             <DialogTitle>
                 <Stack direction="row" alignItems="center" justifyContent="space-between">
@@ -49,9 +53,23 @@ const SettingsDialog = ({open, onClose}) => {
                     <Typography variant="caption" color="text.secondary" sx={{mt: 1, display: 'block'}}>
                         Системная — следовать предпочтениям устройства. Выбор сохраняется.
                     </Typography>
+                    <Box sx={{mt: 2}}>
+                        <Button
+                            variant="outlined"
+                            startIcon={<ArrowDownUpIcon/>}
+                            onClick={() => setSortSettingsOpen(true)}
+                        >
+                            Сортировка объектов
+                        </Button>
+                    </Box>
                 </Box>
             </DialogContent>
         </Dialog>
+        <SortSettingsDialog
+            open={open && sortSettingsOpen}
+            onClose={() => setSortSettingsOpen(false)}
+        />
+        </>
     );
 };
 

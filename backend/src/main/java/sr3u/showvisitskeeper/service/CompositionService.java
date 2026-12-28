@@ -15,12 +15,14 @@ import sr3u.showvisitskeeper.entities.VisitEntity;
 import sr3u.showvisitskeeper.exceptions.NotFoundException;
 import sr3u.showvisitskeeper.repo.service.CompositionRepositoryService;
 import sr3u.showvisitskeeper.repo.service.ProductionRepositoryService;
+import sr3u.showvisitskeeper.util.sort.DbSortService;
+import sr3u.showvisitskeeper.util.sort.SortBy;
+import sr3u.showvisitskeeper.util.sort.SortComparator;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
@@ -33,6 +35,7 @@ public class CompositionService {
     private final ProductionRepositoryService productionRepositoryService;
     private final VisitService visitService;
     private final Mapper mapper;
+    private final DbSortService dbSortService;
 
     public Composition compositionInfo(UUID id) {
         return RepositoryHolder.INSTANCE.getMapper().toComposition(compositionRepository.findById(id).orElseThrow(NotFoundException::new));
@@ -41,7 +44,7 @@ public class CompositionService {
     public PagedCollection<Composition> find(UUID id, UUID venueId, UUID directorId, UUID conductorId, UUID composerId,
                                              UUID compositionId, UUID artistId, UUID attendeeId, UUID compositionTypeId,
                                              UUID productionId,
-                                             long pageSize, long page) {
+                                             long pageSize, long page, String sortBy) {
         List<Composition> res = new ArrayList<>();
         if (id != null) {
             res.add(compositionInfo(id));
@@ -64,7 +67,7 @@ public class CompositionService {
         List<UUID> productionIds = visitService.find(null, venueId, directorId, conductorId,
                         null, null, artistId, attendeeId, null,
                         null,
-                        -1, -1)
+                        -1, -1, null)
                 .getContent().stream()
                 .map(VisitEntity::getProductionIds)
                 .flatMap(Collection::stream)
@@ -83,8 +86,10 @@ public class CompositionService {
         if (noIdFilters) {
             res.addAll(compositionRepository.findAll().stream().map(mapper::toComposition).toList());
         }
-        return paging(res.stream()
-                .sorted(Comparator.comparing(CompositionEntity::getName, Comparator.nullsFirst(String::compareTo)))
+        SortBy sort = SortBy.withDefault(sortBy, SortBy.FIELD_NAME);
+        return paging(dbSortService.orderByDb(res, Composition::getId, DbSortService.Table.COMPOSITION, sort)
+                .stream()
+                .sorted(SortComparator.of(sort))
                 .toList(), pageSize, page);
     }
 

@@ -1080,7 +1080,7 @@ paths:
       description: |
         Возвращает постановки, соответствующие хотя бы одному из переданных условий (объединение фильтров).
         Если не передан ни один фильтр по связанным идентификаторам (допустим `s`), возвращаются все постановки
-        (затем применяется `s`, сортировка и пагинация). Результат отсортирован по отображаемому названию.
+        (затем применяется `s`, сортировка и пагинация). Без `sortBy` результат отсортирован по отображаемому названию.
         Пагинация как для остальных `/item/*/search`: без `page`/`pageSize` — все результаты одной страницей.
       operationId: searchProductions
       parameters:
@@ -1102,6 +1102,7 @@ paths:
             type: string
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/SortBy'
       responses:
         '200':
           description: Страница с найденными постановками
@@ -1120,7 +1121,7 @@ paths:
         Возвращает посещения, соответствующие хотя бы одному из переданных условий (объединение фильтров).
         Если не передан ни один фильтр по связанным идентификаторам, возвращается пустой результат
         (`content: []`, `pages.pages=1`, `pages.items=0`); в отличие от `/item/production/search` и `/item/composition/search`.
-        Результат отсортирован по дате посещения.
+        Без `sortBy` результат отсортирован по дате посещения.
         Пагинация как для остальных `/item/*/search`: без `page`/`pageSize` — все результаты одной страницей.
       operationId: searchVisits
       parameters:
@@ -1136,6 +1137,7 @@ paths:
         - $ref: '#/components/parameters/ProductionIdFilter'
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/SortBy'
       responses:
         '200':
           description: Страница с найденными посещениями
@@ -1153,7 +1155,7 @@ paths:
       description: |
         Возвращает произведения, соответствующие хотя бы одному из переданных условий (объединение фильтров).
         Если не передан ни один фильтр по связанным идентификаторам, возвращаются все произведения.
-        Результат отсортирован по названию произведения.
+        Без `sortBy` результат отсортирован по названию произведения.
         Пагинация как для остальных `/item/*/search`: без `page`/`pageSize` — все результаты одной страницей.
       operationId: searchCompositions
       parameters:
@@ -1169,6 +1171,7 @@ paths:
         - $ref: '#/components/parameters/ProductionIdFilter'
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/SortBy'
       responses:
         '200':
           description: Страница с найденными произведениями
@@ -1196,6 +1199,9 @@ paths:
         Постраничный режим имеет приоритет над потоковым. `pageSize` без `page` не включает постраничный режим.
         Если не передан ни один из режимов, применяются значения по умолчанию
         `skip=0`, `limit=100`, `pages` равен `null`.
+
+        Сортировка `sortBy` применяется внутри каждой группы типов, заданной `item_types_order`;
+        порядок самих типов сохраняется.
       operationId: search
       parameters:
         - name: s
@@ -1236,6 +1242,7 @@ paths:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PageSize'
         - $ref: '#/components/parameters/ExcludeIdFilter'
+        - $ref: '#/components/parameters/SortBy'
       responses:
         '200':
           description: Результаты поиска
@@ -1406,6 +1413,24 @@ components:
         type: integer
         format: int64
         minimum: 0
+
+    SortBy:
+      name: sortBy
+      in: query
+      required: false
+      description: |
+        Сортировка результатов в виде `<поле1>:<порядок1>,<поле2>:<порядок2>`.
+        Допустимые поля: `name` (имя или название, алиасы `title`, `displayName`; для `fullName`/`value` также действует подстановка `shortName`),
+        `shortName`, `date`, `type`, `ticketPrice`, `notes`, `createdAt`, `description`, `id`.
+        Порядок: `asc` (по умолчанию) или `desc`.
+        По умолчанию: для визитов — `date`, для остальных — `name`.
+        Если для поля имени/названия значение отсутствует или пустое, используется `shortName`.
+        Строковые поля сравниваются регистронезависимо (с приведением «ё»/«е»), `null` в конце;
+        основной критерий выполняется на стороне БД, остальные — в памяти.
+        В `/search/json` сортировка применяется внутри каждой группы типов из `item_types_order`.
+      schema:
+        type: string
+        example: 'fullName:asc,date:desc'
 
     PageSize:
       name: pageSize

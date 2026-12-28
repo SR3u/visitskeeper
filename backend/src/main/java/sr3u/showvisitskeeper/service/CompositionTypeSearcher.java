@@ -8,10 +8,10 @@ import sr3u.showvisitskeeper.entities.CompositionTypeEntity;
 import sr3u.showvisitskeeper.repo.repositories.CompositionTypeRepository;
 import sr3u.showvisitskeeper.repo.service.CompositionTypeRepositoryService;
 import sr3u.showvisitskeeper.util.FieldSearcher;
+import sr3u.showvisitskeeper.util.sort.DbSortService;
 
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.Comparator;
 import java.util.List;
 
 @Component
@@ -35,13 +35,12 @@ public class CompositionTypeSearcher extends SearcherImpl<CompositionTypeReposit
         return personRepository;
     }
 
-    Collection<FieldSearcher<CompositionTypeRepository, CompositionTypeEntity>> getFieldSearchers() {
-        return FIELD_SEARCHERS;
+    DbSortService.Table getSortTable() {
+        return DbSortService.Table.COMPOSITION_TYPE;
     }
 
-    Comparator<CompositionTypeEntity> entityComparator() {
-        return Comparator.comparing(CompositionTypeEntity::getValue)
-                .thenComparing(CompositionTypeEntity::getShortName);
+    Collection<FieldSearcher<CompositionTypeRepository, CompositionTypeEntity>> getFieldSearchers() {
+        return FIELD_SEARCHERS;
     }
 
     SearchListEntity itemToEntity(CompositionTypeEntity personEntity) {

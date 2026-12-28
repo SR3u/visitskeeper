@@ -20,6 +20,11 @@ public interface Query {
      */
     UUID getExcludeId();
 
+    /**
+     * Строка сортировки {@code <поле>:<порядок>,<поле>:<порядок>}; null/пусто — сортировка по умолчанию.
+     */
+    String getSortBy();
+
     static StreamQuery.StreamQueryBuilder streamQuery() {
         return StreamQuery.builder();
     }

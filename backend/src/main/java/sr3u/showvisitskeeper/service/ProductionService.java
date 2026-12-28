@@ -18,12 +18,14 @@ import sr3u.showvisitskeeper.repo.service.ProductionRepositoryService;
 import sr3u.showvisitskeeper.repo.service.VisitRepositoryService;
 import sr3u.showvisitskeeper.util.References;
 import sr3u.showvisitskeeper.util.SearchText;
+import sr3u.showvisitskeeper.util.sort.DbSortService;
+import sr3u.showvisitskeeper.util.sort.SortBy;
+import sr3u.showvisitskeeper.util.sort.SortComparator;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
@@ -37,6 +39,7 @@ public class ProductionService {
     private final VisitService visitService;
     private final VisitRepositoryService visitRepository;
     private final Mapper mapper;
+    private final DbSortService dbSortService;
 
     public Production productionInfo(UUID id) {
         return RepositoryHolder.INSTANCE.getMapper().toProduction(productionRepository.findById(id).orElseThrow(NotFoundException::new));
@@ -44,7 +47,7 @@ public class ProductionService {
 
     public PagedCollection<Production> find(UUID id, UUID venueId, UUID directorId, UUID conductorId, UUID composerId,
                                             UUID visitId, UUID artistId, UUID attendeeId, UUID compositionTypeId,
-                                            UUID compositionId, long pageSize, long page, String s) {
+                                            UUID compositionId, long pageSize, long page, String s, String sortBy) {
         List<ProductionEntity> res = new ArrayList<>();
         if (id != null) {
             res.add(productionInfo(id));
@@ -68,7 +71,7 @@ public class ProductionService {
         List<UUID> productionIds = visitService.find(visitId, venueId, null, conductorId,
                         null, null, artistId, attendeeId, null,
                         null,
-                        -1, -1)
+                        -1, -1, null)
                 .getContent().stream()
                 .map(VisitEntity::getProductionIds)
                 .flatMap(Collection::stream)
@@ -85,12 +88,16 @@ public class ProductionService {
         // применяется к полному отображаемому имени (название произведения + режиссёры);
         // blank s не фильтрует
         String filter = SearchText.normalize(s);
-        return paging(res.stream()
+        SortBy sort = SortBy.withDefault(sortBy, SortBy.FIELD_NAME);
+        List<Production> found = res.stream()
                 .distinct()
                 .map(mapper::toProduction)
                 .filter(p -> filter.isEmpty() || SearchText.normalize(p.getDisplayName()).contains(filter))
                 .distinct()
-                .sorted(Comparator.comparing(Production::getDisplayName))
+                .toList();
+        return paging(dbSortService.orderByDb(found, Production::getId, DbSortService.Table.PRODUCTION, sort)
+                .stream()
+                .sorted(SortComparator.of(sort))
                 .toList(), pageSize, page);
     }
 

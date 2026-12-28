@@ -7,16 +7,20 @@ import sr3u.showvisitskeeper.dto.Query;
 import sr3u.showvisitskeeper.dto.SearchListEntity;
 import sr3u.showvisitskeeper.entities.DbEntity;
 import sr3u.showvisitskeeper.entities.VenueEntity;
-import sr3u.showvisitskeeper.repo.repositories.VenueRepository;
 import sr3u.showvisitskeeper.repo.service.VenueRepositoryService;
+import sr3u.showvisitskeeper.util.sort.DbSortService;
+import sr3u.showvisitskeeper.util.sort.SortBy;
+import sr3u.showvisitskeeper.util.sort.SortComparator;
 import sr3u.streamz.streams.Streamex;
 
-import java.util.Comparator;
+import java.util.List;
 
 @Component
 public class VenueSearcher implements Searcher {
     @Autowired
     VenueRepositoryService venueRepository;
+    @Autowired
+    DbSortService dbSortService;
 
     @Override
     public EntityType getEntityType() {
@@ -25,8 +29,12 @@ public class VenueSearcher implements Searcher {
 
     @Override
     public Streamex<SearchListEntity> find(Query query) {
-        return Streamex.ofCollection(venueRepository.findByShortNameContaining(query.getSearchString()))
-                .sorted(Comparator.comparing(DbEntity::getDisplayName))
+        SortBy sortBy = SortBy.forType(getEntityType(), query.getSortBy());
+        List<VenueEntity> found = dbSortService.orderByDb(
+                venueRepository.findByShortNameContaining(query.getSearchString()),
+                DbEntity::getId, DbSortService.Table.VENUE, sortBy);
+        return Streamex.ofCollection(found)
+                .sorted(SortComparator.of(sortBy))
                 .map(this::venueToEntity);
     }
 

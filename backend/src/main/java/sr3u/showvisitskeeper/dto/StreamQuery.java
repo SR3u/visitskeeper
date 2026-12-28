@@ -25,6 +25,8 @@ public class StreamQuery implements Query {
 
     UUID excludeId;
 
+    String sortBy;
+
     @Override
     public List<String> getEntityOrder() {
         return Query.entityOrder(itemTypesOrder);

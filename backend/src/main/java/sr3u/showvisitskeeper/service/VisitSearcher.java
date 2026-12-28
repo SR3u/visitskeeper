@@ -16,12 +16,14 @@ import sr3u.showvisitskeeper.repo.service.PersonRepositoryService;
 import sr3u.showvisitskeeper.repo.service.ProductionRepositoryService;
 import sr3u.showvisitskeeper.repo.service.VenueRepositoryService;
 import sr3u.showvisitskeeper.repo.service.VisitRepositoryService;
+import sr3u.showvisitskeeper.util.sort.DbSortService;
+import sr3u.showvisitskeeper.util.sort.SortBy;
+import sr3u.showvisitskeeper.util.sort.SortComparator;
 import sr3u.streamz.streams.Streamex;
 
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Collection;
-import java.util.Comparator;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
@@ -42,6 +44,8 @@ public class VisitSearcher implements Searcher {
     VenueRepositoryService venueRepository;
     @Autowired
     private ProductionRepositoryService productionRepository;
+    @Autowired
+    DbSortService dbSortService;
 
     public static final java.text.SimpleDateFormat DATE_FMT = new java.text.SimpleDateFormat("yyyy-MM-dd");
 
@@ -56,14 +60,19 @@ public class VisitSearcher implements Searcher {
                 .map(PersonEntity::getId).stream().collect(Collectors.toList());
         List<UUID> compositionIds = Streamex.ofCollection(compositionRepository.findByNameContaining(query.getSearchString()))
                 .map(CompositionEntity::getId).stream().collect(Collectors.toList());
-        return joinStreams(
+        List<VisitEntity> visits = joinStreams(
                 getByCompositionIdIn(compositionIds),
                 getByConductorIdIn(personIds),
                 getByDirectorIdIn(personIds),
                 getByArtistIdsIn(personIds),
                 getByAttendeeIdsIn(personIds))
                 .distinct()
-                .sorted(Comparator.comparing(VisitEntity::getDate))
+                .stream()
+                .toList();
+        SortBy sortBy = SortBy.forType(getEntityType(), query.getSortBy());
+        return Streamex.ofCollection(dbSortService.orderByDb(
+                        visits, VisitEntity::getId, DbSortService.Table.VISIT, sortBy))
+                .sorted(SortComparator.of(sortBy))
                 .map(this::toEntity);
     }
 
